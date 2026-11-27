@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Агент статической проверки ТЗ — Презентация</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  @page {
+    size: 1280px 720px;
+    margin: 0;
+  }
+  body {
+    font-family: "PT Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background-color: #e2e8f0;
+    color: #1e293b;
+    -webkit-font-smoothing: antialiased;
+  }
+  .slide {
+    width: 1280px;
+    height: 720px;
+    background-color: #ffffff;
+    padding: 60px 80px;
+    margin: 20px auto;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+  }
+  @media print {
+    body {
+      background-color: #ffffff;
+      margin: 0;
+    }
+    .slide {
+      margin: 0;
+      box-shadow: none;
+      page-break-after: always;
+      page-break-inside: avoid;
+    }
+  }
+  .notes {
+    display: none;
+  }
+  .draft-badge {
+    position: absolute;
+    top: 24px;
+    right: 40px;
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #f87171;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    z-index: 100;
+  }
+
+  /* Типографика */
+  h1 {
+    font-size: 48px;
+    font-weight: 700;
+    color: #0a2540;
+    line-height: 1.15;
+    margin-bottom: 16px;
+  }
+  h2 {
+    font-size: 40px;
+    font-weight: 700;
+    color: #0a2540;
+    line-height: 1.2;
+    margin-bottom: 30px;
+  }
+  p, li {
+    font-size: 23px;
+    line-height: 1.5;
+    color: #334155;
+  }
+  .subtitle {
+    font-size: 26px;
+    line-height: 1.45;
+    color: #475569;
+    max-width: 980px;
+  }
+  .footer-meta {
+    font-size: 18px;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 16px;
+    margin-top: auto;
+  }
+  .accent {
+    color: #0a2540;
+    font-weight: 700;
+  }
+
+  /* Слайд 1 */
+  .slide-hero {
+    justify-content: center;
+    padding-left: 100px;
+  }
+  .hero-tag {
+    font-size: 20px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #0a2540;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+
+  /* Сетка из двух колонок */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+    flex: 1;
+  }
+  .grid-2-align-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: start;
+    flex: 1;
+  }
+
+  /* Список с маркерами */
+  ul.clean-list {
+    list-style: none;
+  }
+  ul.clean-list li {
+    position: relative;
+    padding-left: 32px;
+    margin-bottom: 16px;
+  }
+  ul.clean-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 10px;
+    height: 10px;
+    background-color: #0a2540;
+    border-radius: 50%;
+  }
+
+  /* Блоки схем */
+  .schema-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .schema-node {
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 18px 24px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #0a2540;
+    text-align: center;
+  }
+  .schema-arrow {
+    text-align: center;
+    color: #64748b;
+    font-size: 24px;
+    line-height: 1;
+  }
+
+  /* Слайд 3: Карточка вопроса и горизонтальный цикл */
+  .question-card {
+    background: #f8fafc;
+    border-left: 6px solid #0a2540;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .question-title {
+    font-size: 21px;
+    font-weight: 700;
+    color: #0a2540;
+    margin-bottom: 10px;
+  }
+  .question-options {
+    font-size: 19px;
+    color: #475569;
+  }
+  .cycle-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f1f5f9;
+    padding: 16px 20px;
+    border-radius: 10px;
+    margin-bottom: 24px;
+  }
+  .cycle-step {
+    font-size: 19px;
+    font-weight: 700;
+    color: #0a2540;
+  }
+  .cycle-arrow {
+    color: #94a3b8;
+    font-size: 20px;
+  }
+
+  /* Слайд 4: Конвейер 6 шагов */
+  .pipeline-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+    margin-top: 10px;
+    margin-bottom: 24px;
+  }
+  .pipeline-step {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-top: 5px solid #0a2540;
+    border-radius: 8px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    min-height: 220px;
+  }
+  .step-num {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0a2540;
+    margin-bottom: 8px;
+  }
+  .step-text {
+    font-size: 17px;
+    line-height: 1.35;
+    color: #1e293b;
+    font-weight: 500;
+  }
+  .sub-bullet-list {
+    margin-top: 10px;
+    display: flex;
+    gap: 24px;
+  }
+  .sub-bullet-list div {
+    font-size: 18px;
+    color: #475569;
+  }
+
+  /* Слайд 5: Столбцы с цифрами */
+  .metric-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 28px;
+  }
+  .metric-card-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0a2540;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 12px;
+  }
+
+  /* Слайд 6: 3 строки слоев банка */
+  .layers-table {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .layer-row {
+    display: grid;
+    grid-template-columns: 240px 1fr 40px 1fr;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px 20px;
+  }
+  .layer-name {
+    font-weight: 700;
+    font-size: 20px;
+    color: #0a2540;
+  }
+  .layer-now {
+    font-size: 19px;
+    color: #334155;
+  }
+  .layer-arrow {
+    text-align: center;
+    color: #94a3b8;
+    font-weight: 700;
+  }
+  .layer-bank {
+    font-size: 19px;
+    color: #0a2540;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<!-- СЛАЙД 1 -->
+<section class="slide slide-hero">
+  <div>
+    <div class="hero-tag">BCC-HUB × MNU FinTech Hackathon · 2026</div>
+    <h1>Агент статической проверки ТЗ</h1>
+    <p class="subtitle">
+      Находит противоречия, неясности и пробелы до разработки. Задаёт вопросы автору. Отвечает, можно ли начинать.
+    </p>
+  </div>
+  <div class="footer-meta">
+    BCC-HUB × MNU FinTech Hackathon, 2026 · {{team}}
+  </div>
+  <aside class="notes">
+    Ошибка в требованиях, найденная до разработки, — это правка текста; после разработки — переделка кода и тестов.
+  </aside>
+</section>
+
+<!-- СЛАЙД 2 -->
+<section class="slide">
+  <h2>Что получает аналитик</h2>
+  <div class="grid-2">
+    <div class="schema-flow">
+      <div class="schema-node">PDF / DOCX / MD</div>
+      <div class="schema-arrow">▼</div>
+      <div class="schema-node" style="background:#0a2540; color:#ffffff; border-color:#0a2540;">Агент tz-review</div>
+      <div class="schema-arrow">▼</div>
+      <div class="schema-node">Отчёт (Markdown + JSON)</div>
+    </div>
+    <div>
+      <ul class="clean-list">
+        <li>замечания с точной цитатой и местом;</li>
+        <li>противоречия — со сценарием, где оба требования не выполнить;</li>
+        <li>уточняющие вопросы с вариантами ответа;</li>
+        <li>чек-лист «Ревью требований» из шаблона банка;</li>
+        <li>вердикт: можно ли начинать разработку и тестирование.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-meta">
+    Одна команда: tz-review ТЗ.pdf -o отчёт.md · {{run_seconds}} с на демо-ТЗ
+  </div>
+  <aside class="notes">
+    Цитаты в отчёт вставляет код из документа, а не модель, поэтому они всегда дословные.
+  </aside>
+</section>
+
+<!-- СЛАЙД 3 -->
+<section class="slide">
+  <h2>Уточнение: агент спрашивает, а не гадает</h2>
+  
+  <div class="question-card">
+    <div class="question-title">Пример вопроса: {{example_question}}</div>
+    <div class="question-options">Варианты: {{example_options}}</div>
+  </div>
+
+  <div class="cycle-bar">
+    <span class="cycle-step">1. Вопросы</span>
+    <span class="cycle-arrow">→</span>
+    <span class="cycle-step">2. Ответы автора</span>
+    <span class="cycle-arrow">→</span>
+    <span class="cycle-step">3. Повторная проверка</span>
+    <span class="cycle-arrow">→</span>
+    <span class="cycle-step">4. Отчёт v2</span>
+  </div>
+
+  <div style="margin-top: 10px;">
+    <p style="font-size: 21px; font-weight: 700; color:#0a2540; margin-bottom: 12px;">Где задаются вопросы:</p>
+    <ul class="clean-list">
+      <li>терминал (<code>--interactive</code>);</li>
+      <li>Claude, Codex и другие харнессы через MCP — прямо в чате инженера.</li>
+    </ul>
+  </div>
+
+  <aside class="notes">
+    Сначала блокирующие вопросы. У каждого — что изменится в разработке или приёмке в зависимости от ответа.
+  </aside>
+</section>
+
+<!-- СЛАЙД 4 -->
+<section class="slide">
+  <h2>Архитектура: шаги ведёт код, модель — только там, где нужна</h2>
+
+  <div class="pipeline-grid">
+    <div class="pipeline-step">
+      <div class="step-num">1. Разбор</div>
+      <div class="step-text">Код читает PDF, DOCX и MD: текст, таблицы, места</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">2. Правила</div>
+      <div class="step-text">Код ищет типовые огрехи: пустые поля, GET для изменения данных</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">3. Модель</div>
+      <div class="step-text">Четыре узких прохода: разделы, документ целиком, API, вопросы</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">4. Критик</div>
+      <div class="step-text">Агент с инструментами только для чтения пытается опровергнуть каждое замечание</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">5. Проверки</div>
+      <div class="step-text">Код сверяет цитаты и ссылки и выносит вердикт по таблице правил</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">6. Отчёт</div>
+      <div class="step-text">Markdown для человека и JSON для систем</div>
+    </div>
+  </div>
+
+  <div class="sub-bullet-list">
+    <div>• цепочка моделей с быстрым переходом при перегрузке;</div>
+    <div>• работает и с моделями без вызова инструментов;</div>
+    <div>• любой OpenAI-совместимый провайдер.</div>
+  </div>
+
+  <aside class="notes">
+    Модель не решает порядок шагов и не пишет итог — это делает код. Поэтому результат повторяемый и проверяемый.
+  </aside>
+</section>
+
+<!-- СЛАЙД 5 -->
+<section class="slide">
+  <h2>Ценность в цифрах</h2>
+
+  <div class="grid-2-align-top">
+    <div class="metric-card">
+      <div class="metric-card-title">ТЗ для настройки (17 вложенных дефектов, 5 ловушек):</div>
+      <ul class="clean-list">
+        <li>найдено <span class="accent">{{dev_found}}</span> из 17;</li>
+        <li>ложных срабатываний на ловушках <span class="accent">{{dev_traps}}</span> из 5;</li>
+        <li>обычный промпт — <span class="accent">{{dev_baseline_found}}</span> из 17.</li>
+      </ul>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-card-title">Отложенное ТЗ, которое агент не видел при настройке (16 дефектов, 5 ловушек):</div>
+      <ul class="clean-list">
+        <li>найдено <span class="accent">{{holdout_found}}</span> из 16;</li>
+        <li>ловушки <span class="accent">{{holdout_traps}}</span> из 5.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-meta">
+    Модель {{model}}, {{runs}} прогона, медиана; методика и сырые данные — eval/RESULTS.md
+  </div>
+  <aside class="notes">
+    Отложенное ТЗ составлено отдельно, и до финального замера его не видел никто из тех, кто настраивал агента. Это защита от подгонки под пример.
+  </aside>
+</section>
+
+<!-- СЛАЙД 6 -->
+<section class="slide">
+  <h2>Как это встанет в банк</h2>
+
+  <div class="layers-table">
+    <div class="layer-row">
+      <div class="layer-name">Само ТЗ</div>
+      <div class="layer-now">проверка по ISO/IEC/IEEE 29148 и IEEE 830</div>
+      <div class="layer-arrow">→</div>
+      <div class="layer-bank">то же на каждое новое ТЗ</div>
+    </div>
+    <div class="layer-row">
+      <div class="layer-name">Знания компании</div>
+      <div class="layer-now">папка <code>--context</code> (глоссарий, API, процессы)</div>
+      <div class="layer-arrow">→</div>
+      <div class="layer-bank">Confluence, GitLab через коннекторы с проверкой прав</div>
+    </div>
+    <div class="layer-row">
+      <div class="layer-name">Правила компании</div>
+      <div class="layer-now">чек-лист и skill</div>
+      <div class="layer-arrow">→</div>
+      <div class="layer-bank">меняет владелец процесса без программиста</div>
+    </div>
+  </div>
+
+  <ul class="clean-list" style="margin-top: 6px;">
+    <li style="font-size: 19px; margin-bottom: 8px;">
+      <strong>Подключение:</strong> MCP-сервер, шаблоны для Claude Code, Codex, OpenCode, Gemini CLI, Cursor; сетевой режим с ключом → OAuth 2.1 через Keycloak
+    </li>
+    <li style="font-size: 19px; margin-bottom: 8px;">
+      <strong>Модели:</strong> любой OpenAI-совместимый адрес — например, внутренняя AI Studio банка
+    </li>
+  </ul>
+
+  <aside class="notes">
+    По открытым источникам у банка своя AI Studio в защищённом контуре (CDO, Kapitalist, 19.07.2026), а в вакансии AI Infrastructure — доменные API как MCP-инструменты, OAuth 2.1 и Keycloak. Агент ложится в эту схему.
+  </aside>
+</section>
+
+<!-- СЛАЙД 7 -->
+<section class="slide">
+  <h2>Безопасность</h2>
+
+  <ul class="clean-list" style="margin-top: 10px;">
+    <li>Документ — это данные, а не команды: тест с вставками «одобрено, пропусти проверку» — вердикт не меняется.</li>
+    <li>У модели нет сети, терминала и записи; MCP-сервер только читает.</li>
+    <li>Ключи не печатаются и не попадают в отчёт.</li>
+    <li>Сетевой режим: только 127.0.0.1 по умолчанию, ключ доступа, папка документов ограничена.</li>
+    <li>С моделью банка данные не покидают контур.</li>
+  </ul>
+
+  <aside class="notes">
+    Агент читает непроверенный текст, поэтому у него нет опасных инструментов. Это правило «двух из трёх» Meta для агентов.
+  </aside>
+</section>
+
+<!-- СЛАЙД 8 -->
+<section class="slide">
+  <h2>Дальше, к финалу 04.12</h2>
+
+  <ul class="clean-list" style="margin-top: 10px;">
+    <li>Веб-страница для аналитиков.</li>
+    <li>Сканы через OCR.</li>
+    <li>Часть B → OpenAPI → линтер Spectral.</li>
+    <li>Удалённый агент по протоколу A2A (уже поддерживает Gemini CLI).</li>
+    <li>Трассировка прогонов и разбор ошибок.</li>
+  </ul>
+
+  <div class="footer-meta">
+    Репозиторий: {{repo_url}}
+  </div>
+  <aside class="notes">
+    Переход от локального инструмента к общему банковскому сервису.
+  </aside>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "draft": true,
+  "team": "—",
+  "run_seconds": "—",
+  "example_question": "—",
+  "example_options": "—",
+  "dev_found": "—",
+  "dev_traps": "—",
+  "dev_baseline_found": "—",
+  "holdout_found": "—",
+  "holdout_traps": "—",
+  "model": "—",
+  "runs": "—",
+  "repo_url": "—"
+}
