@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "tz-review": {
+      "type": "http",
+      "url": "http://127.0.0.1:8765/mcp",
+      "headers": {
+        "Authorization": "Bearer ${TZ_REVIEW_MCP_TOKEN}"
+      },
+      "timeout": 900000
+    }
+  }
+}

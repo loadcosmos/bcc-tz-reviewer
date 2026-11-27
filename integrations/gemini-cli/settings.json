@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "tz-review": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "<REPO>",
+        "run",
+        "tz-review-mcp"
+      ],
+      "timeout": 900000
+    },
+    "tz-review-http": {
+      "httpUrl": "http://127.0.0.1:8765/mcp",
+      "headers": {
+        "Authorization": "Bearer <TOKEN>"
+      },
+      "timeout": 900000
+    }
+  }
+}

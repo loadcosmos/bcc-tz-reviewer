@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -145,6 +146,7 @@ def test_get_block(mock_storage: Path):
 def test_answer_questions(sample_doc: Path, mock_storage: Path, monkeypatch: pytest.MonkeyPatch):
     res1 = fake_result()
     res1.passport.document = str(sample_doc)
+    res1.passport.sha256 = hashlib.sha256(sample_doc.read_bytes()).hexdigest()
     save_run(res1)
 
     # Моделируем обновленный результат после ответа
@@ -164,6 +166,74 @@ def test_answer_questions(sample_doc: Path, mock_storage: Path, monkeypatch: pyt
     assert "Q-01" in ans_summary.what_changed.resolved_questions
     assert "F-01" in ans_summary.what_changed.resolved_findings
     assert ans_summary.what_changed.new_verdict.development == "yes"
+
+
+def test_answer_questions_preserves_context_dir_and_merges_answers(
+    sample_doc: Path, tmp_path: Path, mock_storage: Path, monkeypatch: pytest.MonkeyPatch
+):
+    ctx_dir = tmp_path / "extra_context"
+    ctx_dir.mkdir()
+
+    res1 = fake_result()
+    res1.passport.document = str(sample_doc)
+    res1.passport.sha256 = hashlib.sha256(sample_doc.read_bytes()).hexdigest()
+    # Сохраняем исходный прогон с context_dir и первоначальными ответами
+    save_run(res1, context_dir=str(ctx_dir.resolve()), answers={"Q-00": "старый", "Q-01": "исходный"})
+
+    called_kwargs: dict[str, Any] = {}
+
+    def mock_review(path: str, **kwargs: Any) -> ReviewResult:
+        called_kwargs.update(kwargs)
+        res_new = fake_result()
+        res_new.review_id = "rev-answered-merge"
+        res_new.passport.document = path
+        return res_new
+
+    monkeypatch.setattr(api, "review", mock_review)
+
+    ans_summary = answer_questions(res1.review_id, {"Q-01": "новый", "Q-02": "дополнительный"})
+    assert ans_summary.review_id == "rev-answered-merge"
+    assert called_kwargs.get("context_dir") == str(ctx_dir.resolve())
+    assert called_kwargs.get("answers") == {
+        "Q-00": "старый",
+        "Q-01": "новый",
+        "Q-02": "дополнительный",
+    }
+
+
+def test_answer_questions_missing_file_raises_error(
+    tmp_path: Path, mock_storage: Path, monkeypatch: pytest.MonkeyPatch
+):
+    non_existent = tmp_path / "deleted.md"
+    res1 = fake_result()
+    res1.passport.document = str(non_existent)
+    save_run(res1)
+
+    with pytest.raises(FileNotFoundError, match="Файл ТЗ не найден"):
+        answer_questions(res1.review_id, {"Q-01": "ответ"})
+
+
+def test_answer_questions_changed_sha256_adds_note(
+    sample_doc: Path, mock_storage: Path, monkeypatch: pytest.MonkeyPatch
+):
+    res1 = fake_result()
+    res1.passport.document = str(sample_doc)
+    res1.passport.sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+    save_run(res1)
+
+    def mock_review(path: str, **kwargs: Any) -> ReviewResult:
+        r = fake_result()
+        r.review_id = "rev-changed-doc"
+        r.passport.document = path
+        return r
+
+    monkeypatch.setattr(api, "review", mock_review)
+
+    ans_summary = answer_questions(res1.review_id, {"Q-01": "ответ"})
+    assert ans_summary.review_id == "rev-changed-doc"
+    assert "документ изменился после первого прогона" in ans_summary.what_changed.changes_summary
+    loaded = load_run("rev-changed-doc")
+    assert "документ изменился после первого прогона" in loaded.passport.notes
 
 
 def test_get_report(mock_storage: Path, monkeypatch: pytest.MonkeyPatch):

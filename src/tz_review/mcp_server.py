@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import hmac
 import json
 import logging
@@ -156,12 +157,31 @@ def get_storage_path(review_id: str) -> Path:
     return target
 
 
-def save_run(result: ReviewResult) -> Path:
+def save_run(
+    result: ReviewResult,
+    context_dir: str | None = None,
+    answers: dict[str, str] | None = None,
+) -> Path:
     """Сохраняет ReviewResult в .tz-review/runs/<review_id>.json."""
     STORAGE_DIR.mkdir(parents=True, exist_ok=True)
     target = get_storage_path(result.review_id)
-    target.write_text(result.model_dump_json(indent=2), encoding="utf-8")
+    data = result.model_dump(mode="json")
+    if context_dir is not None:
+        data["context_dir"] = context_dir
+    if answers is not None:
+        data["answers"] = answers
+    target.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     return target
+
+
+def load_run_raw(review_id: str) -> dict[str, Any]:
+    """Возвращает сырой JSON-словарь прогона из .tz-review/runs/<review_id>.json."""
+    target = get_storage_path(review_id)
+    if not target.is_file():
+        raise FileNotFoundError(
+            f"Результаты прогона review_id='{review_id}' не найдены в {STORAGE_DIR}"
+        )
+    return json.loads(target.read_text(encoding="utf-8"))
 
 
 def get_run_status(review_id: str) -> tuple[str, dict[str, Any] | ReviewResult]:
@@ -182,6 +202,9 @@ def load_run(review_id: str) -> ReviewResult:
     status, run_data = get_run_status(review_id)
     if status == "running":
         raise RuntimeError(f"Проверка review_id='{review_id}' еще выполняется (status: running)")
+    raw = load_run_raw(review_id)
+    setattr(run_data, "_context_dir", raw.get("context_dir"))
+    setattr(run_data, "_answers", raw.get("answers", {}))
     return run_data  # type: ignore[return-value]
 
 
@@ -276,10 +299,17 @@ async def review_tz(
             try:
                 res = api.review(
                     str(valid_path),
-                    context_dir=str(valid_context_dir) if valid_context_dir else None,
+                    context_dir=str(valid_context_dir.resolve()) if valid_context_dir else None,
                 )
                 res.review_id = review_id
-                save_run(res)
+                res.passport.document = str(valid_path.resolve())
+                if not res.passport.sha256 and valid_path.is_file():
+                    res.passport.sha256 = hashlib.sha256(valid_path.read_bytes()).hexdigest()
+                save_run(
+                    res,
+                    context_dir=str(valid_context_dir.resolve()) if valid_context_dir else None,
+                    answers=None,
+                )
             except Exception as e:
                 failed_marker = {
                     "review_id": review_id,
@@ -334,7 +364,14 @@ async def review_tz(
         except asyncio.CancelledError:
             pass
 
-    save_run(result)
+    result.passport.document = str(valid_path.resolve())
+    if not result.passport.sha256 and valid_path.is_file():
+        result.passport.sha256 = hashlib.sha256(valid_path.read_bytes()).hexdigest()
+    save_run(
+        result,
+        context_dir=str(valid_context_dir.resolve()) if valid_context_dir else None,
+        answers=None,
+    )
 
     # Проверка поддержки elicitation клиентом
     can_elicit = False
@@ -370,10 +407,17 @@ async def review_tz(
         if answers:
             result = api.review(
                 str(valid_path),
-                context_dir=str(valid_context_dir) if valid_context_dir else None,
+                context_dir=str(valid_context_dir.resolve()) if valid_context_dir else None,
                 answers=answers,
             )
-            save_run(result)
+            result.passport.document = str(valid_path.resolve())
+            if not result.passport.sha256 and valid_path.is_file():
+                result.passport.sha256 = hashlib.sha256(valid_path.read_bytes()).hexdigest()
+            save_run(
+                result,
+                context_dir=str(valid_context_dir.resolve()) if valid_context_dir else None,
+                answers=answers,
+            )
 
     return build_review_summary(result)
 
@@ -431,17 +475,45 @@ def get_questions(review_id: str) -> list[Question] | dict[str, str]:
 )
 def answer_questions(review_id: str, answers: dict[str, str]) -> AnswerQuestionsSummary:
     prev_result = load_run(review_id)
+    raw_meta = load_run_raw(review_id)
 
-    # Путь к исходному документу
-    doc_path = prev_result.passport.document
-    if not Path(doc_path).is_file():
-        # Поиск по имени файла в текущей папке
-        alt_path = Path.cwd() / Path(doc_path).name
-        if alt_path.is_file():
-            doc_path = str(alt_path)
+    # Путь к исходному документу и валидация существования (поиск в текущей папке убран)
+    doc_path = raw_meta.get("document") or prev_result.passport.document
+    valid_path = validate_input_path(doc_path)
 
-    new_result = api.review(doc_path, answers=answers)
-    save_run(new_result)
+    # Проверка изменения sha256 документа
+    current_sha256 = hashlib.sha256(valid_path.read_bytes()).hexdigest()
+    prev_sha256 = prev_result.passport.sha256 or raw_meta.get("sha256")
+    doc_changed = bool(prev_sha256 and current_sha256 != prev_sha256)
+
+    # Восстановление прежнего context_dir
+    prev_context_dir = raw_meta.get("context_dir") or getattr(prev_result, "_context_dir", None)
+    if prev_context_dir:
+        valid_context_dir = validate_context_dir(prev_context_dir)
+        ctx_dir_str = str(valid_context_dir.resolve()) if valid_context_dir else None
+    else:
+        ctx_dir_str = None
+
+    # Объединение прежних ответов с новыми (новые берутся при совпадении)
+    stored_answers = dict(raw_meta.get("answers") or getattr(prev_result, "_answers", {}))
+    for q in prev_result.questions:
+        if q.answer and q.id not in stored_answers:
+            stored_answers[q.id] = q.answer
+    all_answers = {**stored_answers, **answers}
+
+    # Повторный вызов проверки с сохранением context_dir и всех ответов
+    new_result = api.review(str(valid_path), context_dir=ctx_dir_str, answers=all_answers)
+
+    # Актуализация паспорта
+    new_result.passport.document = str(valid_path.resolve())
+    new_result.passport.sha256 = current_sha256
+
+    if doc_changed:
+        change_note = "документ изменился после первого прогона"
+        if change_note not in new_result.passport.notes:
+            new_result.passport.notes.append(change_note)
+
+    save_run(new_result, context_dir=ctx_dir_str, answers=all_answers)
 
     # Анализ изменений
     prev_q_ids = {q.id for q in prev_result.questions if not q.answer}
@@ -454,10 +526,12 @@ def answer_questions(review_id: str, answers: dict[str, str]) -> AnswerQuestions
     new_findings = sorted(list(new_findings_ids - prev_findings_ids))
 
     changes_summary = (
-        f"Учтено ответов: {len(answers)}. Снято вопросов: {len(resolved_questions)}. "
+        f"Учтено ответов: {len(all_answers)}. Снято вопросов: {len(resolved_questions)}. "
         f"Закрыто замечаний: {len(resolved_findings)}. Новых замечаний: {len(new_findings)}. "
         f"Вердикт разработки: {prev_result.verdict.development} -> {new_result.verdict.development}."
     )
+    if doc_changed:
+        changes_summary += " Внимание: документ изменился после первого прогона."
 
     what_changed = WhatChanged(
         previous_verdict=prev_result.verdict,

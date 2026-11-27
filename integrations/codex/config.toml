@@ -1,23 +1,22 @@
 # Конфигурация MCP для Codex CLI (~/.codex/config.toml или .codex/config.toml)
 # Документация: https://learn.chatgpt.com/docs/extend/mcp?surface=cli
-# Справочник конфигурации: https://learn.chatgpt.com/docs/config-file/config-reference
 
+# 1. Локальный запуск (stdio)
 [mcp_servers.tz-review]
 command = "uv"
 args = ["--directory", "<REPO>", "run", "tz-review-mcp"]
-startup_timeout_sec = 30    # По умолчанию 10с; запас для инициализации окружения uv
-tool_timeout_sec = 900       # По умолчанию 60с; проверка ТЗ занимает 1-3 мин, 900с (15 мин) предотвращает обрыв
+startup_timeout_sec = 30
+tool_timeout_sec = 900
 
-# Примечание по субагентам в Codex CLI:
-# Codex НЕ поддерживает фильтрацию инструментов MCP на уровне отдельных субагентов
-# (параметры MCP задаются на уровне родительской сессии).
-# Для работы с tz-review рекомендуется использовать Agent Skill:
-#   mkdir -p ~/.codex/skills/
-#   cp -r <REPO>/skills/tz-review ~/.codex/skills/
+# 2. Сетевой режим (Streamable HTTP с Bearer-авторизацией)
+[mcp_servers.tz-review-http]
+url = "http://127.0.0.1:8765/mcp"
+bearer_token_env_var = "TZ_REVIEW_MCP_TOKEN"
+startup_timeout_sec = 30
+tool_timeout_sec = 900
 
-# Пример для сетевого режима (Streamable HTTP с Bearer-авторизацией):
-# [mcp_servers.tz-review-http]
-# url = "http://127.0.0.1:8765/mcp"
-# bearer_token_env_var = "TZ_REVIEW_MCP_TOKEN"
-# startup_timeout_sec = 30
-# tool_timeout_sec = 900
+# Подключение Agent Skill в Codex:
+# В проекте: .agents/skills/tz-review/
+# У пользователя: ~/.agents/skills/tz-review/
+#   mkdir -p ~/.agents/skills/
+#   cp -r <REPO>/skills/tz-review ~/.agents/skills/
