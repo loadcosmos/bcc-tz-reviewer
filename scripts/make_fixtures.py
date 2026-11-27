@@ -41,7 +41,7 @@ def md_to_pdf(md_path: Path, pdf_path: Path) -> None:
     margin: 20mm 15mm 20mm 15mm;
   }}
   body {{
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: "PT Sans", Arial, Helvetica, sans-serif;
     font-size: 10.5pt;
     line-height: 1.5;
     color: #111;
@@ -68,7 +68,7 @@ def md_to_pdf(md_path: Path, pdf_path: Path) -> None:
   code {{
     background-color: #f0f0f0;
     padding: 2px 4px;
-    font-family: Menlo, Monaco, Consolas, monospace;
+    font-family: "PT Mono", Menlo, Monaco, Consolas, monospace;
     font-size: 9pt;
   }}
   pre {{
@@ -76,7 +76,7 @@ def md_to_pdf(md_path: Path, pdf_path: Path) -> None:
     border: 1px solid #e1e4e8;
     padding: 10px;
     overflow-x: auto;
-    font-family: Menlo, Monaco, Consolas, monospace;
+    font-family: "PT Mono", Menlo, Monaco, Consolas, monospace;
     font-size: 8.5pt;
   }}
   blockquote {{
@@ -107,6 +107,7 @@ def md_to_pdf(md_path: Path, pdf_path: Path) -> None:
             "--headless=new",
             "--disable-gpu",
             "--no-first-run",
+            "--no-pdf-header-footer",
             f"--user-data-dir={temp_user_data}",
             f"--print-to-pdf={pdf_path.resolve()}",
             f"file://{temp_html.resolve()}",
