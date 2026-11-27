@@ -32,4 +32,8 @@ def test_rendering_escapes_active_input():
     text = api.render_markdown(result)
     assert '<script>' not in text
     assert '![x](' not in text
-    assert 'https://host' not in text
+    from markdown_it import MarkdownIt
+    html = MarkdownIt('commonmark',{'html':True,'linkify':True}).enable('linkify').render(text)
+    assert '<script>' not in html
+    assert '<img' not in html
+    assert 'href="https://host' not in html

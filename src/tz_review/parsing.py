@@ -4,6 +4,8 @@ from __future__ import annotations
 import logging
 import re
 import statistics
+import unicodedata
+from collections import Counter
 from pathlib import Path
 
 from tz_review.models import Block
@@ -30,13 +32,13 @@ def _cells(line: str) -> list[str]:
     return [x.strip() for x in re.split(r'(?<!\\)\|', line.strip().strip('|'))]
 
 
-def parse_document(path: str | Path, *, source: str = 'document', start: int = 1) -> list[Block]:
+def parse_document(path: str | Path, *, source: str = 'document', start: int = 1, notes: list[str] | None = None) -> list[Block]:
     path = Path(path)
     if not path.is_file():
         raise ParseError('Входной файл не найден.')
     try:
         if path.suffix.lower() == '.pdf':
-            blocks = _pdf(path)
+            blocks = _pdf(path, notes)
         elif path.suffix.lower() == '.docx':
             blocks = _docx(path)
         elif path.suffix.lower() in {'.md', '.markdown', '.txt', '.yaml', '.yml'}:
@@ -144,16 +146,32 @@ def _docx(path: Path) -> list[Block]:
     return blocks
 
 
-def _pdf(path: Path) -> list[Block]:
+def normalize_pdf_text(text: str) -> str:
+    text = unicodedata.normalize('NFC', text)
+    return re.sub(r'(?<=[А-Яа-яЁё])ĸ|ĸ(?=[А-Яа-яЁё])|(?<=[А-Яа-яЁё] )ĸ|ĸ(?= [А-Яа-яЁё])', 'к', text)
+
+
+def _pdf(path: Path, notes: list[str] | None = None) -> list[Block]:
     import pdfplumber
     blocks: list[Block] = []
     section = 'Документ'
+    headings: list[tuple[float,str]] = []
+    removed = 0
     with pdfplumber.open(path) as pdf:
+        edge_lines = []
+        for p in pdf.pages:
+            candidates = [line for line in p.extract_text_lines(return_chars=False)
+                if line['bottom'] < p.height * .055 or line['top'] > p.height * .945]
+            edge_lines.append(candidates)
+        def edge_key(text):
+            return re.sub(r'\d+', '#', text.strip())
+        counts = Counter(key for lines in edge_lines for key in {edge_key(line['text']) for line in lines})
+        repeated = {key for key,count in counts.items() if count >= 2 and count > len(pdf.pages)/2}
         for page_number, page in enumerate(pdf.pages, 1):
             if not page.chars:
                 raise ParseError(f'Страница {page_number} не содержит текстового слоя. Для скана нужен OCR.')
             tables = page.find_tables()
-            items: list[tuple[float, str, str]] = []
+            items: list[tuple[float, str, str, float]] = []
             def outside_tables(obj: dict) -> bool:
                 cx = (obj['x0'] + obj['x1']) / 2
                 cy = (obj['top'] + obj['bottom']) / 2
@@ -162,27 +180,36 @@ def _pdf(path: Path) -> list[Block]:
             sizes = [float(c['size']) for c in page.chars if c.get('text', '').strip()]
             normal = statistics.median(sizes) if sizes else 10
             for line in text_page.extract_text_lines():
-                value = line['text'].strip()
+                value = normalize_pdf_text(line['text'].strip())
+                edge = line['bottom'] < page.height * .055 or line['top'] > page.height * .945
+                if edge and (edge_key(line['text']) in repeated or re.fullmatch(r'(?:Стр(?:аница)?\.?\s*)?\d+(?:\s*[/из]+\s*\d+)?', value, re.I)):
+                    removed += 1
+                    continue
                 chars = line.get('chars', [])
                 size = statistics.median([float(c['size']) for c in chars]) if chars else normal
-                kind = 'heading' if size > normal * 1.12 else ('list_item' if re.match(r'^(?:[•*\-]|\d+[.)])\s', value) else 'paragraph')
-                items.append((line['top'], kind, value))
+                kind = 'heading' if size > normal * 1.12 else ('list_item' if re.match(r'^(?:[•*\-]|\d+[.)]|[А-ЯA-Z]{1,6}[-‑]\d+[.)]?)\s', value) else 'paragraph')
+                items.append((line['top'], kind, value, size))
             for table in tables:
-                rows = [[(c or '').replace('\n', ' ').strip() for c in row] for row in table.extract()]
+                rows = [[normalize_pdf_text((c or '').replace('\n', ' ').strip()) for c in row] for row in table.extract()]
                 if not rows:
                     continue
                 for i, row in enumerate(rows[1:]):
-                    items.append((table.rows[i + 1].bbox[1], 'table_row', table_text(rows[0], row)))
+                    items.append((table.rows[i + 1].bbox[1], 'table_row', table_text(rows[0], row),normal))
             # Склеиваем переносы строки одного абзаца, сохраняя порядок и страницу.
-            for _, kind, value in sorted(items, key=lambda x: x[0]):
+            for _, kind, value, size in sorted(items, key=lambda x: x[0]):
                 if not value:
                     continue
                 if kind == 'heading':
-                    section = value
+                    while headings and headings[-1][0] <= size + .1:
+                        headings.pop()
+                    headings.append((size,value))
+                    section = ' / '.join(t for _,t in headings)
                 if kind == 'paragraph' and blocks and blocks[-1].kind in {'paragraph', 'list_item'} and blocks[-1].page == page_number and blocks[-1].section == section:
                     blocks[-1].text += '\n' + value
                 else:
                     blocks.append(Block(id='', section=section, kind=kind, text=value, page=page_number))
+    if notes is not None and removed:
+        notes.append(f'PDF {path.name}: удалено строк колонтитулов/номеров страниц: {removed}; повтор в большинстве страниц или номер у края.')
     return blocks
 
 

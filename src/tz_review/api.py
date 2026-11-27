@@ -50,14 +50,14 @@ def review(path: str, *, context_dir: str | None = None, answers: dict[str,str] 
     findings, questions, requirements, checklist = [], [], [], []
     try:
         passport.sha256 = hashlib.sha256(Path(path).read_bytes()).hexdigest()
-        blocks = parse_document(path)
+        blocks = parse_document(path, notes=passport.notes)
         if context_dir:
             context = Path(context_dir)
             if not context.is_dir():
                 raise ParseError('Папка контекста не найдена.')
             for file in sorted(context.rglob('*')):
                 if file.is_file() and not file.is_symlink() and file.suffix.lower() in {'.md','.markdown','.pdf','.docx','.txt','.yaml','.yml'}:
-                    blocks += parse_document(file, source=file.relative_to(context).as_posix(), start=len(blocks)+1)
+                    blocks += parse_document(file, source=file.relative_to(context).as_posix(), start=len(blocks)+1, notes=passport.notes)
         findings = lint(blocks) if not baseline else [f for f in lint(blocks) if f.kind == 'injection']
         requirements = provisional_requirements(blocks)
         checklist = [ChecklistRow(item=item,status='unknown',note='Семантическая проверка не выполнена.') for item in checklist_items(blocks)]
@@ -67,7 +67,16 @@ def review(path: str, *, context_dir: str | None = None, answers: dict[str,str] 
             passport.notes.append('Режим без LLM: только разбор и правила. Семантика и критик не запускались.')
         else:
             from tz_review.pipeline import analyze
-            requirements, findings, questions, checklist = analyze(blocks, findings, passport, answers or {}, baseline)
+            from tz_review.state import read_prior
+            prior = None
+            if answers:
+                try:
+                    prior = read_prior(passport.sha256,blocks)
+                except (OSError,ValueError):
+                    passport.notes.append('Предыдущий сохранённый отчёт повреждён; используйте тексты вопросов вместо Q-ID.')
+                    if any(re.fullmatch(r'Q-\d+',key) for key in answers):
+                        raise ParseError('Нельзя связать Q-ID с вопросами из предыдущего отчёта.')
+            requirements, findings, questions, checklist = analyze(blocks, findings, passport, answers or {}, baseline, prior)
     except (ParseError, OSError) as exc:
         passport.status = 'failed'
         passport.notes.append(str(exc) if isinstance(exc, ParseError) else 'Не удалось прочитать входной файл.')
@@ -88,3 +97,6 @@ def save(result: ReviewResult, out_md: str) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(render_markdown(result), encoding='utf-8')
     target.with_suffix('.json').write_text(result.model_dump_json(indent=2), encoding='utf-8')
+
+    from tz_review.state import remember
+    remember(result)

@@ -25,6 +25,8 @@ build-backend = "hatchling.build"
 
 [dependency-groups]
 dev = [
+    "linkify-it-py>=2.2.0",
+    "markdown-it-py>=4.3.0",
     "pytest>=8.0.0",
 ]
 
