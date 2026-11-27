@@ -545,7 +545,7 @@ class OpenAICompatProvider(Provider):
         if not used:
             if self._tools_left<=0:raise ToolLimitError('Общий лимит инструментов исчерпан.')
             raise ToolsUnsupportedError('Модель не использовала читающие инструменты.')
-        self.passport.notes.append(f'Критик: {used} чтений через Responses API.')
+        self.passport.notes.append(f'Критик: число чтений через Responses API — {used}.')
         history.append({'role':'user','content':'Заверши проверку: структурированное решение по каждому кандидату, без новых инструментов.'})
         return self._responses_json(system,history,schema,model)
 

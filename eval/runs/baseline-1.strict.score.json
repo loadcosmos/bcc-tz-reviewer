@@ -247,7 +247,7 @@
     {
       "trap_id": "T05",
       "finding_id": "F03",
-      "reason": "фрагмент не сохранён; значимые слова: application, content-type, json, query, исполь, параме, тело"
+      "reason": "фрагмент не сохранён; значимые слова: исполь, тело"
     }
   ],
   "disputed_matches": [

@@ -1,7 +1,6 @@
 """Markdown только из проверенных моделей; документ не становится активным HTML."""
 from __future__ import annotations
 
-import html
 import re
 from collections import Counter
 
@@ -10,7 +9,7 @@ from tz_review.diagnostics import PREFIX,read_diagnostics
 
 
 def safe(text: object, *, table: bool = False) -> str:
-    value = html.escape(str(text), quote=False).replace('\\', '\\\\')
+    value = str(text).replace('<', '&lt;').replace('>', '&gt;').replace('\\', '\\\\')
     value = value.replace('`', '\\`')
     # Нейтрализуем Markdown-ссылки, картинки и GFM-автоссылки. Обычная пунктуация читаема.
     value = re.sub(r'!?(?=\[[^\]]*\](?:\(|\[))', lambda m: '\\!' if m.group() else '\\', value)
@@ -30,19 +29,35 @@ def render_markdown(result: ReviewResult) -> str:
     active = [f for f in result.findings if f.status not in {'rejected', 'answered'}]
     labels = {'defect':'доказанный дефект', 'question':'вопрос заказчику', 'improvement':'улучшение', 'missing_context':'не хватает контекста',
               'high':'высокая', 'medium':'средняя', 'low':'низкая', 'complete':'полная', 'partial':'частичная', 'failed':'не выполнена'}
-    lines = ['# Отчёт о статической проверке ТЗ', '', '**Подготовлено ИИ-агентом. Решение принимает человек.**', '', '## Паспорт прогона', '',
+    by_id = {b.id:b for b in result.blocks}
+    severity_order={'high':0,'medium':1,'low':2}
+    kind_order={'contradiction':0,'inconsistency':0,'api_contract':1}
+    def order(f):
+        positions=[next((i for i,b in enumerate(result.blocks) if b.id==e.block_id),len(result.blocks)) for e in f.evidence]
+        return (severity_order[f.severity],kind_order.get(f.kind,2),min(positions,default=len(result.blocks)),f.id)
+    main=sorted([f for f in active if f.category in {'defect','question'} and f.kind!='non_atomic' and (f.source!='lint' or f.kind=='injection')],key=order)
+    improvements=[f for f in active if f.category=='improvement' or f.kind=='non_atomic' or f.source=='lint' and f.kind!='injection']
+    missing=[f for f in active if f.category=='missing_context' and f not in improvements]
+    rejected=[f for f in result.findings if f.status=='rejected']
+    yn={'yes':'да','partial':'частично','no':'нет'}
+    defects=Counter(f.severity for f in main if f.category=='defect')
+    blocking=[q for q in result.questions if q.blocking and not q.answer]
+    def anchor(identifier): return identifier.lower()
+    lines = ['# Отчёт о статической проверке ТЗ', '', '## Коротко', '',
+             f'Разработка: **{yn[result.verdict.development]}**. Тестирование/приёмка: **{yn[result.verdict.testing]}**. '+safe(result.verdict.summary),
+             f'Доказанные дефекты: высоких {defects["high"]}, средних {defects["medium"]}, низких {defects["low"]}. Вопросы: блокирующих {len(blocking)}, остальных {sum(not q.blocking and not q.answer for q in result.questions)}.',
+             '',
+             *[f'- [{safe(f.id)}](#{anchor(f.id)}): {safe(f.title)}' for f in main[:7]],
+             'Блокирующие вопросы: '+(', '.join(f'[{q.id}](#{anchor(q.id)})' for q in blocking) or 'нет')+'.', '',
+             '**Подготовлено ИИ-агентом. Решение принимает человек.**', '', '## Паспорт прогона', '',
              '| Поле | Значение |', '| --- | --- |']
-    values = [('Документ',p.document),('SHA-256',p.sha256),('Начало (Астана)',p.started_at),('Окончание (Астана)',p.finished_at),
-              ('Запрошенная модель',p.model_requested),('Фактическая modelVersion',p.model_version or 'нет ответа модели'),
+    values = [('Документ',p.document),('SHA-256',p.sha256),('Время (Астана)',p.started_at+' — '+p.finished_at),
+              ('Модель: фактическая / запрошенная',(p.model_version or 'нет ответа')+' / '+p.model_requested),
               ('Резервные модели',', '.join(p.fallbacks_used) or 'не использовались'),('Версия агента',p.agent_version),
-              ('Статус',p.status),('Вызовов LLM (включая неуспешные)',p.llm_calls),('Входных токенов',p.tokens_in),
-              ('Выходных токенов (включая thinking, если доступны)',p.tokens_out),('Длительность, с',f'{p.duration_s:.2f}'),('ID прогона',result.review_id)]
+              ('Статус',p.status),('Вызовы LLM',p.llm_calls),('Токены: вход / выход',f'{p.tokens_in} / {p.tokens_out}'),
+              ('Длительность, с',f'{p.duration_s:.2f}'),('ID прогона',result.review_id)]
     lines += [f'| {k} | {cell(v)} |' for k,v in values]
-    api_notes=[note for note in p.notes if note.startswith('API ответ:')]
-    visible=[note for note in p.notes if not note.startswith((PREFIX,'API ответ:','Размер малого запроса:','Проход A','Проход G','Проход C','Исправлена цитата'))]
-    if api_notes: visible += [api_notes[0]]+([api_notes[-1]] if len(api_notes)>1 else [])
-    if len(api_notes)>2: visible.append('Полный список response_id, размеров запросов и исправлений — в JSON паспорта.')
-    lines += ['', *[f'- {safe(n)}' for n in visible], '', '## Контекст', '']
+    lines += ['', 'Полный журнал, режим критика, уровень размышлений, исправления и ограничения этапов — в JSON паспорта.', '', '## Контекст', '']
     sources = sorted({b.source for b in result.blocks if b.source != 'document'})
     lines += [f'- {safe(s)}' for s in sources] or ['Дополнительные файлы не переданы.']
     lines += ['', '## Нарезка требований', '', '| ID отчёта | ID документа | Формулировка | Блоки |', '| --- | --- | --- | --- |']
@@ -92,12 +107,10 @@ def render_markdown(result: ReviewResult) -> str:
     set_findings = [f.id for f in active if f.scope == 'set']
     lines += [safe(', '.join(set_findings)) if set_findings else ('Замечаний к набору не выявлено.' if p.status == 'complete' else 'Полная проверка набора не завершена.')]
     lines += ['', '## Замечания и доказательства', '']
-    if not result.findings:
-        lines += ['Замечаний нет.']
-    improvements=False
-    for f in sorted(result.findings,key=lambda f:f.category=='improvement'):
-        if f.category=='improvement' and not improvements:
-            lines+=['','## Улучшения',''];improvements=True
+    if not main:
+        lines += ['Открытых доказанных дефектов и индивидуальных вопросов нет.']
+    for f in main:
+        lines += [f'<a id="{anchor(f.id)}"></a>']
         lines += [f'### {safe(f.id)}. {safe(f.title)}', '',
                   f'Класс: {safe(labels[f.category])}. Вид: {safe(f.kind)}. Тяжесть: {safe(labels[f.severity])}. Источник: {safe(f.source)}. Статус: {safe(f.status)}.', '',
                   f'Свойство: {safe(f.property)}.', '',safe(f.rationale), '']
@@ -114,6 +127,7 @@ def render_markdown(result: ReviewResult) -> str:
             lines += [f'Критик: {safe(f.critic_note)}', '']
     lines += ['', '## Вопросы автору', '']
     for q in sorted(result.questions, key=lambda q:(not q.blocking, q.id)):
+        lines += [f'<a id="{anchor(q.id)}"></a>']
         lines += [f'### {safe(q.id)}. {"Блокирующий" if q.blocking else "Неблокирующий"}', '', safe(q.text), '',
                   *[f'- {safe(option)}' for option in q.options], '', f'Влияние: {safe(q.impact)}',
                   f'Места: {safe(", ".join(q.block_ids))}. Замечания: {safe(", ".join(q.finding_ids))}.',
@@ -140,4 +154,22 @@ def render_markdown(result: ReviewResult) -> str:
               '- PDF требует текстовый слой; OCR не выполняется. Переносы строк, шрифты и объединённые ячейки могут искажать разбор.',
               '- Контекст учитывается только из явно переданной папки. Внешние ссылки не открываются; код и HTML документа не исполняются.',
               '- Ответ человека закрывает замечание только после повторной оценки моделью. Частичный или неуспешный прогон не разрешает начинать работы.', '']
-    return '\n'.join(lines)
+    def compact(title,items,include_critic=False):
+        lines.extend(['', '## '+title, '', '| ID | Место | Суть | Фрагмент'+(' и причина отклонения' if include_critic else '')+' |', '| --- | --- | --- | --- |'])
+        if not items:
+            lines.append('| — | — | Нет пунктов | — |')
+        for f in sorted(items,key=order):
+            places=[];fragments=[]
+            for e in f.evidence:
+                b=by_id.get(e.block_id)
+                names=', '.join(r.doc_id or r.id for r in result.requirements if e.block_id in r.block_ids)
+                places.append((names+' / ' if names else '')+e.block_id+(f' (с. {b.page})' if b and b.page else ''))
+                if b and e.quote and e.quote in b.text and len(e.quote.split())<=12:fragments.append('«'+e.quote+'»')
+            detail='; '.join(fragments) or 'Короткий фрагмент не сохранён; см. JSON.'
+            if include_critic:detail+=' '+(f.critic_note or 'Причина не сохранена.')
+            lines.append(f'| <a id="{anchor(f.id)}"></a>{cell(f.id)} | {cell("; ".join(places))} | {cell(f.title)} | {cell(detail)} |')
+    compact('Улучшения',improvements)
+    compact('Проверить по полному тексту',missing)
+    compact('Отклонено критиком',rejected,True)
+    lines += ['', 'Журнал критика и исходные ответы модели сохранены в JSON паспорта. Отклонённые замечания не учитываются в вердикте.', '']
+    return '\n'.join(line.rstrip() for line in lines)

@@ -14,7 +14,7 @@
     "total_gold": 17,
     "strict_precision": 0.5,
     "soft_found": 4,
-    "strict_traps": 2,
+    "strict_traps": 1,
     "soft_traps": 2
   },
   {
@@ -112,7 +112,7 @@
     "total_gold": 17,
     "strict_precision": 0.8461538461538461,
     "soft_found": 7,
-    "strict_traps": 2,
+    "strict_traps": 1,
     "soft_traps": 2
   },
   {
@@ -356,6 +356,14 @@
     "soft_traps": 4
   },
   {
+    "run": "eval/openai-checks/requirements-first.json",
+    "status": "complete",
+    "strict_found": null,
+    "soft_found": null,
+    "total_gold": null,
+    "strict_precision": null
+  },
+  {
     "run": "eval/openai-checks/responses-smoke.json",
     "status": "complete",
     "strict_found": null,
@@ -370,5 +378,15 @@
     "soft_found": null,
     "total_gold": null,
     "strict_precision": null
+  },
+  {
+    "run": "eval/openai-runs/agent-1.json",
+    "status": "complete",
+    "strict_found": 10,
+    "total_gold": 17,
+    "strict_precision": 0.14864864864864866,
+    "soft_found": 11,
+    "strict_traps": 3,
+    "soft_traps": 3
   }
 ]

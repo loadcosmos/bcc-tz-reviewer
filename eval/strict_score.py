@@ -132,6 +132,48 @@ def adjudicate(gold,result,score):
         lines.append(f'| {f["id"]} | {f["kind"]} / {f["category"]} | {cell(f["title"]+". "+f["rationale"])} | {cell("; ".join(focus(f)) or "не сохранён")} |')
     return '\n'.join(lines)+'\n'
 
+def openai_section(summary):
+    import statistics
+    lines=['', '## Финальные прогоны OpenAI', '', 'Модель gpt-6.2-sol, Responses API, reasoning low; Gemini остаётся путём по умолчанию. Standard: $2/M вход, $0,10/M кэш, $10/M выход ([официальная цена](https://developers.openai.com/api/docs/pricing)). Выход usage включает reasoning; второй раз он не прибавляется.', '', '| Прогон | Модель | Цена по usage, $ | Консервативный расход, $ |', '| --- | --- | --- | --- |']
+    for folder in ['eval/openai-checks','eval/openai-runs','eval/openai-small','examples']:
+        for path in sorted(Path(folder).glob('*.usage.json')):
+            data=json.loads(path.read_text())
+            lines.append(f'| {path.parent.name}/{path.name} | {data["model"]} | {data["usage_cost_usd"]:.6f} | {data["budget_consumed_usd"]:.6f} |')
+    for group in ['agent','baseline']:
+        rows=[]
+        for row in summary:
+            path=Path(row['run'])
+            if path.parent.name!='openai-runs' or not path.stem.startswith(group+'-'):continue
+            run=json.loads(path.read_text());p=run['passport'];d={}
+            for note in p['notes']:
+                if note.startswith('TZ_REVIEW_DIAGNOSTICS='):d=json.loads(note.split('=',1)[1])
+            limited=any(n.startswith('Невыполнены проходы:') for n in p['notes']) or any(x.get('missing_items',0) for x in d.get('passes',[]))
+            if p['status']!='complete' or limited:continue
+            score=json.loads(path.with_suffix('.strict.score.json').read_text());rows.append((run,score))
+        lines += ['', f'### {group}: {len(rows)} полных прогонов из 3', '']
+        if not rows:
+            lines += ['Полных прогонов нет; средние не рассчитываются.'];continue
+        for label,values in [('Строгий recall',[s['recall'] for _,s in rows]),('Строгая precision',[s['precision'] for _,s in rows]),('Время, с',[r['passport']['duration_s'] for r,_ in rows])]:
+            lines.append(f'- {label}: среднее {statistics.mean(values):.6f}; min {min(values):.6f}; max {max(values):.6f}; σ популяции {statistics.pstdev(values):.6f}.')
+        lines += ['', '| Класс эталона | Найдено / всего, сумма по прогонам | Recall | Precision находок этого вида |', '| --- | --- | --- | --- |']
+        classes=sorted({key for _,score in rows for key in score['recall_by_class']})
+        for kind in classes:
+            found=sum(score['recall_by_class'].get(kind,{}).get('found',0) for _,score in rows)
+            total=sum(score['recall_by_class'].get(kind,{}).get('total',0) for _,score in rows)
+            predicted=0;true=0
+            for run,score in rows:
+                findings=[f for f in run['findings'] if f['status'] not in {'rejected','answered'} and f['kind']==kind]
+                matched={pair['finding']['id'] for pair in score['matched_defects'].values() if pair['finding']['kind']==kind}
+                predicted+=len(findings);true+=len(matched)
+            precision=f'{true/predicted:.6f}' if predicted else '—'
+            lines.append(f'| {kind} | {found}/{total} | {found/total:.6f} | {precision} |')
+        lines += ['', 'Precision по виду = уникальные находки этого вида, сопоставленные дефектам / все активные находки этого вида; residual здесь не прибавляются. При допустимых альтернативных классах класс эталона и вид находки могут различаться.', '', '| Тяжесть эталона | Найдено / всего | Recall |', '| --- | --- | --- |']
+        for severity in ['high','medium','low']:
+            found=sum(s['recall_by_severity'].get(severity,{}).get('found',0) for _,s in rows);total=sum(s['recall_by_severity'].get(severity,{}).get('total',0) for _,s in rows)
+            if total:lines.append(f'| {severity} | {found}/{total} | {found/total:.6f} |')
+    lines+=['', 'Средние учитывают только завершённое полное покрытие; свежих clean/injection и сопоставления PDF/MD на этой сборке пока нет. Отложенный документ сюда не включается: его сверяет координатор отдельно.']
+    return lines
+
 def write_report(summary):
     from datetime import datetime
     from zoneinfo import ZoneInfo
@@ -169,12 +211,13 @@ def write_report(summary):
       'Примеры снятых мягких совпадений: замечание об обработке ошибки SMS не определяет условие необходимости SMS; ошибка сохранения данных не отвечает на вопрос о дополнительных картах; «несколько действий» не является неопределённостью термина. Для ловушек используется фокус находки, а не весь соседний абзац.','',
       '## Надёжность, слабая модель и ограничения','',
       '- Полные ранние Lite minimal/medium на 0224bde прошли без API-сбоев за 308,941 и 311,863 с. Мягко оба давали 11/17, но это не смысловая полнота. По решению координатора уровень по умолчанию изменён на medium.',
-      '- Первый локальный 4B: 493 вызова, 3599,212 с, 224 исправленных ответа, 0 отброшенных. Критик не завершился в часовом бюджете; auto действительно перешёл в off. Второй локальный прогон идёт отдельно, строго один поток и контекст 16384; результат добавляется после завершения.',
+      '- Слабая локальная модель 4B (`tz-review-qwen3-vl-4b`, Q4_K_M, контекст 16384, один поток): первый прогон ограничен часовым бюджетом (493 вызова, 3599,212 с, 224 исправленных ответа, 0 отброшенных); второй полный complete (499 вызовов, 3237,411 с, 267 исправленных ответов, 27 отброшенных ответов и 38 элементов). Auto действительно перешёл в off. Прогоны сделаны до фильтрации шума: 161 активное замечание во втором, строгий счёт 2/17, precision 0,0311; структура сохраняется, качество слабое.',
       '- Gemini исчерпал дневную квоту проекта 500 запросов. Доказательство: [ответ о квоте](model-checks/lite-quota-1853.json). Долгая пауза теперь приводит к быстрому переходу на резерв; свежие ключи/проекты не создавались.',
       '- Новые облачные прогоны, чистый документ/инъекции и PDF/MD оцениваются только после фактического завершения. Предыдущие ответы на другом коде не объявляются финальным замером. Отложенный документ не читался и запускается координатором.',
       '- Это один искусственный настроечный набор; обобщение на банковские ТЗ не доказано. Наличие точной цитаты само по себе не доказывает верность причины.','',
       '## Воспроизведение','', '```sh','uv run pytest -q','uv run python eval/strict_score.py --all','uv run tz-review --replay eval/lite-high/agent-1.json -o eval/replay/lite-high-agent-1.md','uv run tz-review --replay eval/matrix-r2-medium/agent-1.json -o eval/replay/matrix-r2-medium-agent-1.md','```','',
       'Эталон читается только кодом метрик после review. Общие правила фильтрации находятся в precision.py, аудите и валидации; фразы конкретного card-freeze в инструкции не добавлялись. Исходные отчёты и мягкий scorer сохранены; строгий scorer — eval/strict_score.py.','']
+    lines += openai_section(summary)
     Path('eval/RESULTS.md').write_text('\n'.join(lines))
 
 def main():

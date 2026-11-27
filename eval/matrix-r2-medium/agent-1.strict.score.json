@@ -1299,7 +1299,7 @@
     {
       "trap_id": "T05",
       "finding_id": "F-39",
-      "reason": "фрагмент не сохранён; значимые слова: application, content-type, json, исполь, тело"
+      "reason": "фрагмент не сохранён; значимые слова: исполь, тело"
     }
   ],
   "disputed_matches": [

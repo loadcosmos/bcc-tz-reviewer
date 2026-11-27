@@ -165,4 +165,4 @@ uv run python eval/run.py --model gemini-3.5-flash-lite
 
 `--baseline` — простой проход без матрицы, групп и критика; документ тоже режется под предел контекста, фактическое число вызовов видно в паспорте. `--single-pass` оставляет простой проход с критиком. Срезы minimal/high, локальная 4B, ошибки, precision/recall по классам и ловушки — в [eval/RESULTS.md](eval/RESULTS.md). Отложенный финальный документ запускает координатор; он не включается в промпты.
 
-Реальный пример, сформированный агентом: [Markdown](examples/requirements.report.md), [JSON](examples/requirements.report.json). До успешного живого прогона эти файлы не заменяются моками или результатом `--no-llm`.
+Приложенный отчёт по `examples/requirements.pdf` сформирован на **gpt-6.2-sol** через Responses API 27.11.2026: [Markdown](examples/requirements.report.md), [PDF](examples/requirements.report.pdf), [JSON](examples/requirements.report.json). Прогон complete: 71 вызов, 255,941 с, стоимость $0,574272 по usage. Лог шагов: [requirements.run.log](eval/final/requirements.run.log). Бесплатный Gemini остаётся провайдером по умолчанию для нового запуска.
