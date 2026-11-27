@@ -74,3 +74,21 @@ def test_parallel_requests_do_not_retry_a_failed_model_more_than_twice(monkeypat
     with ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(lambda _:request(),range(3)))
     assert p.passport.llm_calls==2
+
+
+def test_inflight_failures_reserve_retry_budget(monkeypatch):
+    import threading
+    p=GeminiProvider.__new__(GeminiProvider); p.passport=passport(); p._ensure_state()
+    barrier=threading.Barrier(2)
+    lock=threading.Lock(); calls=[]
+    monkeypatch.setattr('tz_review.llm.time.sleep',lambda duration:None)
+    def bad(model):
+        with lock:
+            calls.append(model); number=len(calls)
+        if number<=2: barrier.wait(timeout=2)
+        raise APIError(503)
+    def request():
+        with pytest.raises(ModelUnavailable): p._request(['bad'],bad)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        list(pool.map(lambda _:request(),range(3)))
+    assert calls==['bad','bad']

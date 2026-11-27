@@ -70,6 +70,8 @@ class Provider:
         self._selected_models = {}
         self._unavailable = set()
         self._model_slots = {}
+        self._inflight = {}
+        self._condition = threading.Condition(self._lock)
         self._failures = {}
         self._tools_left = TOOL_LIMIT
         self._pause_until = 0.0
@@ -126,7 +128,12 @@ class Provider:
                     if self.remaining() <= .1:
                         raise ProviderError('Исчерпан общий бюджет времени прогона.')
                     self._local.timeout = min(request_timeout or self.call_timeout,self.remaining())
-                    with self._lock:
+                    with self._condition:
+                        while self._failures.get(model,0)+self._inflight.get(model,0)>=2 and model not in self._unavailable:
+                            if self.remaining() <= .1: raise ProviderError('Исчерпан общий бюджет ожидания модели.')
+                            self._condition.wait(timeout=self.remaining())
+                        if model in self._unavailable: break
+                        self._inflight[model]=self._inflight.get(model,0)+1
                         self.passport.llm_calls += 1
                     log.info('Модель %s: попытка %s',model,retry+1)
                     try:
@@ -157,6 +164,10 @@ class Provider:
                             time.sleep(min(1,self.remaining()))
                             continue
                         break
+                    finally:
+                        with self._condition:
+                            self._inflight[model]-=1
+                            self._condition.notify_all()
             finally:
                 slot.release()
         raise ModelUnavailable('Заданные модели недоступны; на каждую не более двух неуспешных попыток за прогон.')
