@@ -1,6 +1,7 @@
 """Детерминированный поиск связанных фрагментов; он предлагает группы, а не дефекты."""
 from __future__ import annotations
 from collections import Counter
+from functools import lru_cache
 import math
 import re
 
@@ -9,6 +10,7 @@ from tz_review.models import Requirement
 STOP=set('и или но это при если как для что все его она они когда после перед также только быть должен должна должны может можно нужно необходимо является который которые система систем пользователь клиента клиен клиент метод поле значени описани параметр ответ запрос пример строк integer string boolean parameter format description logic mandatory value result message content json http https bearer curl true false'.split())
 
 
+@lru_cache(maxsize=4096)
 def features(text):
     words=re.findall(r'[A-Za-zА-Яа-яЁё_][\w-]{2,}',text.casefold())
     tokens=set()
@@ -18,7 +20,7 @@ def features(text):
         if token not in STOP and word not in STOP: tokens.add(token)
     numbers=set(re.findall(r'(?<!\w)\d+(?:[.,]\d+)?',re.sub(r'(?<=\d)\s+(?=\d)','',text)))
     units=set(re.findall(r'\b(?:мс|секунд\w*|минут\w*|час\w*|дн\w*|kzt|usd|eur|кб|мб|байт\w*)\b|[%₸]',text.casefold()))
-    return tokens,numbers,units
+    return frozenset(tokens),frozenset(numbers),frozenset(units)
 
 
 def requirement_candidates(blocks):

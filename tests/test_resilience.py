@@ -108,3 +108,52 @@ def test_production_placeholder_is_not_required_at_explicit_development_stage():
     assert len(lint(placeholders))==2
     findings=lint([stage,*placeholders])
     assert len(findings)==1 and findings[0].evidence[0].block_id=='B003'
+
+
+def test_day_long_retry_after_fails_over_without_spending_run_budget(monkeypatch):
+    from tz_review.llm import Provider
+    class Quota(Exception):
+        status_code=429
+        response=NS(headers={'Retry-After':'86400'})
+    p=Provider(passport());p._usage=lambda response,model:None;calls=[]
+    monkeypatch.setattr('tz_review.llm.time.sleep',lambda duration:(_ for _ in ()).throw(AssertionError('не ждать суточную квоту')))
+    def call(model):
+        calls.append(model)
+        if model=='quota': raise Quota()
+        return NS()
+    p._request(['quota','spare'],call)
+    assert calls==['quota','spare']
+    assert 'quota' in p._unavailable and p.passport.fallbacks_used==['spare']
+    assert any('без ожидания' in n for n in p.passport.notes)
+
+
+def test_already_queued_request_does_not_call_a_banned_model(monkeypatch):
+    from tz_review.llm import Provider
+    clock=[0.0];starts=[]
+    monkeypatch.setattr('tz_review.llm.time.monotonic',lambda:clock[0])
+    p=Provider(passport());p._usage=lambda response,model:None;p._next_start['quota']=1
+    def sleep(duration):
+        clock[0]+=duration;p._unavailable.add('quota');p._pause_by_model['quota']=86400
+    monkeypatch.setattr('tz_review.llm.time.sleep',sleep)
+    p._request(['quota','spare'],lambda model:starts.append(model) or NS())
+    assert starts==['spare'] and p.passport.llm_calls==1
+
+
+def test_cloud_batches_pack_actual_questions_after_code_na(monkeypatch):
+    import json
+    from tz_review.focused import focused_analysis
+    from tz_review.schemas import BinaryResult
+    monkeypatch.setenv('TZ_REVIEW_BATCH_SIZE','8')
+    monkeypatch.setattr('tz_review.candidates.contradiction_groups',lambda blocks:[])
+    blocks=[]
+    for i in range(16):
+        text=f'REQ-{i}. Система должна сохранить запись.' if i%4==0 else f'Имя: p{i} | Тип: string | Описание: строка до 64 символов'
+        blocks.append(Block(id=f'B{i:03d}',section='Требования / Параметры',kind='paragraph' if i%4==0 else 'table_row',text=text))
+    p=passport();calls=[]
+    def structured(system,data,schema):
+        payload=json.loads(data.splitlines()[1]);reqs=payload['requirements'];calls.append((payload['property'],len(reqs)))
+        return BinaryBatch(results=[BinaryResult(requirement_id=r['id'],answer='yes',quote='строка',reason='Однозначно') for r in reqs])
+    _,available=focused_analysis(NS(passport=p,structured=structured),DocumentStore(blocks),[],p)
+    assert available and len(calls)==10
+    assert all(count<=8 for _,count in calls)
+    assert sorted((field,count) for field,count in calls if field in {'failure','trigger'})==[('failure',4),('trigger',4)]

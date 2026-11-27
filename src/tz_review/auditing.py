@@ -46,26 +46,33 @@ def audit_payload(store,requirements,field):
     return payload,size()
 
 
-def audit_batches(store,registry,target):
+def audit_batches(store,registry,target,*,field=None):
     batches=[]; offset=0; limit=int(os.getenv('TZ_REVIEW_MAX_REQUEST_BYTES','16000'))
+    fields=[field] if field else CHECKS
     while offset<len(registry):
         count=min(target,len(registry)-offset)
-        while count>1 and max(audit_payload(store,registry[offset:offset+count],field)[1] for field in CHECKS)>limit: count-=1
+        while count>1 and max(audit_payload(store,registry[offset:offset+count],key)[1] for key in fields)>limit: count-=1
         batches.append(registry[offset:offset+count]); offset+=count
     return batches
 
 
-def audit_batch(provider,store,requirements,field):
-    original=requirements; rows=[]
+def audit_partition(store,requirements,field):
+    rows=[]; active=[]
     def declaration(req):
         return all(store.by_id[bid].kind=='table_row' and re.search(r'(?:^|\|)\s*(?:\*\*)?(?:тип(?:\s+данных|\s+параметра)?|type|format|формат)(?:\*\*)?\s*:',store.by_id[bid].text,re.I) for bid in req.block_ids)
     if field in {'trigger','failure'}:
-        requirements=[]
-        for req in original:
+        for req in requirements:
             if declaration(req):
                 rows.append({'requirement_id':req.id,'field':field,'status':'not_applicable','evaluated_by':'code',
                     'explanation':'Декларация типа параметра, без самостоятельного действия; ошибки запроса проверяет проход API.','block_ids':req.block_ids})
-            else: requirements.append(req)
+            else: active.append(req)
+    else: active=list(requirements)
+    return active,rows
+
+
+def audit_batch(provider,store,requirements,field):
+    original=requirements
+    requirements,rows=audit_partition(store,requirements,field)
     if not requirements:
         return Analysis(requirements=original,findings=[],questions=[],checklist=[]),rows,0
     payload,_=audit_payload(store,requirements,field)

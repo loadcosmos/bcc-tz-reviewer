@@ -137,7 +137,9 @@ class Provider:
             while True:
                 delay=max(0,ready-time.monotonic())
                 if delay: time.sleep(min(delay,self.remaining()))
-                with self._lock: updated=max(ready,self._pause_by_model.get(model,0))
+                with self._lock:
+                    if model in self._unavailable: raise ModelUnavailable('Модель исключена, пока запрос ожидал очереди.')
+                    updated=max(ready,self._pause_by_model.get(model,0))
                 if updated<=ready: break
                 ready=updated
             if self.remaining()<=.1: raise ProviderError('Исчерпан общий бюджет времени прогона.')
@@ -161,6 +163,9 @@ class Provider:
                     self._failures[model]=self._failures.get(model,0)+1
                     if code==404 or self._failures[model]>=2: self._unavailable.add(model)
                     if code==429:
+                        if hint>=self.remaining():
+                            self._unavailable.add(model)
+                            self.passport.notes.append(f'429: Retry-After/RetryInfo {hint:.3f} с превышает оставшийся бюджет; модель исключена без ожидания.')
                         if not self._serialized: self.passport.notes.append('После первого 429: до конца прогона только один вызов одновременно.')
                         self._serialized=True
                         self._lite_interval=min(10,max(2,self._lite_interval*2))

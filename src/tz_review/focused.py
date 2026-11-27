@@ -102,24 +102,27 @@ def audit_batch_size():
 
 
 def focused_analysis(provider,store,items,passport,*,simple=False,baseline=False):
-    from tz_review.auditing import audit_batch,pair_batch,audit_batches,CHECKS
+    from tz_review.auditing import audit_batch,pair_batch,audit_batches,audit_partition,CHECKS
     from tz_review.candidates import requirement_candidates,contradiction_groups
     from tz_review.diagnostics import write_diagnostics
     from tz_review.validation import validate_analysis
     from tz_review.narrow import fragment_review,chunks,ask_question,ask_questions,code_checklist
     registry=requirement_candidates(store.blocks); groups=[] if simple else contradiction_groups(store.blocks)
-    jobs=[]
+    jobs=[]; coded=[]; code_stats=[]
     if simple:
         for i,chunk in enumerate(chunks([b for b in store.blocks if b.source=='document']),1): jobs.append((f'S{i}','simple',chunk))
     else:
         # Один пункт и фиксированный список проверок: слабой модели не нужно держать весь ТЗ.
         size=audit_batch_size()
-        for i,batch in enumerate(audit_batches(store,registry,size),1):
-            for field in CHECKS: jobs.append((f'A{i}:{field}','audit',(batch,field)))
+        for field in CHECKS:
+            active,rows=audit_partition(store,registry,field); coded.extend(rows)
+            if rows: code_stats.append({'pass':f'A-code:{field}','status':'complete','candidates':0,'checked':len(rows),'missing_items':0,'evaluated_by':'code'})
+            for i,batch in enumerate(audit_batches(store,active,size,field=field),1):
+                jobs.append((f'A{i}:{field}','audit',(batch,field)))
         for i,group in enumerate(groups,1): jobs.append((f'G{i}','pairs',[group]))
         api_blocks=[b for b in store.blocks if re.search(r'\bAPI\b|REST|request|response|query',b.section,re.I)]
         for i,chunk in enumerate(chunks(api_blocks,1800),1): jobs.append((f'C{i}','api',chunk))
-    outputs={}; errors=[]; audits=[]; pairs=[]; stats=[]; audited=[]
+    outputs={}; errors=[]; audits=coded; pairs=[]; stats=code_stats; audited=[]
     def run(kind,data):
         if kind=='audit': return audit_batch(provider,store,data[0],data[1])
         if kind=='pairs':
@@ -166,5 +169,5 @@ def focused_analysis(provider,store,items,passport,*,simple=False,baseline=False
     write_diagnostics(passport,batch_size=audit_batch_size(),actual_batch_sizes=[len(data[0]) for _,kind,data in jobs if kind=='audit'],passes=stats,audits=audits,groups=groups,pair_assessments=pairs,candidates_before_critic=len(checked),analysis_mode='simple' if simple else 'fixed-matrix')
     if errors: passport.notes.append('Невыполнены проходы: '+', '.join(errors)+'. Покрытие проверки ограничено.')
     passport.notes.append(f'Анализ: {len(jobs)} малых проверок, параллельно до {parallelism()}.')
-    usable=[p for p in stats if p['pass']!='D' and p['status']=='complete' and (not p['pass'].startswith('A') or p.get('checked',0)>0)]
+    usable=[p for p in stats if p['pass']!='D' and p.get('evaluated_by')!='code' and p['status']=='complete' and (not p['pass'].startswith('A') or p.get('checked',0)>0)]
     return merged,bool(usable)
