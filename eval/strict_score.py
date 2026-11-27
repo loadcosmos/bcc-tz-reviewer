@@ -150,7 +150,7 @@ def openai_section(summary):
             limited=any(n.startswith('Невыполнены проходы:') for n in p['notes']) or any(x.get('missing_items',0) for x in d.get('passes',[]))
             if p['status']!='complete' or limited:continue
             score=json.loads(path.with_suffix('.strict.score.json').read_text());rows.append((run,score))
-        lines += ['', f'### {group}: {len(rows)} полных прогонов из 3', '']
+        lines += ['', f'### {group}: {len(rows)} полных прогонов из 3 первоначально запланированных', '']
         if not rows:
             lines += ['Полных прогонов нет; средние не рассчитываются.'];continue
         for label,values in [('Строгий recall',[s['recall'] for _,s in rows]),('Строгая precision',[s['precision'] for _,s in rows]),('Время, с',[r['passport']['duration_s'] for r,_ in rows])]:
@@ -171,7 +171,14 @@ def openai_section(summary):
         for severity in ['high','medium','low']:
             found=sum(s['recall_by_severity'].get(severity,{}).get('found',0) for _,s in rows);total=sum(s['recall_by_severity'].get(severity,{}).get('total',0) for _,s in rows)
             if total:lines.append(f'| {severity} | {found}/{total} | {found/total:.6f} |')
-    lines+=['', 'Средние учитывают только завершённое полное покрытие; свежих clean/injection и сопоставления PDF/MD на этой сборке пока нет. Отложенный документ сюда не включается: его сверяет координатор отдельно.']
+    lines+=['', 'Бюджет ограничил финальный замер: один полный agent, два полных baseline; ещё один agent и один baseline ограничены денежным резервированием и исключены из средних. Повторение ограниченных запусков и малая OpenAI-модель не выполнялись, чтобы сохранить резерв на отложенную проверку. Средние учитывают только завершённое полное покрытие; свежих clean/injection и сопоставления PDF/MD на этой сборке пока нет. Отложенный документ сюда не включается: его сверяет координатор отдельно.']
+    heldout=Path('eval/heldout-summary.json')
+    if heldout.exists():
+        evidence=json.loads(heldout.read_text())
+        lines += ['', '## Отложенная проверка координатора', '', 'Документ, эталон и находки исполнителю не передавались. Ниже только агрегаты из сообщений координатора; смысловые цифры определены его ручной сверкой. Код промптов заморожен на cf7415f.', '', '| Прогон | Статус | Ручная полнота | Автоматически строго | Ловушки вручную | Цена, $ |', '| --- | --- | --- | --- | --- | --- |']
+        for run in evidence['runs']:
+            lines.append(f'| {run["run"]} | {run["status"]} | {run["manual_found"]}/{run["gold_total"]} | {run["strict_found"]}/{run["gold_total"]} | {run["manual_traps"]}/{run["trap_total"]} | {run["usage_cost_usd"]:.6f} |')
+        lines += ['', 'В первом отложенном прогоне строгий счёт оказался ниже ручного (8/16 против 11/16): совпадающая по существу проблема иногда обозначена другим видом, например incomplete вместо api_contract. На этом прогоне автоматический счёт — консервативная оценка; итоговые числа для презентации берутся из ручной сверки. Сам лексический алгоритм не заменяет её.']
     return lines
 
 def write_report(summary):

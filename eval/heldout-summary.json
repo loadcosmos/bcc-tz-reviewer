@@ -1,0 +1,17 @@
+{
+  "source": "Сообщения координатора; содержимое документа не передано исполнителю.",
+  "version": "cf7415f",
+  "runs": [
+    {
+      "run": 1,
+      "status": "complete",
+      "usage_cost_usd": 0.646478,
+      "manual_found": 11,
+      "gold_total": 16,
+      "manual_traps": 1,
+      "trap_total": 5,
+      "strict_found": 8,
+      "source_message": "msg_95bee24d769b"
+    }
+  ]
+}

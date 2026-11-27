@@ -84,6 +84,14 @@ uv run python scripts/run_openai.py examples/requirements.pdf --output-dir examp
 
 ## Replay и строгий счёт
 
+Только обновить подачу отчёта, сохранив находки, решения и первоначальный паспорт затрат:
+
+```sh
+uv run tz-review --replay eval/final/requirements.model.json --presentation-only -o report.md
+```
+
+Новых вызовов — 0; JSON отмечает версии первичного анализа и пересборки.
+
 ```sh
 uv run tz-review --replay saved-run.json -o rebuilt.md
 uv run python eval/strict_score.py --all
@@ -165,4 +173,4 @@ uv run python eval/run.py --model gemini-3.5-flash-lite
 
 `--baseline` — простой проход без матрицы, групп и критика; документ тоже режется под предел контекста, фактическое число вызовов видно в паспорте. `--single-pass` оставляет простой проход с критиком. Срезы minimal/high, локальная 4B, ошибки, precision/recall по классам и ловушки — в [eval/RESULTS.md](eval/RESULTS.md). Отложенный финальный документ запускает координатор; он не включается в промпты.
 
-Приложенный отчёт по `examples/requirements.pdf` сформирован на **gpt-6.2-sol** через Responses API 27.11.2026: [Markdown](examples/requirements.report.md), [PDF](examples/requirements.report.pdf), [JSON](examples/requirements.report.json). Прогон complete: 71 вызов, 255,941 с, стоимость $0,574272 по usage. Лог шагов: [requirements.run.log](eval/final/requirements.run.log). Бесплатный Gemini остаётся провайдером по умолчанию для нового запуска.
+Приложенный отчёт по `examples/requirements.pdf` сформирован на **gpt-6.2-sol** через Responses API 27.11.2026: [Markdown](examples/requirements.report.md), [PDF](examples/requirements.report.pdf), [JSON](examples/requirements.report.json). Ответы модели получены на `cf7415f`; подача пересобрана без модели на финальной версии агента. Прогон complete: 69 вызовов, 247,508 с, стоимость $0,560500 по usage. Лог шагов: [requirements.run.log](eval/final/requirements.run.log). Бесплатный Gemini остаётся провайдером по умолчанию для нового запуска.

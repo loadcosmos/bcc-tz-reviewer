@@ -380,6 +380,46 @@
     "strict_precision": null
   },
   {
+    "run": "eval/openai-runs/agent-2.json",
+    "status": "complete",
+    "strict_found": 9,
+    "total_gold": 17,
+    "strict_precision": 0.1388888888888889,
+    "soft_found": 10,
+    "strict_traps": 3,
+    "soft_traps": 7
+  },
+  {
+    "run": "eval/openai-runs/baseline-2.json",
+    "status": "complete",
+    "strict_found": 7,
+    "total_gold": 17,
+    "strict_precision": 0.18421052631578946,
+    "soft_found": 7,
+    "strict_traps": 0,
+    "soft_traps": 0
+  },
+  {
+    "run": "eval/openai-runs/baseline-3.json",
+    "status": "complete",
+    "strict_found": 6,
+    "total_gold": 17,
+    "strict_precision": 0.35294117647058826,
+    "soft_found": 6,
+    "strict_traps": 0,
+    "soft_traps": 0
+  },
+  {
+    "run": "eval/openai-runs/baseline-1.json",
+    "status": "complete",
+    "strict_found": 7,
+    "total_gold": 17,
+    "strict_precision": 0.2,
+    "soft_found": 6,
+    "strict_traps": 0,
+    "soft_traps": 0
+  },
+  {
     "run": "eval/openai-runs/agent-1.json",
     "status": "complete",
     "strict_found": 10,

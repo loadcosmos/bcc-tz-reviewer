@@ -32,22 +32,30 @@ def render_markdown(result: ReviewResult) -> str:
     by_id = {b.id:b for b in result.blocks}
     severity_order={'high':0,'medium':1,'low':2}
     kind_order={'contradiction':0,'inconsistency':0,'api_contract':1}
+    def shown_severity(f):return 'medium' if f.status=='downgraded' and f.severity=='high' else f.severity
+    def shown_title(f):
+        if re.match(r'^(Нужно проверить|Проверить совместимость|Возможное противоречие|Требуется уточнение)',f.title,re.I):
+            sentence=re.split(r'(?<=[.!?])\s+',f.scenario or f.rationale,maxsplit=1)[0].strip()
+            if sentence:return sentence if len(sentence)<=220 else sentence[:220].rsplit(' ',1)[0]+'…'
+        return f.title
     def order(f):
         positions=[next((i for i,b in enumerate(result.blocks) if b.id==e.block_id),len(result.blocks)) for e in f.evidence]
-        return (severity_order[f.severity],kind_order.get(f.kind,2),min(positions,default=len(result.blocks)),f.id)
+        return (f.status!='confirmed',severity_order[shown_severity(f)],kind_order.get(f.kind,2),min(positions,default=len(result.blocks)),f.id)
     main=sorted([f for f in active if f.category in {'defect','question'} and f.kind!='non_atomic' and (f.source!='lint' or f.kind=='injection')],key=order)
     improvements=[f for f in active if f.category=='improvement' or f.kind=='non_atomic' or f.source=='lint' and f.kind!='injection']
     missing=[f for f in active if f.category=='missing_context' and f not in improvements]
     rejected=[f for f in result.findings if f.status=='rejected']
     yn={'yes':'да','partial':'частично','no':'нет'}
-    defects=Counter(f.severity for f in main if f.category=='defect')
+    proven=[f for f in main if f.status=='confirmed' and f.category=='defect']
+    defects=Counter(f.severity for f in proven)
     blocking=[q for q in result.questions if q.blocking and not q.answer]
     def anchor(identifier): return identifier.lower()
     lines = ['# Отчёт о статической проверке ТЗ', '', '## Коротко', '',
              f'Разработка: **{yn[result.verdict.development]}**. Тестирование/приёмка: **{yn[result.verdict.testing]}**. '+safe(result.verdict.summary),
              f'Доказанные дефекты: высоких {defects["high"]}, средних {defects["medium"]}, низких {defects["low"]}. Вопросы: блокирующих {len(blocking)}, остальных {sum(not q.blocking and not q.answer for q in result.questions)}.',
+             f'Не доказано, уточнить: {sum(f.status=="downgraded" for f in active)}.',
              '',
-             *[f'- [{safe(f.id)}](#{anchor(f.id)}): {safe(f.title)}' for f in main[:7]],
+             *[f'- [{safe(f.id)}](#{anchor(f.id)}): {safe(shown_title(f))}' for f in proven[:7]],
              'Блокирующие вопросы: '+(', '.join(f'[{q.id}](#{anchor(q.id)})' for q in blocking) or 'нет')+'.', '',
              '**Подготовлено ИИ-агентом. Решение принимает человек.**', '', '## Паспорт прогона', '',
              '| Поле | Значение |', '| --- | --- |']
@@ -111,9 +119,10 @@ def render_markdown(result: ReviewResult) -> str:
         lines += ['Открытых доказанных дефектов и индивидуальных вопросов нет.']
     for f in main:
         lines += [f'<a id="{anchor(f.id)}"></a>']
-        lines += [f'### {safe(f.id)}. {safe(f.title)}', '',
-                  f'Класс: {safe(labels[f.category])}. Вид: {safe(f.kind)}. Тяжесть: {safe(labels[f.severity])}. Источник: {safe(f.source)}. Статус: {safe(f.status)}.', '',
+        lines += [f'### {safe(f.id)}. {safe(shown_title(f))}', '',
+                  f'Класс: {safe("не доказано, уточнить" if f.status=="downgraded" else labels[f.category])}. Вид: {safe(f.kind)}. Тяжесть: {safe(labels[shown_severity(f)])}. Источник: {safe(f.source)}. Статус: {safe(f.status)}.', '',
                   f'Свойство: {safe(f.property)}.', '',safe(f.rationale), '']
+        if f.status=='downgraded':lines += ['**Не доказано.** Причина понижения: '+safe(f.critic_note or 'Основания недостаточны; требуется уточнение автора.'),'']
         if f.scenario:
             lines += [f'Сценарий конфликта: {safe(f.scenario)}', '']
         for evidence in f.evidence:
@@ -123,7 +132,7 @@ def render_markdown(result: ReviewResult) -> str:
                 names=', '.join(r.doc_id or r.id for r in result.requirements if evidence.block_id in r.block_ids)
                 quote=evidence.quote if evidence.quote and len(evidence.quote.split())<=12 and evidence.quote in block.text else ''
                 lines += [f'**{safe(names or block.id)} — {safe(block.id)} — {safe(block.source)} — {safe(locator)}**', '', f'«{safe(quote)}»' if quote else 'Короткий фрагмент не сохранён; полный блок доступен в JSON.', '']
-        if f.critic_note:
+        if f.critic_note and f.status!='downgraded':
             lines += [f'Критик: {safe(f.critic_note)}', '']
     lines += ['', '## Вопросы автору', '']
     for q in sorted(result.questions, key=lambda q:(not q.blocking, q.id)):

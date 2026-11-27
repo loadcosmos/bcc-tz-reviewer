@@ -1,0 +1,265 @@
+{
+  "model": "gpt-6.2-sol",
+  "usage_cost_usd": 0.083718,
+  "budget_consumed_usd": 0.083718,
+  "price_per_million": {
+    "input": 2.0,
+    "cached_input": 0.1,
+    "output": 10.0
+  },
+  "pricing_source": "https://developers.openai.com/api/docs/pricing",
+  "service_tier": "default",
+  "usage": [
+    {
+      "response_id": "resp_0335aae720fe4988016b09a1584ba087d2a85c6a4492e1cf40",
+      "model": "gpt-6.2-sol",
+      "input": 1963,
+      "cached_input": 0,
+      "output_including_reasoning": 388,
+      "cost_usd": 0.007806,
+      "service_tier": "default",
+      "usage": {
+        "input_tokens": 1963,
+        "input_tokens_details": {
+          "cache_write_tokens": 1714,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1714
+          }
+        },
+        "output_tokens": 388,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2351
+      }
+    },
+    {
+      "response_id": "resp_0895913e5756cdc1016b09a15863d487d289a095fc20753c99",
+      "model": "gpt-6.2-sol",
+      "input": 1809,
+      "cached_input": 0,
+      "output_including_reasoning": 852,
+      "cost_usd": 0.012138,
+      "service_tier": "default",
+      "usage": {
+        "input_tokens": 1809,
+        "input_tokens_details": {
+          "cache_write_tokens": 1560,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1560
+          }
+        },
+        "output_tokens": 852,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2661
+      }
+    },
+    {
+      "response_id": "resp_08151191adc5442a016b09a16036bc87d29a224ade8b283f4a",
+      "model": "gpt-6.2-sol",
+      "input": 1800,
+      "cached_input": 0,
+      "output_including_reasoning": 344,
+      "cost_usd": 0.00704,
+      "service_tier": "default",
+      "usage": {
+        "input_tokens": 1800,
+        "input_tokens_details": {
+          "cache_write_tokens": 1551,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1551
+          }
+        },
+        "output_tokens": 344,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2144
+      }
+    },
+    {
+      "response_id": "resp_0a723a3ac3f43300016b09a167ad0487d2b4de6e5dabce9f53",
+      "model": "gpt-6.2-sol",
+      "input": 1871,
+      "cached_input": 0,
+      "output_including_reasoning": 366,
+      "cost_usd": 0.007402,
+      "service_tier": "default",
+      "usage": {
+        "input_tokens": 1871,
+        "input_tokens_details": {
+          "cache_write_tokens": 1622,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1622
+          }
+        },
+        "output_tokens": 366,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2237
+      }
+    },
+    {
+      "response_id": "resp_0c35f5eec4d5d9e9016b09a166f3a087d29bb83f2e096916ee",
+      "model": "gpt-6.2-sol",
+      "input": 1813,
+      "cached_input": 0,
+      "output_including_reasoning": 775,
+      "cost_usd": 0.011376,
+      "service_tier": "default",
+      "usage": {
+        "input_tokens": 1813,
+        "input_tokens_details": {
+          "cache_write_tokens": 1564,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1564
+          }
+        },
+        "output_tokens": 775,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2588
+      }
+    },
+    {
+      "response_id": "resp_00b3bd9e4a60c731016b09a16e963887d2b18100acb598d153",
+      "model": "gpt-6.2-sol",
+      "input": 1872,
+      "cached_input": 0,
+      "output_including_reasoning": 485,
+      "cost_usd": 0.008594,
+      "service_tier": "default",
+      "usage": {
+        "input_tokens": 1872,
+        "input_tokens_details": {
+          "cache_write_tokens": 1623,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1623
+          }
+        },
+        "output_tokens": 485,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2357
+      }
+    },
+    {
+      "response_id": "resp_0fb0d86a404f5ba8016b09a17511f487d29ba4957d7a62a863",
+      "model": "gpt-6.2-sol",
+      "input": 2081,
+      "cached_input": 0,
+      "output_including_reasoning": 473,
+      "cost_usd": 0.008892,
+      "service_tier": "default",
+      "usage": {
+        "input_tokens": 2081,
+        "input_tokens_details": {
+          "cache_write_tokens": 1832,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1832
+          }
+        },
+        "output_tokens": 473,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2554
+      }
+    },
+    {
+      "response_id": "resp_0fcd4c53862de3f0016b09a17da40c87d2a283718ff1e24075",
+      "model": "gpt-6.2-sol",
+      "input": 859,
+      "cached_input": 0,
+      "output_including_reasoning": 12,
+      "cost_usd": 0.001838,
+      "service_tier": "default",
+      "usage": {
+        "input_tokens": 859,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          }
+        },
+        "output_tokens": 12,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 871
+      }
+    },
+    {
+      "response_id": "resp_0f230ac684f50c00016b09a17701e887d2a0f9c3fcd7235533",
+      "model": "gpt-6.2-sol",
+      "input": 2075,
+      "cached_input": 0,
+      "output_including_reasoning": 481,
+      "cost_usd": 0.00896,
+      "service_tier": "default",
+      "usage": {
+        "input_tokens": 2075,
+        "input_tokens_details": {
+          "cache_write_tokens": 1826,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1826
+          }
+        },
+        "output_tokens": 481,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2556
+      }
+    },
+    {
+      "response_id": "resp_05ceadc9fe19497f016b09a17f197487d28591d37a09319eb7",
+      "model": "gpt-6.2-sol",
+      "input": 2121,
+      "cached_input": 0,
+      "output_including_reasoning": 543,
+      "cost_usd": 0.009672,
+      "service_tier": "default",
+      "usage": {
+        "input_tokens": 2121,
+        "input_tokens_details": {
+          "cache_write_tokens": 1872,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1872
+          }
+        },
+        "output_tokens": 543,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2664
+      }
+    }
+  ],
+  "review_id": "rev-cb043dfb9a82"
+}
