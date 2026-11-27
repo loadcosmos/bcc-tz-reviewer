@@ -401,7 +401,7 @@
   },
   {
     "run": "eval/openai-runs/baseline-3.json",
-    "status": "complete",
+    "status": "partial",
     "strict_found": 6,
     "total_gold": 17,
     "strict_precision": 0.35294117647058826,
@@ -421,7 +421,7 @@
   },
   {
     "run": "eval/openai-runs/agent-1.json",
-    "status": "complete",
+    "status": "partial",
     "strict_found": 10,
     "total_gold": 17,
     "strict_precision": 0.14864864864864866,
