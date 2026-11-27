@@ -1,0 +1,55 @@
+{
+  "precision_by_predicted_kind": {
+    "non_atomic": {
+      "matched": 2,
+      "total": 5,
+      "precision": 0.4
+    },
+    "unverifiable": {
+      "matched": 1,
+      "total": 10,
+      "precision": 0.1
+    },
+    "incomplete": {
+      "matched": 4,
+      "total": 31,
+      "precision": 0.12903225806451613
+    },
+    "undefined_term": {
+      "matched": 0,
+      "total": 2,
+      "precision": 0.0
+    },
+    "contradiction": {
+      "matched": 1,
+      "total": 1,
+      "precision": 1.0
+    },
+    "ambiguity": {
+      "matched": 1,
+      "total": 1,
+      "precision": 1.0
+    },
+    "api_contract": {
+      "matched": 1,
+      "total": 1,
+      "precision": 1.0
+    }
+  },
+  "coverage_limited": true,
+  "transport_errors": [
+    "API: модель gemini-3.5-flash-lite, попытка 1, ошибка 429."
+  ],
+  "candidate_count": 47,
+  "critic_decisions": {},
+  "repaired_responses": 4,
+  "discarded_responses": 0,
+  "repair_events": 4,
+  "discarded_elements": 0,
+  "max_input_tokens": 2318,
+  "questions": 12,
+  "blocking_questions": 1,
+  "fully_checked_audit_items": 318,
+  "unknown_audit_items": 50,
+  "english_rationales": 0
+}

@@ -1,0 +1,9 @@
+{
+  "model": "gemini-3.8-flash",
+  "started_at": "2026-11-27T18:31:05.226174+05:00",
+  "purpose": "availability probe only, not full review",
+  "status": "error",
+  "error_type": "ClientError",
+  "code": 429,
+  "duration_s": 1.06
+}

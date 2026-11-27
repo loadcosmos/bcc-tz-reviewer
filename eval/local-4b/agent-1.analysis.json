@@ -1,0 +1,61 @@
+{
+  "precision_by_predicted_kind": {
+    "incomplete": {
+      "matched": 11,
+      "total": 53,
+      "precision": 0.20754716981132076
+    },
+    "undefined_term": {
+      "matched": 6,
+      "total": 44,
+      "precision": 0.13636363636363635
+    },
+    "non_atomic": {
+      "matched": 0,
+      "total": 12,
+      "precision": 0.0
+    },
+    "unverifiable": {
+      "matched": 3,
+      "total": 27,
+      "precision": 0.1111111111111111
+    },
+    "contradiction": {
+      "matched": 4,
+      "total": 7,
+      "precision": 0.5714285714285714
+    },
+    "ambiguity": {
+      "matched": 1,
+      "total": 1,
+      "precision": 1.0
+    },
+    "api_contract": {
+      "matched": 0,
+      "total": 1,
+      "precision": 0.0
+    }
+  },
+  "coverage_limited": true,
+  "transport_errors": [
+    "API: модель tz-review-qwen3-vl-4b, попытка 1, ошибка 500.",
+    "API: модель tz-review-qwen3-vl-4b, попытка 1, ошибка 500.",
+    "API: модель tz-review-qwen3-vl-4b, попытка 1, ошибка APITimeoutError."
+  ],
+  "candidate_count": 143,
+  "critic_decisions": {
+    "downgrade": 125,
+    "keep": 2,
+    "reject": 2
+  },
+  "repaired_responses": 224,
+  "discarded_responses": 0,
+  "repair_events": 273,
+  "discarded_elements": 0,
+  "max_input_tokens": 1854,
+  "questions": 139,
+  "blocking_questions": 4,
+  "fully_checked_audit_items": 330,
+  "unknown_audit_items": 147,
+  "english_rationales": 0
+}

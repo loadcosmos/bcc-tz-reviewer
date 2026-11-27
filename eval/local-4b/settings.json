@@ -1,0 +1,25 @@
+{
+  "runs": {
+    "agent-1": {
+      "budget_s": 3600,
+      "timeout_s": 120,
+      "parallelism": 1,
+      "batch_size": 1,
+      "context_length": 16384,
+      "preset": "presets/ollama/Modelfile"
+    },
+    "agent-2": {
+      "source_sha": "4a99beb",
+      "source_tag": "weak-eval-20261127-final",
+      "budget_s": 5400,
+      "timeout_s": 120,
+      "parallelism": 1,
+      "batch_size": 1,
+      "context_length": 16384,
+      "preset": "presets/ollama/Modelfile"
+    }
+  },
+  "critic_tools": "auto",
+  "api_key_tier": "unknown",
+  "source_provenance": "agent_version in each result.passport; lightweight tags preserve original commits"
+}

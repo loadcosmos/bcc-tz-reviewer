@@ -1,0 +1,48 @@
+{
+  "purpose": "offline planning only, no model calls",
+  "source_sha": "7b2f5b55bc4828962f9c4d94b29d653299290ec9",
+  "documents": [
+    {
+      "document": "examples/requirements.md",
+      "requirements": 49,
+      "audit_calls": 40,
+      "by_field": {
+        "verifiability": 7,
+        "bounds_units": 7,
+        "failure": 6,
+        "trigger": 6,
+        "terms": 7,
+        "atomicity": 7
+      },
+      "preparation_s": 0.133
+    },
+    {
+      "document": "examples/requirements.pdf",
+      "requirements": 51,
+      "audit_calls": 40,
+      "by_field": {
+        "verifiability": 7,
+        "bounds_units": 7,
+        "failure": 6,
+        "trigger": 6,
+        "terms": 7,
+        "atomicity": 7
+      },
+      "preparation_s": 0.595
+    },
+    {
+      "document": "eval/data/card-freeze-tz.md",
+      "requirements": 53,
+      "audit_calls": 40,
+      "by_field": {
+        "verifiability": 7,
+        "bounds_units": 7,
+        "failure": 6,
+        "trigger": 6,
+        "terms": 7,
+        "atomicity": 7
+      },
+      "preparation_s": 0.177
+    }
+  ]
+}

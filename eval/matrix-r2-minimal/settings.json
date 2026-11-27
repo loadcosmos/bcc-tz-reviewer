@@ -1,0 +1,16 @@
+{
+  "runs": {
+    "agent-1": {
+      "thinking": "minimal",
+      "interval_s": 4.2,
+      "budget_s": 540,
+      "timeout_s": 75
+    }
+  },
+  "critic_tools": "auto",
+  "api_key_tier": "unknown",
+  "source_provenance": "agent_version in each result.passport; lightweight tags preserve original commits",
+  "parallelism": 3,
+  "batch_size": 8,
+  "model": "gemini-3.5-flash-lite"
+}

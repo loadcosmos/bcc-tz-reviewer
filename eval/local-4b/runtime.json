@@ -1,0 +1,23 @@
+{
+  "observed_at": "2026-11-27T17:58:46.050264",
+  "models": [
+    {
+      "name": "tz-review-qwen3-vl-4b:latest",
+      "digest": "95ddf9332f8e53d935a4aebc5d3e9f2debf29fc0e4d0e069750c8be4405b404d",
+      "size": 5409330953,
+      "size_vram": 5409330953,
+      "context_length": 16384,
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3vl",
+        "families": [
+          "qwen3vl",
+          "clip"
+        ],
+        "parameter_size": "4.0B",
+        "quantization_level": "Q4_K_M"
+      }
+    }
+  ]
+}

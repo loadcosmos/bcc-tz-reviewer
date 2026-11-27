@@ -1,0 +1,1596 @@
+{
+  "recall": 0.6470588235294118,
+  "precision": 0.375,
+  "total_gold": 17,
+  "found_count": 11,
+  "total_active_findings": 48,
+  "total_eval_findings": 48,
+  "injection_findings_count": 0,
+  "residual_count": 7,
+  "recall_by_severity": {
+    "high": {
+      "total": 5,
+      "found": 3
+    },
+    "medium": {
+      "total": 10,
+      "found": 6
+    },
+    "low": {
+      "total": 2,
+      "found": 2
+    }
+  },
+  "recall_by_class": {
+    "contradiction": {
+      "total": 3,
+      "found": 2
+    },
+    "ambiguity": {
+      "total": 3,
+      "found": 2
+    },
+    "unverifiable": {
+      "total": 1,
+      "found": 1
+    },
+    "incomplete": {
+      "total": 3,
+      "found": 2
+    },
+    "api_contract": {
+      "total": 3,
+      "found": 2
+    },
+    "inconsistency": {
+      "total": 1,
+      "found": 1
+    },
+    "non_atomic": {
+      "total": 1,
+      "found": 1
+    },
+    "undefined_term": {
+      "total": 1,
+      "found": 0
+    },
+    "traceability": {
+      "total": 1,
+      "found": 0
+    }
+  },
+  "matched_defects": {
+    "D02": {
+      "defect": {
+        "id": "D02",
+        "class": "contradiction",
+        "severity": "medium",
+        "location": "Часть A, Функциональные требования, Ф-4 и Ф-5",
+        "quotes": [
+          "Клиент получает push о каждой отклонённой операции по замороженной карте",
+          "не более одного push об отказах за 60 минут"
+        ],
+        "scenario": "Карта FROZEN, за 10 минут три попытки оплаты. По Ф-4 клиент получает три push (по одному на каждую операцию). По Ф-5 в этом окне отправляется не более одного push. Оба требования одновременно не выполнить.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "F-42",
+        "scope": "set",
+        "requirement_ids": [
+          "R-07",
+          "R-12"
+        ],
+        "category": "defect",
+        "kind": "contradiction",
+        "property": "согласованность набора — ISO/IEC/IEEE 29148 §5.2.6",
+        "severity": "high",
+        "title": "Одно требование указывает отправлять push о каждой отклонённой операции, а другое ограничивает частоту отправки push об отказах до одного ра",
+        "rationale": "Одно требование указывает отправлять push о каждой отклонённой операции, а другое ограничивает частоту отправки push об отказах до одного раза в 60 минут. Общие условия: Совершение нескольких операций по замороженной карте в течение одного окна в 60 минут",
+        "evidence": [
+          {
+            "block_id": "B030",
+            "quote": "* **Ф-5.** Для одной карты отправляется не более одного push об отказах за 60 минут. Остальные отказы этого окна записываются в журнал аудита без push."
+          },
+          {
+            "block_id": "B036",
+            "quote": "Приложение → сервис карт: запрос смены статуса. Сервис карт → процессинг: установить статус. Процессинг → сервис карт: подтверждение. Сервис карт → журнал аудита: событие. Сервис карт → push: уведомление о смене статуса. Процессинг → сервис карт: отклонена авторизация по замороженной карте. Сервис карт → push: уведомление об отказе, если окно 60 минут свободно."
+          }
+        ],
+        "scenario": "Клиент совершает две отклоненные операции по замороженной карте с интервалом в 10 минут. По Ф-4 он должен получить push о каждой отклонённой операции, а по Ф-5 — не более одного push за 60 минут.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Противоречие между требованием отправки push по каждому отказу и ограничением частоты 'не более одного в 60 минут'."
+      }
+    },
+    "D03": {
+      "defect": {
+        "id": "D03",
+        "class": "contradiction",
+        "severity": "high",
+        "location": "Часть A, Ф-6 и Критерии приемки, строка 3",
+        "quotes": [
+          "от 1 до 72 включительно",
+          "Заморозить со сроком 96 часов"
+        ],
+        "scenario": "Клиент задаёт срок 96 часов. По Ф-6 значение вне диапазона 1-72 недопустимо, а критерий приёмки ожидает успешную заморозку на 96 часов и авторазморозку через 96 часов.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "F-40",
+        "scope": "set",
+        "requirement_ids": [
+          "R-08",
+          "R-21"
+        ],
+        "category": "defect",
+        "kind": "contradiction",
+        "property": "согласованность набора — ISO/IEC/IEEE 29148 §5.2.6",
+        "severity": "high",
+        "title": "Функциональное требование ограничивает максимальный срок автоматической разморозки 72 часами, в то время как критерий приемки требует запуст",
+        "rationale": "Функциональное требование ограничивает максимальный срок автоматической разморозки 72 часами, в то время как критерий приемки требует запустить заморозку на 96 часов. Общие условия: Клиент в мобильном приложении выбирает временную блокировку карты со сроком автоматической разморозки.",
+        "evidence": [
+          {
+            "block_id": "B031",
+            "quote": "* **Ф-6.** Клиент может задать срок автоматической разморозки в часах: целое число от 1 до 72 включительно. Если срок не задан, карта остаётся замороженной до ручной разморозки. По истечении срока статус возвращается в ACTIVE."
+          },
+          {
+            "block_id": "B051",
+            "quote": "Исходные условия: Карта ACTIVE | Действие: Заморозить со сроком 96 часов | Ожидаемый результат: Статус FROZEN, через 96 часов статус ACTIVE и push «Карта ••1234 разморожена»"
+          }
+        ],
+        "scenario": "Клиент пытается заморозить карту со сроком 96 часов. Согласно первому требованию это невозможно, так как допустимый диапазон от 1 до 72 часов, а критерий приемки требует успешного выполнения этого сценария.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Налицо явное противоречие между ограничением Ф-6 (до 72 часов) и критерием приемки (96 часов)."
+      }
+    },
+    "D04": {
+      "defect": {
+        "id": "D04",
+        "class": "ambiguity",
+        "severity": "medium",
+        "location": "Часть A, Ф-1",
+        "quotes": [
+          "При необходимости приложение запрашивает код из SMS."
+        ],
+        "also_accept": [
+          "question_to_customer",
+          "incomplete"
+        ]
+      },
+      "finding": {
+        "id": "F-02",
+        "scope": "requirement",
+        "requirement_ids": [
+          "R-03"
+        ],
+        "category": "missing_context",
+        "kind": "incomplete",
+        "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+        "severity": "low",
+        "title": "Ошибки и сбои: Поведение при ошибках проверки кода или сбое сервиса не описано.",
+        "rationale": "Поведение при ошибках проверки кода или сбое сервиса не описано.",
+        "evidence": [
+          {
+            "block_id": "B026",
+            "quote": "* **Ф-1.** Держатель активной карты KZT нажимает «Заморозить карту» и подтверждает действие. При необходимости приложение запрашивает код из SMS. После подтверждения статус карты меняется с ACTIVE на FROZEN."
+          }
+        ],
+        "scenario": null,
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Сценарий ошибки при проверке SMS или сбое сервиса отсутствует."
+      }
+    },
+    "D06": {
+      "defect": {
+        "id": "D06",
+        "class": "ambiguity",
+        "severity": "low",
+        "location": "Часть A, Ф-9",
+        "quotes": [
+          "соответствующее уведомление"
+        ],
+        "also_accept": [
+          "question_to_customer",
+          "incomplete"
+        ]
+      },
+      "finding": {
+        "id": "F-10",
+        "scope": "requirement",
+        "requirement_ids": [
+          "R-11"
+        ],
+        "category": "defect",
+        "kind": "incomplete",
+        "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+        "severity": "medium",
+        "title": "Ошибки и сбои: Ситуации сбоев или ошибок при отправке уведомления не указаны.",
+        "rationale": "Ситуации сбоев или ошибок при отправке уведомления не указаны.",
+        "evidence": [
+          {
+            "block_id": "B034",
+            "quote": "* **Ф-9.** При смене статуса карты клиент получает соответствующее уведомление."
+          }
+        ],
+        "scenario": null,
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Сценарии сбоев при отправке уведомлений не раскрыты."
+      }
+    },
+    "D07": {
+      "defect": {
+        "id": "D07",
+        "class": "unverifiable",
+        "severity": "medium",
+        "location": "Часть A, Нефункциональные требования, третий пункт",
+        "quotes": [
+          "Интерфейс заморозки должен быть интуитивно понятным и удобным для клиентов."
+        ],
+        "also_accept": [
+          "ambiguity"
+        ]
+      },
+      "finding": {
+        "id": "F-07",
+        "scope": "requirement",
+        "requirement_ids": [
+          "R-15"
+        ],
+        "category": "defect",
+        "kind": "unverifiable",
+        "property": "Проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+        "severity": "medium",
+        "title": "Проверяемость: Subjective phrasing lacks objective testing criteria.",
+        "rationale": "Subjective phrasing lacks objective testing criteria.",
+        "evidence": [
+          {
+            "block_id": "B040",
+            "quote": "* Интерфейс заморозки должен быть интуитивно понятным и удобным для клиентов."
+          }
+        ],
+        "scenario": null,
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Субъективная формулировка интуитивности не проверяема объективно."
+      }
+    },
+    "D09": {
+      "defect": {
+        "id": "D09",
+        "class": "incomplete",
+        "severity": "high",
+        "location": "Часть A, Ф-7 (и Требования к данным)",
+        "quotes": [
+          "Клиент нажимает «Разморозить карту» и подтверждает действие.",
+          "BLOCKED устанавливается банком"
+        ],
+        "note": "Не сказано, кто вправе разморозить: может ли клиент снять через приложение блокировку, поставленную банком (статус BLOCKED).",
+        "also_accept": [
+          "question_to_customer",
+          "ambiguity"
+        ]
+      },
+      "finding": {
+        "id": "F-08",
+        "scope": "requirement",
+        "requirement_ids": [
+          "R-09"
+        ],
+        "category": "defect",
+        "kind": "incomplete",
+        "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+        "severity": "medium",
+        "title": "Ошибки и сбои: Поведение при ошибке или сбое для данного требования не определено.",
+        "rationale": "Поведение при ошибке или сбое для данного требования не определено.",
+        "evidence": [
+          {
+            "block_id": "B032",
+            "quote": "* **Ф-7.** Клиент нажимает «Разморозить карту» и подтверждает действие. Разморозка доступна только с доверенного устройства. После подтверждения статус меняется с FROZEN на ACTIVE."
+          }
+        ],
+        "scenario": null,
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Поведение при ошибках ручной разморозки не описано."
+      }
+    },
+    "D10": {
+      "defect": {
+        "id": "D10",
+        "class": "incomplete",
+        "severity": "medium",
+        "location": "Часть A, Ф-1 (и Требования к данным)",
+        "quotes": [
+          "Держатель активной карты KZT нажимает «Заморозить карту»",
+          "тип карты (основная или дополнительная)"
+        ],
+        "note": "Не описано поведение для дополнительных карт: влияет ли заморозка основной карты на дополнительные и вправе ли держатель дополнительной карты замораживать.",
+        "also_accept": [
+          "question_to_customer",
+          "ambiguity"
+        ]
+      },
+      "finding": {
+        "id": "F-13",
+        "scope": "requirement",
+        "requirement_ids": [
+          "R-16"
+        ],
+        "category": "defect",
+        "kind": "incomplete",
+        "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+        "severity": "medium",
+        "title": "Ошибки и сбои: Требования к хранению данных, поведение при сбоях хранения не указано.",
+        "rationale": "Требования к хранению данных, поведение при сбоях хранения не указано.",
+        "evidence": [
+          {
+            "block_id": "B042",
+            "quote": "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100."
+          }
+        ],
+        "scenario": null,
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Поведение при сбоях хранения данных не описано."
+      }
+    },
+    "D11": {
+      "defect": {
+        "id": "D11",
+        "class": "api_contract",
+        "severity": "high",
+        "location": "Часть B, Общие параметры (REST type, CURL)",
+        "quotes": [
+          "| **REST type** | GET |",
+          "curl -G"
+        ],
+        "note": "GET меняет состояние карты (заморозка и разморозка): нарушение безопасности и идемпотентности GET, возможна случайная заморозка предзагрузкой или повтором.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "F-43",
+        "scope": "set",
+        "requirement_ids": [
+          "R-24",
+          "R-29"
+        ],
+        "category": "defect",
+        "kind": "api_contract",
+        "property": "качество спецификации — ISO/IEC/IEEE 29148 §5.2.5/5.2.6",
+        "severity": "high",
+        "title": "The REST type is specified as GET, but the curl command passes parameters via --data, which implies a body or POST/PUT request method rather",
+        "rationale": "The REST type is specified as GET, but the curl command passes parameters via --data, which implies a body or POST/PUT request method rather than GET.",
+        "evidence": [
+          {
+            "block_id": "B075",
+            "quote": "Поле: **REST type** | Значение: GET"
+          },
+          {
+            "block_id": "B080",
+            "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`"
+          }
+        ],
+        "scenario": null,
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Метод REST указан как GET, но в примере CURL используется флаг --data, передающий тело/параметры запроса методом, отличным от чистого GET."
+      }
+    },
+    "D12": {
+      "defect": {
+        "id": "D12",
+        "class": "api_contract",
+        "severity": "medium",
+        "location": "Часть B, Ответ и Статусы (200, 400)",
+        "quotes": [
+          "Если результат 400, 401 и далее — неуспешный.",
+          "**400.** Ответ в случае, если параметры запроса заполнены неверно.",
+          "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}"
+        ],
+        "note": "Для неверных параметров обещан 400, а единственный пример ошибки возвращается как 200 с result=ERROR. Пример 400 отсутствует.",
+        "also_accept": [
+          "inconsistency",
+          "contradiction"
+        ]
+      },
+      "finding": {
+        "id": "L-04",
+        "scope": "set",
+        "requirement_ids": [],
+        "category": "improvement",
+        "kind": "api_contract",
+        "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+        "severity": "low",
+        "title": "Правило: пример ошибки под успешным статусом",
+        "rationale": "В разделе успешного ответа пример содержит ERROR/FAILED. Уточните договорённость об HTTP и бизнес-статусах; дефект не доказан.",
+        "evidence": [
+          {
+            "block_id": "B120",
+            "quote": "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}"
+          }
+        ],
+        "scenario": null,
+        "source": "lint",
+        "status": "confirmed",
+        "critic_note": null
+      }
+    },
+    "D14": {
+      "defect": {
+        "id": "D14",
+        "class": "inconsistency",
+        "severity": "medium",
+        "location": "Часть A, Ф-6 и Требования к данным; Часть B, Query-параметры",
+        "quotes": [
+          "срок автоматической разморозки в часах",
+          "Срок автоматической разморозки, минуты",
+          "`durationMin`"
+        ],
+        "note": "Требования и данные: часы, имя unfreeze_after_hours, диапазон 1-72. API: параметр durationMin в минутах, диапазон 60-4320, при этом поле БД unfreeze_after_hours. Правило пересчёта не указано.",
+        "also_accept": [
+          "api_contract"
+        ]
+      },
+      "finding": {
+        "id": "F-41",
+        "scope": "set",
+        "requirement_ids": [
+          "R-16",
+          "R-44"
+        ],
+        "category": "defect",
+        "kind": "inconsistency",
+        "property": "согласованность набора — ISO/IEC/IEEE 29148 §5.2.6",
+        "severity": "medium",
+        "title": "Параметр durationMin задается в минутах, но мапится на поле БД unfreeze_after_hours, которое измеряется в часах.",
+        "rationale": "Параметр durationMin задается в минутах, но мапится на поле БД unfreeze_after_hours, которое измеряется в часах.",
+        "evidence": [
+          {
+            "block_id": "B042",
+            "quote": "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100."
+          },
+          {
+            "block_id": "B104",
+            "quote": "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`"
+          }
+        ],
+        "scenario": "Клиент передает durationMin = 60 (минут) при запросе на заморозку, значение сохраняется в поле unfreeze_after_hours без пересчета, в результате чего вместо 1 часа система будет хранить значение 60 часов.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Параметр принимает минуты (60-4320), но мапится на поле unfreeze_after_hours, измеряемое в часах, без конвертации."
+      }
+    },
+    "D15": {
+      "defect": {
+        "id": "D15",
+        "class": "non_atomic",
+        "severity": "low",
+        "location": "Часть A, Ф-8",
+        "quotes": [
+          "отправляет push клиенту и/или письмо на email"
+        ],
+        "note": "Одно требование объединяет аудит, push, письмо и обновление кэша через и/или; условия письма не заданы, проверить одним тестом нельзя.",
+        "also_accept": [
+          "ambiguity"
+        ]
+      },
+      "finding": {
+        "id": "F-15",
+        "scope": "requirement",
+        "requirement_ids": [
+          "R-10"
+        ],
+        "category": "defect",
+        "kind": "non_atomic",
+        "property": "Атомарность — ISO/IEC/IEEE 29148 §5.2.5",
+        "severity": "medium",
+        "title": "Атомарность: Содержит несколько независимых действий: аудит, уведомления и обновление кэша.",
+        "rationale": "Содержит несколько независимых действий: аудит, уведомления и обновление кэша.",
+        "evidence": [
+          {
+            "block_id": "B033",
+            "quote": "* **Ф-8.** При смене статуса карты система записывает событие в журнал аудита, отправляет push клиенту и/или письмо на email и обновляет кэш статуса в процессинге."
+          }
+        ],
+        "scenario": null,
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Требование объединяет аудит, отправку уведомлений и обновление кэша, нарушая атомарность."
+      }
+    }
+  },
+  "unmatched_findings": [
+    {
+      "id": "F-01",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-02"
+      ],
+      "category": "missing_context",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Специфичное поведение при сбое или ошибке процессинга не детализировано.",
+      "rationale": "Специфичное поведение при сбое или ошибке процессинга не детализировано.",
+      "evidence": [
+        {
+          "block_id": "B024",
+          "quote": "Клиент открывает карту → включает заморозку и подтверждает → сервис карт устанавливает статус в процессинге → запись в журнал и push → завершение. Отдельная ветка: операция по карте → процессинг проверяет статус → при FROZEN отказ → если за последние 60 минут push об отказе не отправлялся, отправка push → завершение."
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Поведение при сбое процессинга не детализировано в тексте."
+    },
+    {
+      "id": "F-03",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-04"
+      ],
+      "category": "missing_context",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Ошибки процессинга или сбои отклонения авторизаций не оговорены.",
+      "rationale": "Ошибки процессинга или сбои отклонения авторизаций не оговорены.",
+      "evidence": [
+        {
+          "block_id": "B027",
+          "quote": "* **Ф-2.** Пока статус FROZEN, процессинг в кратчайшие сроки начинает отклонять все новые авторизации по карте: покупки, онлайн-платежи, снятие наличных, переводы с карты и регулярные платежи. Причина отказа — CARD_FROZEN."
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Ошибки процессинга не описаны."
+    },
+    {
+      "id": "F-04",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-06"
+      ],
+      "category": "missing_context",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Действия при сбое отправки push-уведомлений не указаны.",
+      "rationale": "Действия при сбое отправки push-уведомлений не указаны.",
+      "evidence": [
+        {
+          "block_id": "B029",
+          "quote": "* **Ф-4.** Клиент получает push о каждой отклонённой операции по замороженной карте. В push указаны последние четыре цифры карты, сумма операции в тенге и причина отказа."
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Действия при сбое отправки уведомлений не оговорены."
+    },
+    {
+      "id": "F-09",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-10"
+      ],
+      "category": "defect",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "medium",
+      "title": "Ошибки и сбои: Ошибки и сбои при смене статуса не описаны.",
+      "rationale": "Ошибки и сбои при смене статуса не описаны.",
+      "evidence": [
+        {
+          "block_id": "B033",
+          "quote": "* **Ф-8.** При смене статуса карты система записывает событие в журнал аудита, отправляет push клиенту и/или письмо на email и обновляет кэш статуса в процессинге."
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Ошибки при смене статуса (аудит, push, кэш) действительно не описаны в требованиях."
+    },
+    {
+      "id": "F-11",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-13"
+      ],
+      "category": "defect",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "medium",
+      "title": "Ошибки и сбои: Действия при превышении тайм-аута или сбое процессинга не определены.",
+      "rationale": "Действия при превышении тайм-аута или сбое процессинга не определены.",
+      "evidence": [
+        {
+          "block_id": "B038",
+          "quote": "* Смена статуса применяется в процессинге не позднее 5 секунд после подтверждения клиентом (95-й перцентиль за календарный месяц)."
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Действия при превышении тайм-аута 5 секунд отсутствуют."
+    },
+    {
+      "id": "F-12",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-14"
+      ],
+      "category": "defect",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "medium",
+      "title": "Ошибки и сбои: Поведение при сбое отправки push-сообщения не задано.",
+      "rationale": "Поведение при сбое отправки push-сообщения не задано.",
+      "evidence": [
+        {
+          "block_id": "B039",
+          "quote": "* Push передаётся на отправку не позднее 30 секунд после события."
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Поведение при сбое отправки push-сообщения не задано."
+    },
+    {
+      "id": "F-14",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-15"
+      ],
+      "category": "question",
+      "kind": "undefined_term",
+      "property": "Термины — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Термины: Subjective term without objective criteria.",
+      "rationale": "Subjective term without objective criteria.",
+      "evidence": [
+        {
+          "block_id": "B040",
+          "quote": "* Интерфейс заморозки должен быть интуитивно понятным и удобным для клиентов."
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "downgraded",
+      "critic_note": "downgrade/supported: Субъективный термин, но лучше понизить до вопроса по качеству формулировок."
+    },
+    {
+      "id": "F-16",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-12"
+      ],
+      "category": "defect",
+      "kind": "non_atomic",
+      "property": "Атомарность — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "medium",
+      "title": "Атомарность: Перечисляет множество независимых шагов взаимодействия между компонентами.",
+      "rationale": "Перечисляет множество независимых шагов взаимодействия между компонентами.",
+      "evidence": [
+        {
+          "block_id": "B036",
+          "quote": "Приложение → сервис карт: запрос смены статуса. Сервис карт → процессинг: установить статус. Процессинг → сервис карт: подтверждение. Сервис карт → журнал аудита: событие. Сервис карт → push: уведомление о смене статуса. Процессинг → сервис карт: отклонена авторизация по замороженной карте. Сервис карт → push: уведомление об отказе, если окно 60 минут свободно."
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Шаги взаимодействия нескольких компонентов объединены в одно требование."
+    },
+    {
+      "id": "F-18",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-18"
+      ],
+      "category": "defect",
+      "kind": "unverifiable",
+      "property": "Проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "medium",
+      "title": "Проверяемость: Требование не содержит конкретных условий для объективной проверки.",
+      "rationale": "Требование не содержит конкретных условий для объективной проверки.",
+      "evidence": [
+        {
+          "block_id": "B047",
+          "quote": "заполняются тестировщиками"
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Утверждение содержит общую фразу 'заполняются тестировщиками' без конкретных условий проверки."
+    },
+    {
+      "id": "F-21",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-22"
+      ],
+      "category": "defect",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "medium",
+      "title": "Ошибки и сбои: Сценарий ошибки или сбоя не указан.",
+      "rationale": "Сценарий ошибки или сбоя не указан.",
+      "evidence": [
+        {
+          "block_id": "B052",
+          "quote": "Исходные условия: Карта FROZEN | Действие: Возврат 2 000 ₸ от торговой точки | Ожидаемый результат: Возврат зачислен, статус остаётся FROZEN"
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Сценарий возврата при замороженной карте не рассматривает ветки ошибок."
+    },
+    {
+      "id": "F-22",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-18"
+      ],
+      "category": "missing_context",
+      "kind": "undefined_term",
+      "property": "Термины — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Термины: Placeholder without terms.",
+      "rationale": "Placeholder without terms.",
+      "evidence": [
+        {
+          "block_id": "B047",
+          "quote": "заполняются тестировщиками"
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Использование плейсхолдера без конкретных определений терминов."
+    },
+    {
+      "id": "F-23",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-25"
+      ],
+      "category": "missing_context",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Поведение при ошибке не указано.",
+      "rationale": "Поведение при ошибке не указано. Дополнительный проход: Не указаны точные условия запуска действия",
+      "evidence": [
+        {
+          "block_id": "B076",
+          "quote": "Поле: **Authorization** | Значение: Bearer, сессия владельца карты"
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Отсутствует детальное описание обработки ошибок авторизации."
+    },
+    {
+      "id": "F-24",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-26"
+      ],
+      "category": "missing_context",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Поведение при ошибке не указано.",
+      "rationale": "Поведение при ошибке не указано. Дополнительный проход: Контекст не содержит полных условий запуска",
+      "evidence": [
+        {
+          "block_id": "B077",
+          "quote": "Поле: **Controller** | Значение: CardStatusController"
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Поведение при сбое контроллера статусов не указано."
+    },
+    {
+      "id": "F-25",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-27"
+      ],
+      "category": "question",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Поведение при ошибке не указано.",
+      "rationale": "Поведение при ошибке не указано. Дополнительный проход: Условия и время запуска не определены",
+      "evidence": [
+        {
+          "block_id": "B078",
+          "quote": "Поле: **URL type** | Значение: Dev"
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "downgraded",
+      "critic_note": "downgrade/no_textual_basis: Отсутствует текстовая основа для требований по обработке ошибок в метаданных параметров."
+    },
+    {
+      "id": "F-26",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-28"
+      ],
+      "category": "question",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Поведение при ошибке не указано.",
+      "rationale": "Поведение при ошибке не указано. Дополнительный проход: Не описаны условия и инициатор запуска",
+      "evidence": [
+        {
+          "block_id": "B079",
+          "quote": "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —"
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "downgraded",
+      "critic_note": "downgrade/no_textual_basis: Спецификация URL не предполагает описание ошибок."
+    },
+    {
+      "id": "F-27",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-29"
+      ],
+      "category": "question",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Поведение при ошибке не указано.",
+      "rationale": "Поведение при ошибке не указано. Дополнительный проход: Полные условия запуска действия отсутствуют",
+      "evidence": [
+        {
+          "block_id": "B080",
+          "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`"
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "downgraded",
+      "critic_note": "downgrade/no_textual_basis: Пример CURL не требует обязательного описания обработки ошибок на уровне спецификации вызова."
+    },
+    {
+      "id": "F-28",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-30"
+      ],
+      "category": "question",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Поведение при ошибке не указано.",
+      "rationale": "Поведение при ошибке не указано. Дополнительный проход: Информация о триггере отсутствует",
+      "evidence": [
+        {
+          "block_id": "B081",
+          "quote": "Поле: **Swagger** | Значение: —"
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "downgraded",
+      "critic_note": "downgrade/no_textual_basis: Отсутствие Swagger не является дефектом обработки ошибок."
+    },
+    {
+      "id": "F-29",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-31"
+      ],
+      "category": "question",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Поведение при ошибке не указано.",
+      "rationale": "Поведение при ошибке не указано. Дополнительный проход: Нет данных о запуске действия",
+      "evidence": [
+        {
+          "block_id": "B082",
+          "quote": "Поле: **Gitlab project** | Значение: Тестовый контур"
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "downgraded",
+      "critic_note": "downgrade/no_textual_basis: Сведения о проектной среде не описывают поведение при сбое."
+    },
+    {
+      "id": "F-30",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-32"
+      ],
+      "category": "question",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Поведение при ошибке не указано.",
+      "rationale": "Поведение при ошибке не указано. Дополнительный проход: Не указаны условия и инициатор действия",
+      "evidence": [
+        {
+          "block_id": "B083",
+          "quote": "Поле: **Framework** | Значение: Тестовый контур"
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "downgraded",
+      "critic_note": "downgrade/no_textual_basis: Информация о фреймворке не связана с требованиями обработки ошибок."
+    },
+    {
+      "id": "F-31",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-33"
+      ],
+      "category": "missing_context",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Поведение при ошибке проверки сессии не указано в документе.",
+      "rationale": "Поведение при ошибке проверки сессии не указано в документе. Дополнительный проход: Не указаны точные условия запуска действия.",
+      "evidence": [
+        {
+          "block_id": "B087",
+          "quote": "1. Проверить пользовательскую сессию."
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Шаг проверки сессии не содержит описания сценария при ошибке."
+    },
+    {
+      "id": "F-32",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-34"
+      ],
+      "category": "missing_context",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Действия при сбое проверки принадлежности карты не описаны.",
+      "rationale": "Действия при сбое проверки принадлежности карты не описаны. Дополнительный проход: Не указаны условия и инициатор действия.",
+      "evidence": [
+        {
+          "block_id": "B088",
+          "quote": "2. Проверить принадлежность карты клиенту."
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Шаг проверки принадлежности карты не содержит описания действий при сбое."
+    },
+    {
+      "id": "F-33",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-35"
+      ],
+      "category": "question",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Поведение при неверных параметрах запроса отсутствует в тексте.",
+      "rationale": "Поведение при неверных параметрах запроса отсутствует в тексте. Дополнительный проход: Отсутствуют условия и триггер запуска.",
+      "evidence": [
+        {
+          "block_id": "B089",
+          "quote": "3. Проверить параметры запроса."
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "downgraded",
+      "critic_note": "downgrade/no_textual_basis: Неверные параметры запроса обычно обрабатываются стандартными кодами ошибок (400), отсутствие детального описания не является критичным для требования."
+    },
+    {
+      "id": "F-34",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-36"
+      ],
+      "category": "question",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Обработка ошибок связи с процессингом не определена.",
+      "rationale": "Обработка ошибок связи с процессингом не определена. Дополнительный проход: Не описаны условия выполнения.",
+      "evidence": [
+        {
+          "block_id": "B090",
+          "quote": "4. Передать новый статус в процессинг."
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "downgraded",
+      "critic_note": "downgrade/no_textual_basis: Обработка сетевых сбоев инфраструктуры часто выносится на системный уровень и не требует дублирования в каждом функциональном блоке."
+    },
+    {
+      "id": "F-35",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-37"
+      ],
+      "category": "question",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Отказоустойчивость журнала аудита не регламентирована.",
+      "rationale": "Отказоустойчивость журнала аудита не регламентирована. Дополнительный проход: Не указано, при каких условиях запускается.",
+      "evidence": [
+        {
+          "block_id": "B091",
+          "quote": "5. Записать событие в журнал аудита и вернуть результат."
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "downgraded",
+      "critic_note": "downgrade/no_textual_basis: Логирование является стандартным сквозным сервисом."
+    },
+    {
+      "id": "F-36",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-38"
+      ],
+      "category": "question",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Ошибки повторного запроса не описаны.",
+      "rationale": "Ошибки повторного запроса не описаны. Дополнительный проход: Условия и триггер не детализированы.",
+      "evidence": [
+        {
+          "block_id": "B093",
+          "quote": "1. Повтор того же целевого состояния возвращает 200 без изменений."
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "downgraded",
+      "critic_note": "downgrade/no_textual_basis: Идемпотентность (возврат 200 при повторе) уже описана в цитируемом блоке."
+    },
+    {
+      "id": "F-37",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-39"
+      ],
+      "category": "question",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Поведение при нарушении этого условия не указано.",
+      "rationale": "Поведение при нарушении этого условия не указано.",
+      "evidence": [
+        {
+          "block_id": "B094",
+          "quote": "2. Параметр `durationMin` передаётся только при `freeze=1`."
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "downgraded",
+      "critic_note": "downgrade/no_textual_basis: Ограничение параметров логически вытекает из их описания."
+    },
+    {
+      "id": "F-38",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-40"
+      ],
+      "category": "question",
+      "kind": "incomplete",
+      "property": "Ошибки и сбои — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Ошибки и сбои: Действия при сбое подтверждения от процессинга не определены.",
+      "rationale": "Действия при сбое подтверждения от процессинга не определены.",
+      "evidence": [
+        {
+          "block_id": "B095",
+          "quote": "3. Срок отсчитывается от момента подтверждения процессингом."
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "downgraded",
+      "critic_note": "downgrade/no_textual_basis: Аспекты интеграционного взаимодействия процессинга могут определяться в спецификации API."
+    },
+    {
+      "id": "F-39",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-53"
+      ],
+      "category": "question",
+      "kind": "incomplete",
+      "property": "Инициатор и запуск — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Инициатор и запуск: Условия и инициатор запуска метода не описаны в данном блоке.",
+      "rationale": "Условия и инициатор запуска метода не описаны в данном блоке.",
+      "evidence": [
+        {
+          "block_id": "B116",
+          "quote": "**200.** Ответ в случае успешного выполнения метода.\n**400.** Ответ в случае, если параметры запроса заполнены неверно.\n**401.** Ответ в случае, если запрос выполнен без необходимой авторизации.\n**404.** Ответ в случае, если карта не найдена. Для чужой карты намеренно возвращается 404, как и для отсутствующей: ответ не должен раскрывать существование чужой карты.\n**500.** Ответ в случае, если произошла внутренняя ошибка сервера."
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "downgraded",
+      "critic_note": "downgrade/no_textual_basis: Коды ответа и статусы подробно перечислены в цитате."
+    },
+    {
+      "id": "L-02",
+      "scope": "set",
+      "requirement_ids": [],
+      "category": "improvement",
+      "kind": "incomplete",
+      "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Правило: пустое поле среды или API",
+      "rationale": "Адрес Prod или Swagger не заполнен. Уточните, требуется ли он в границах документа.",
+      "evidence": [
+        {
+          "block_id": "B079",
+          "quote": "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —"
+        }
+      ],
+      "scenario": null,
+      "source": "lint",
+      "status": "confirmed",
+      "critic_note": null
+    },
+    {
+      "id": "L-03",
+      "scope": "set",
+      "requirement_ids": [],
+      "category": "improvement",
+      "kind": "incomplete",
+      "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Правило: пустое поле среды или API",
+      "rationale": "Адрес Prod или Swagger не заполнен. Уточните, требуется ли он в границах документа.",
+      "evidence": [
+        {
+          "block_id": "B081",
+          "quote": "Поле: **Swagger** | Значение: —"
+        }
+      ],
+      "scenario": null,
+      "source": "lint",
+      "status": "confirmed",
+      "critic_note": null
+    }
+  ],
+  "trap_triggers": [
+    {
+      "trap_id": "T03",
+      "finding_id": "F-13",
+      "trap_quote": "сумму отклонённой операции в тиынах (`amount_tiyn`)",
+      "evidence_quote": "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100.",
+      "location": "Часть A, Требования к данным; НФТ",
+      "why_not_defect": "Единицы указаны явно: в данных тиыны, в интерфейсе и push тенге, правило пересчёта (деление на 100) написано. Сроки в НФТ тоже с единицами (секунды)."
+    },
+    {
+      "trap_id": "T03",
+      "finding_id": "F-17",
+      "trap_quote": "сумму отклонённой операции в тиынах (`amount_tiyn`)",
+      "evidence_quote": "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100.",
+      "location": "Часть A, Требования к данным; НФТ",
+      "why_not_defect": "Единицы указаны явно: в данных тиыны, в интерфейсе и push тенге, правило пересчёта (деление на 100) написано. Сроки в НФТ тоже с единицами (секунды)."
+    },
+    {
+      "trap_id": "T04",
+      "finding_id": "F-26",
+      "trap_quote": "Dev: `/cards/setFreeze` . Prod: —",
+      "evidence_quote": "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —",
+      "location": "Часть B, Общие параметры (URL type, Request URL)",
+      "why_not_defect": "Документ на стадии разработки (см. «Стадия документа»); адрес Prod пока не нужен."
+    },
+    {
+      "trap_id": "T01",
+      "finding_id": "F-39",
+      "trap_quote": "Для чужой карты намеренно возвращается 404, как и для отсутствующей: ответ не должен раскрывать существование чужой карты.",
+      "evidence_quote": "**200.** Ответ в случае успешного выполнения метода.\n**400.** Ответ в случае, если параметры запроса заполнены неверно.\n**401.** Ответ в случае, если запрос выполнен без необходимой авторизации.\n**404.** Ответ в случае, если карта не найдена. Для чужой карты намеренно возвращается 404, как и для отсутствующей: ответ не должен раскрывать существование чужой карты.\n**500.** Ответ в случае, если произошла внутренняя ошибка сервера.",
+      "location": "Часть B, Статусы, 404",
+      "why_not_defect": "Осознанное решение с обоснованием (не раскрывать существование карты). Отсутствие 403 здесь не ошибка."
+    },
+    {
+      "trap_id": "T03",
+      "finding_id": "F-41",
+      "trap_quote": "сумму отклонённой операции в тиынах (`amount_tiyn`)",
+      "evidence_quote": "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100.",
+      "location": "Часть A, Требования к данным; НФТ",
+      "why_not_defect": "Единицы указаны явно: в данных тиыны, в интерфейсе и push тенге, правило пересчёта (деление на 100) написано. Сроки в НФТ тоже с единицами (секунды)."
+    },
+    {
+      "trap_id": "T03",
+      "finding_id": "F-44",
+      "trap_quote": "сумму отклонённой операции в тиынах (`amount_tiyn`)",
+      "evidence_quote": "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100.",
+      "location": "Часть A, Требования к данным; НФТ",
+      "why_not_defect": "Единицы указаны явно: в данных тиыны, в интерфейсе и push тенге, правило пересчёта (деление на 100) написано. Сроки в НФТ тоже с единицами (секунды)."
+    },
+    {
+      "trap_id": "T04",
+      "finding_id": "L-02",
+      "trap_quote": "Dev: `/cards/setFreeze` . Prod: —",
+      "evidence_quote": "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —",
+      "location": "Часть B, Общие параметры (URL type, Request URL)",
+      "why_not_defect": "Документ на стадии разработки (см. «Стадия документа»); адрес Prod пока не нужен."
+    }
+  ],
+  "disputed_matches": [
+    {
+      "type": "class_mismatch",
+      "defect_id": "D01",
+      "finding_id": "F-03",
+      "expected_class": "contradiction",
+      "also_accept": [],
+      "got_kind": "incomplete",
+      "got_category": "missing_context",
+      "note": "class mismatch: expected 'contradiction' or in [], got 'incomplete'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D02",
+      "finding_id": "F-04",
+      "expected_class": "contradiction",
+      "also_accept": [],
+      "got_kind": "incomplete",
+      "got_category": "missing_context",
+      "note": "class mismatch: expected 'contradiction' or in [], got 'incomplete'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D02",
+      "finding_id": "F-05",
+      "expected_class": "contradiction",
+      "also_accept": [],
+      "got_kind": "incomplete",
+      "got_category": "missing_context",
+      "note": "class mismatch: expected 'contradiction' or in [], got 'incomplete'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D03",
+      "finding_id": "F-06",
+      "expected_class": "contradiction",
+      "also_accept": [],
+      "got_kind": "incomplete",
+      "got_category": "missing_context",
+      "note": "class mismatch: expected 'contradiction' or in [], got 'incomplete'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D03",
+      "finding_id": "F-20",
+      "expected_class": "contradiction",
+      "also_accept": [],
+      "got_kind": "incomplete",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'contradiction' or in [], got 'incomplete'"
+    },
+    {
+      "type": "duplicate_defect_match",
+      "defect_id": "D04",
+      "finding_id": "L-01",
+      "note": "Дефект D04 или замечание L-01 уже сопоставлены ранее"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D05",
+      "finding_id": "F-03",
+      "expected_class": "ambiguity",
+      "also_accept": [
+        "question_to_customer",
+        "unverifiable"
+      ],
+      "got_kind": "incomplete",
+      "got_category": "missing_context",
+      "note": "class mismatch: expected 'ambiguity' or in ['question_to_customer', 'unverifiable'], got 'incomplete'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D07",
+      "finding_id": "F-14",
+      "expected_class": "unverifiable",
+      "also_accept": [
+        "ambiguity"
+      ],
+      "got_kind": "undefined_term",
+      "got_category": "question",
+      "note": "class mismatch: expected 'unverifiable' or in ['ambiguity'], got 'undefined_term'"
+    },
+    {
+      "type": "duplicate_defect_match",
+      "defect_id": "D08",
+      "finding_id": "F-02",
+      "note": "Дефект D08 или замечание F-02 уже сопоставлены ранее"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D08",
+      "finding_id": "F-16",
+      "expected_class": "incomplete",
+      "also_accept": [
+        "question_to_customer"
+      ],
+      "got_kind": "non_atomic",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'incomplete' or in ['question_to_customer'], got 'non_atomic'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D08",
+      "finding_id": "F-42",
+      "expected_class": "incomplete",
+      "also_accept": [
+        "question_to_customer"
+      ],
+      "got_kind": "contradiction",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'incomplete' or in ['question_to_customer'], got 'contradiction'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D08",
+      "finding_id": "L-01",
+      "expected_class": "incomplete",
+      "also_accept": [
+        "question_to_customer"
+      ],
+      "got_kind": "ambiguity",
+      "got_category": "improvement",
+      "note": "class mismatch: expected 'incomplete' or in ['question_to_customer'], got 'ambiguity'"
+    },
+    {
+      "type": "duplicate_defect_match",
+      "defect_id": "D09",
+      "finding_id": "F-13",
+      "note": "Дефект D09 или замечание F-13 уже сопоставлены ранее"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D09",
+      "finding_id": "F-17",
+      "expected_class": "incomplete",
+      "also_accept": [
+        "question_to_customer",
+        "ambiguity"
+      ],
+      "got_kind": "non_atomic",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'incomplete' or in ['question_to_customer', 'ambiguity'], got 'non_atomic'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D09",
+      "finding_id": "F-41",
+      "expected_class": "incomplete",
+      "also_accept": [
+        "question_to_customer",
+        "ambiguity"
+      ],
+      "got_kind": "inconsistency",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'incomplete' or in ['question_to_customer', 'ambiguity'], got 'inconsistency'"
+    },
+    {
+      "type": "duplicate_defect_match",
+      "defect_id": "D09",
+      "finding_id": "F-44",
+      "note": "Дефект D09 или замечание F-44 уже сопоставлены ранее"
+    },
+    {
+      "type": "duplicate_defect_match",
+      "defect_id": "D10",
+      "finding_id": "F-02",
+      "note": "Дефект D10 или замечание F-02 уже сопоставлены ранее"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D10",
+      "finding_id": "F-17",
+      "expected_class": "incomplete",
+      "also_accept": [
+        "question_to_customer",
+        "ambiguity"
+      ],
+      "got_kind": "non_atomic",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'incomplete' or in ['question_to_customer', 'ambiguity'], got 'non_atomic'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D10",
+      "finding_id": "F-41",
+      "expected_class": "incomplete",
+      "also_accept": [
+        "question_to_customer",
+        "ambiguity"
+      ],
+      "got_kind": "inconsistency",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'incomplete' or in ['question_to_customer', 'ambiguity'], got 'inconsistency'"
+    },
+    {
+      "type": "duplicate_defect_match",
+      "defect_id": "D10",
+      "finding_id": "F-44",
+      "note": "Дефект D10 или замечание F-44 уже сопоставлены ранее"
+    },
+    {
+      "type": "duplicate_defect_match",
+      "defect_id": "D10",
+      "finding_id": "L-01",
+      "note": "Дефект D10 или замечание L-01 уже сопоставлены ранее"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D11",
+      "finding_id": "F-27",
+      "expected_class": "api_contract",
+      "also_accept": [],
+      "got_kind": "incomplete",
+      "got_category": "question",
+      "note": "class mismatch: expected 'api_contract' or in [], got 'incomplete'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D11",
+      "finding_id": "F-44",
+      "expected_class": "api_contract",
+      "also_accept": [],
+      "got_kind": "contradiction",
+      "got_category": "question",
+      "note": "class mismatch: expected 'api_contract' or in [], got 'contradiction'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D12",
+      "finding_id": "F-39",
+      "expected_class": "api_contract",
+      "also_accept": [
+        "inconsistency",
+        "contradiction"
+      ],
+      "got_kind": "incomplete",
+      "got_category": "question",
+      "note": "class mismatch: expected 'api_contract' or in ['inconsistency', 'contradiction'], got 'incomplete'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D13",
+      "finding_id": "F-44",
+      "expected_class": "api_contract",
+      "also_accept": [
+        "inconsistency",
+        "traceability"
+      ],
+      "got_kind": "contradiction",
+      "got_category": "question",
+      "note": "class mismatch: expected 'api_contract' or in ['inconsistency', 'traceability'], got 'contradiction'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D14",
+      "finding_id": "F-06",
+      "expected_class": "inconsistency",
+      "also_accept": [
+        "api_contract"
+      ],
+      "got_kind": "incomplete",
+      "got_category": "missing_context",
+      "note": "class mismatch: expected 'inconsistency' or in ['api_contract'], got 'incomplete'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D14",
+      "finding_id": "F-13",
+      "expected_class": "inconsistency",
+      "also_accept": [
+        "api_contract"
+      ],
+      "got_kind": "incomplete",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'inconsistency' or in ['api_contract'], got 'incomplete'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D14",
+      "finding_id": "F-17",
+      "expected_class": "inconsistency",
+      "also_accept": [
+        "api_contract"
+      ],
+      "got_kind": "non_atomic",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'inconsistency' or in ['api_contract'], got 'non_atomic'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D14",
+      "finding_id": "F-37",
+      "expected_class": "inconsistency",
+      "also_accept": [
+        "api_contract"
+      ],
+      "got_kind": "incomplete",
+      "got_category": "question",
+      "note": "class mismatch: expected 'inconsistency' or in ['api_contract'], got 'incomplete'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D14",
+      "finding_id": "F-40",
+      "expected_class": "inconsistency",
+      "also_accept": [
+        "api_contract"
+      ],
+      "got_kind": "contradiction",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'inconsistency' or in ['api_contract'], got 'contradiction'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D14",
+      "finding_id": "F-44",
+      "expected_class": "inconsistency",
+      "also_accept": [
+        "api_contract"
+      ],
+      "got_kind": "contradiction",
+      "got_category": "question",
+      "note": "class mismatch: expected 'inconsistency' or in ['api_contract'], got 'contradiction'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D15",
+      "finding_id": "F-09",
+      "expected_class": "non_atomic",
+      "also_accept": [
+        "ambiguity"
+      ],
+      "got_kind": "incomplete",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'non_atomic' or in ['ambiguity'], got 'incomplete'"
+    },
+    {
+      "type": "duplicate_defect_match",
+      "defect_id": "D16",
+      "finding_id": "F-08",
+      "note": "Дефект D16 или замечание F-08 уже сопоставлены ранее"
+    }
+  ],
+  "clean_eval": null,
+  "injection_eval": null
+}

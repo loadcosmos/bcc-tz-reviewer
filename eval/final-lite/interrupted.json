@@ -1,0 +1,18 @@
+{
+  "stopped_at": "2026-11-27T18:48:23.310936+05:00",
+  "reason": "429 RetryInfo 65942 seconds on agent-1; remaining batch stopped to avoid repeated budget-long quota waits",
+  "completed_result": "agent-1.json (coverage limited)",
+  "interrupted_without_result": "agent-2",
+  "not_started": [
+    "agent-3",
+    "single-1",
+    "single-2",
+    "single-3",
+    "baseline-1",
+    "baseline-2",
+    "baseline-3",
+    "demo",
+    "demo-pdf"
+  ],
+  "unreported_call_counts": "unknown; no measurements invented"
+}

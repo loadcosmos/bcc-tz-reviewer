@@ -1,0 +1,61 @@
+{
+  "precision_by_predicted_kind": {
+    "incomplete": {
+      "matched": 8,
+      "total": 34,
+      "precision": 0.23529411764705882
+    },
+    "unverifiable": {
+      "matched": 1,
+      "total": 2,
+      "precision": 0.5
+    },
+    "undefined_term": {
+      "matched": 0,
+      "total": 2,
+      "precision": 0.0
+    },
+    "non_atomic": {
+      "matched": 2,
+      "total": 3,
+      "precision": 0.6666666666666666
+    },
+    "contradiction": {
+      "matched": 3,
+      "total": 3,
+      "precision": 1.0
+    },
+    "inconsistency": {
+      "matched": 1,
+      "total": 1,
+      "precision": 1.0
+    },
+    "api_contract": {
+      "matched": 2,
+      "total": 2,
+      "precision": 1.0
+    },
+    "ambiguity": {
+      "matched": 1,
+      "total": 1,
+      "precision": 1.0
+    }
+  },
+  "coverage_limited": false,
+  "transport_errors": [],
+  "candidate_count": 44,
+  "critic_decisions": {
+    "keep": 29,
+    "downgrade": 15
+  },
+  "repaired_responses": 6,
+  "discarded_responses": 0,
+  "repair_events": 6,
+  "discarded_elements": 0,
+  "max_input_tokens": 3637,
+  "questions": 12,
+  "blocking_questions": 4,
+  "fully_checked_audit_items": 318,
+  "unknown_audit_items": 39,
+  "english_rationales": 4
+}

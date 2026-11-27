@@ -1,0 +1,15 @@
+{
+  "source_tag": "weak-eval-20261127-r3",
+  "source_sha": "60b6ec9",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "thinking": "minimal",
+  "batch_size": 8,
+  "parallelism": 3,
+  "interval_s": 4.2,
+  "budget_s": 540,
+  "timeout_s": 75,
+  "critic_tools": "auto",
+  "cooldown_between_runs_s": 30,
+  "api_key_tier": "unknown"
+}

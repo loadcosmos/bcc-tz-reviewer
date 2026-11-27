@@ -1,0 +1,60 @@
+{
+  "precision_by_predicted_kind": {
+    "incomplete": {
+      "matched": 6,
+      "total": 35,
+      "precision": 0.17142857142857143
+    },
+    "non_atomic": {
+      "matched": 10,
+      "total": 19,
+      "precision": 0.5263157894736842
+    },
+    "unverifiable": {
+      "matched": 1,
+      "total": 8,
+      "precision": 0.125
+    },
+    "undefined_term": {
+      "matched": 0,
+      "total": 3,
+      "precision": 0.0
+    },
+    "contradiction": {
+      "matched": 1,
+      "total": 2,
+      "precision": 0.5
+    },
+    "ambiguity": {
+      "matched": 1,
+      "total": 1,
+      "precision": 1.0
+    },
+    "api_contract": {
+      "matched": 1,
+      "total": 1,
+      "precision": 1.0
+    }
+  },
+  "coverage_limited": false,
+  "transport_errors": [
+    "API: модель gemini-3.5-flash-lite, попытка 1, ошибка 503.",
+    "API: модель gemini-3.5-flash-lite, попытка 1, ошибка 503.",
+    "API: модель gemini-3.5-flash-lite, попытка 1, ошибка 429."
+  ],
+  "candidate_count": 65,
+  "critic_decisions": {
+    "keep": 34,
+    "downgrade": 31
+  },
+  "repaired_responses": 2,
+  "discarded_responses": 0,
+  "repair_events": 2,
+  "discarded_elements": 0,
+  "max_input_tokens": 3613,
+  "questions": 34,
+  "blocking_questions": 5,
+  "fully_checked_audit_items": 330,
+  "unknown_audit_items": 35,
+  "english_rationales": 6
+}
