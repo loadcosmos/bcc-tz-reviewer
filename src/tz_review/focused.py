@@ -134,6 +134,9 @@ def focused_analysis(provider,store,items,passport,*,simple=False,baseline=False
                 if kind=='audit': audits.extend(rows); audited.extend(result.requirements)
                 if kind=='pairs': pairs.extend(rows)
                 stats.append({'pass':label,'status':'complete','candidates':len(result.findings),'checked':len(rows)-missing,'missing_items':missing})
+                if missing:
+                    errors.append(label+':items')
+                    passport.notes.append(f'Проход {label}: ответ не покрыл {missing} пунктов; они не считаются проверенными.')
                 passport.notes.append(f'Проход {label}: кандидатов до критика {len(result.findings)}, оценено {len(rows)-missing}, пропущено {missing}.')
             except ProviderError as exc:
                 errors.append(label); stats.append({'pass':label,'status':'failed','candidates':0})
@@ -158,9 +161,10 @@ def focused_analysis(provider,store,items,passport,*,simple=False,baseline=False
         except ProviderError as exc:
             errors.append('D'); passport.notes.append(f'Проход D не выполнен после повторов: {exc}')
     merged.checklist=code_checklist(store.blocks,checked,audits)
-    stats.append({'pass':'D','status':'complete' if not any(e.startswith('D:') for e in errors) else 'limited','candidates':0,'questions':len(merged.questions)})
+    stats.append({'pass':'D','status':'limited' if 'D' in errors else 'complete','candidates':0,'questions':len(merged.questions)})
     passport.notes.append(f'Размер пачки требований: {audit_batch_size()}; локально слабая модель — один пункт.')
     write_diagnostics(passport,batch_size=audit_batch_size(),actual_batch_sizes=[len(data[0]) for _,kind,data in jobs if kind=='audit'],passes=stats,audits=audits,groups=groups,pair_assessments=pairs,candidates_before_critic=len(checked),analysis_mode='simple' if simple else 'fixed-matrix')
     if errors: passport.notes.append('Невыполнены проходы: '+', '.join(errors)+'. Покрытие проверки ограничено.')
     passport.notes.append(f'Анализ: {len(jobs)} малых проверок, параллельно до {parallelism()}.')
-    return merged,bool(outputs)
+    usable=[p for p in stats if p['pass']!='D' and p['status']=='complete' and (not p['pass'].startswith('A') or p.get('checked',0)>0)]
+    return merged,bool(usable)

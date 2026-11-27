@@ -101,7 +101,7 @@ class Provider:
         self._lock=threading.RLock(); self._condition=threading.Condition(self._lock)
         self._local=threading.local(); self._selected_models={}; self._unavailable=set(); self._failures={}; self._inflight={}
         self._tools_left=TOOL_LIMIT; self._pause_by_model={}; self._next_start={}; self._serialized=False; self._settings_seen=set(); self._repaired_ids=set(); self._discarded_ids=set(); self._repair_events=0; self._discard_events=0
-        self._lite_interval=max(0,float(os.getenv('TZ_REVIEW_LITE_INTERVAL_S','1')))
+        self._lite_interval=max(0,float(os.getenv('TZ_REVIEW_LITE_INTERVAL_S','4.2')))
         try: elapsed=max(0,(datetime.now(timezone.utc)-datetime.fromisoformat(self.passport.started_at)).total_seconds())
         except ValueError: elapsed=0
         self._deadline=time.monotonic()+max(0,float(os.getenv('TZ_REVIEW_BUDGET_S','300'))-elapsed)
@@ -132,8 +132,14 @@ class Provider:
             ready=max(time.monotonic(),self._pause_by_model.get(model,0),self._next_start.get(model,0))
             self._next_start[model]=ready+interval
         try:
-            delay=max(0,ready-time.monotonic())
-            if delay: time.sleep(min(delay,self.remaining()))
+            # Пока запрос ждал своей очереди, другой мог получить Retry-After.
+            # Уже зарезервированное место тоже обязано соблюдать новую паузу.
+            while True:
+                delay=max(0,ready-time.monotonic())
+                if delay: time.sleep(min(delay,self.remaining()))
+                with self._lock: updated=max(ready,self._pause_by_model.get(model,0))
+                if updated<=ready: break
+                ready=updated
             if self.remaining()<=.1: raise ProviderError('Исчерпан общий бюджет времени прогона.')
             self._local.timeout=min(request_timeout or self.call_timeout,self.remaining())
             with self._lock: self.passport.llm_calls+=1

@@ -59,6 +59,9 @@ def analyze(blocks,lint_findings,passport,answers,baseline,prior=None):
                     questions.append(q.model_copy(update={'id':f'Q-{number:02d}','answer':None,'text':'Ответ не закрыл вопрос: '+q.text}))
             ensure_questions(findings,questions)
             write_diagnostics(passport,critic_applied=[{'id':f.id,'status':f.status,'category':f.category,'reason':f.critic_note} for f in findings if f.source!='lint'])
+            covered={fid for q in questions if not q.answer for fid in q.finding_ids}
+            remaining=sum(f.category in {'question','missing_context'} and f.source!='lint' and f.status not in {'rejected','answered'} and f.id not in covered for f in findings)
+            if remaining: passport.notes.append(f'В уточнении выбраны до 12 приоритетных вопросов; ещё {remaining} оснований см. в замечаниях отчёта.')
         checklist=code_checklist(blocks,findings,[])
         passport.status='complete' if analysis_available else 'partial'
         passport.notes=[note for note in passport.notes if not note.startswith('Нарезка без LLM')]

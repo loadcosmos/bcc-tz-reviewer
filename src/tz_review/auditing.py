@@ -11,9 +11,9 @@ CHECKS={
     'verifiability':('Проверяемость','unverifiable','Можно ли объективно проверить выполнение этого требования по заданным в документе условиям?'),
     'bounds_units':('Границы и единицы','incomplete','Заданы ли необходимые границы, величины и единицы? Если величины неприменимы, not_applicable.'),
     'failure':('Ошибки и сбои','incomplete','Определено ли необходимое поведение при ошибке или сбое? Если к этому утверждению это неприменимо, not_applicable.'),
-    'trigger':('Инициатор и запуск','incomplete','Ясно ли, кто, когда и при каких условиях запускает действие?'),
+    'trigger':('Инициатор и запуск','incomplete','Ясно ли, кто, когда и при каких условиях запускает действие? Для декларации данных без действия — not_applicable.'),
     'terms':('Термины','undefined_term','Однозначен ли существенный бизнес-смысл терминов? Не требуй словаря для обычных общеязыковых слов без разных поведенческих трактовок.'),
-    'atomicity':('Атомарность','non_atomic','Описывает ли текст одно независимое обязательство? Для no нужны quote и second_quote двух разных самостоятельных обязательств. Неясность сама по себе не означает многосоставность.'),
+    'atomicity':('Атомарность','non_atomic','Описывает ли текст одно независимое обязательство? Для no нужны quote и second_quote двух обязательств, которые можно реализовать и принять независимо. Перечень характеристик одного объекта и неясность сами по себе не означают многосоставность.'),
 }
 AUDIT_SYSTEM=SECURITY+'''Один вопрос о каждом указанном пункте. Ответь на русском КРАТКО: yes/no/unknown/not_applicable,
 дословная quote до 100 символов, reason до 15 слов. Никаких ссылок и внешних правил.
@@ -48,9 +48,21 @@ def audit_batches(store,registry,target):
 
 
 def audit_batch(provider,store,requirements,field):
+    original=requirements; rows=[]
+    def declaration(req):
+        return all(store.by_id[bid].kind=='table_row' and re.search(r'(?:^|\|)\s*(?:\*\*)?(?:тип(?:\s+данных|\s+параметра)?|type|format|формат)(?:\*\*)?\s*:',store.by_id[bid].text,re.I) for bid in req.block_ids)
+    if field in {'trigger','failure'}:
+        requirements=[]
+        for req in original:
+            if declaration(req):
+                rows.append({'requirement_id':req.id,'field':field,'status':'not_applicable','evaluated_by':'code',
+                    'explanation':'Декларация типа параметра, без самостоятельного действия; ошибки запроса проверяет проход API.','block_ids':req.block_ids})
+            else: requirements.append(req)
+    if not requirements:
+        return Analysis(requirements=original,findings=[],questions=[],checklist=[]),rows,0
     payload,_=audit_payload(store,requirements,field)
     response=provider.structured(AUDIT_SYSTEM,frame(payload),BinaryBatch)
-    known={r.id:r for r in requirements}; seen=set(); rows=[]; findings=[]
+    known={r.id:r for r in requirements}; seen=set(); findings=[]
     for item in response.results:
         rid=item.requirement_id
         if rid not in known:
@@ -62,7 +74,9 @@ def audit_batch(provider,store,requirements,field):
                 rid=matches[0]; provider.repair('Исправлен формат ID малого ответа.')
         if rid not in known and len(requirements)==1:
             rid=requirements[0].id; provider.repair('Исправлен ID малого ответа по единственному входному пункту.')
-        if rid not in known or rid in seen: continue
+        if rid not in known or rid in seen:
+            provider.repair('Отброшен неизвестный или повторный ID элемента аудита.',discarded=True)
+            continue
         seen.add(rid); req=known[rid]
         status={'yes':'ok','no':'issue','unknown':'unknown','not_applicable':'not_applicable'}[item.answer]
         rows.append({'requirement_id':rid,'field':field,'status':status,'quote':item.quote,'explanation':item.reason,'block_ids':req.block_ids})
@@ -77,7 +91,7 @@ def audit_batch(provider,store,requirements,field):
             property=label+' — ISO/IEC/IEEE 29148 §5.2.5',severity='low' if uncertain else 'medium',title=label+': '+item.reason[:130],rationale=item.reason,block_ids=req.block_ids))
     for req in requirements:
         if req.id not in seen: rows.append({'requirement_id':req.id,'field':field,'status':'unknown','explanation':'Ответ модели не получен.','block_ids':req.block_ids,'not_checked':True})
-    return Analysis(requirements=requirements,findings=findings,questions=[],checklist=[]),rows,len(requirements)-len(seen)
+    return Analysis(requirements=original,findings=findings,questions=[],checklist=[]),rows,len(requirements)-len(seen)
 
 
 def pair_batch(provider,store,groups):

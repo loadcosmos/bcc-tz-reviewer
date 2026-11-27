@@ -117,6 +117,7 @@ def validate_analysis(analysis, blocks, lint_findings, notes=None):
 
 def ensure_questions(findings,questions):
     """Пониженное противоречие должно остаться решением заказчика, а не исчезнуть."""
+    import re
     from tz_review.models import Question
     for f in findings:
         if f.source == 'lint' or f.status in {'rejected','answered'}:
@@ -135,6 +136,21 @@ def ensure_questions(findings,questions):
                 options=['Уточнить правило и критерий приёмки в ТЗ','Подтвердить исключение и явно описать его условия'],
                 impact='Определяет согласованное правило реализации и ожидаемый результат приёмки.',
                 block_ids=[e.block_id for e in f.evidence],finding_ids=[f.id]))
+    # Историю ответов сохраняем; автору показываем до 12 открытых выборов.
+    unique={}; history=[]
+    for q in questions:
+        if q.answer:
+            history.append(q); continue
+        key=re.sub(r'\W+',' ',q.text.casefold()).strip()
+        if key in unique:
+            other=unique[key]
+            other.blocking=other.blocking or q.blocking
+            other.finding_ids=list(dict.fromkeys(other.finding_ids+q.finding_ids))
+            other.block_ids=list(dict.fromkeys(other.block_ids+q.block_ids))
+        else: unique[key]=q
+    severity={f.id:{'high':0,'medium':1,'low':2}[f.severity] for f in findings}
+    ranked=sorted(unique.values(),key=lambda q:(not q.blocking,min((severity.get(fid,2) for fid in q.finding_ids),default=2),q.id))
+    questions[:]=history+ranked[:12]
 
 
 def apply_criticism(criticism,findings,questions,store,notes=None):

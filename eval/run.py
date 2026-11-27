@@ -33,9 +33,9 @@ def summarize(directory: Path, output: str | None = None) -> None:
         path=directory/f'{label}.json'
         if path.is_file(): results[label]=ReviewResult.model_validate_json(path.read_text())
     clean=results.get('clean'); injected=results.get('injection')
-    scores={}
+    scores={}; covered=set()
     lines=['# Реальные результаты замера', '', f'Обновлено: {datetime.now(ZoneInfo("Asia/Almaty")).isoformat(timespec="seconds")}.', '',
-        'agent — узкие проходы A/B/C/D с критиком, single — один широкий проход с тем же критиком, baseline — один простой промпт. Все варианты запускались на одном и том же документе и модели; baseline делает один вызов без критика и линтеров. Промпты не содержат эталон или замечания из отложенного набора. Метрики посчитаны неизменённым eval/score.py, результаты всех попыток сохранены рядом. Это небольшой искусственный набор, не статистика реальных банковских ТЗ.', '',
+        'agent — матрица узких вопросов и проверки пар с критиком, single — простой проход с критиком, baseline — простая инструкция без критика и линтеров. Во всех режимах документ нарезается под один предел контекста; число фактических вызовов видно в таблице. Промпты не содержат эталон или замечания отложенного набора. Метрики посчитаны неизменённым eval/score.py, результаты всех попыток сохранены рядом. Это небольшой искусственный набор, не статистика реальных банковских ТЗ.', '',
         '| Прогон | Статус | Модель фактически | Precision | Recall | Ловушки | Вызовы | Токены вход/выход | Время, с |',
         '| --- | --- | --- | --- | --- | --- | --- | --- | --- |']
     for label,_,_ in JOBS:
@@ -48,20 +48,23 @@ def summarize(directory: Path, output: str | None = None) -> None:
             scores[label]=score
             (directory/f'{label}.score.json').write_text(json.dumps(score,ensure_ascii=False,indent=2))
         p=result.passport
+        limited=any(n.startswith('Невыполнены проходы:') for n in p.notes)
+        if p.status=='complete' and not limited: covered.add(label)
         precision=f'{score["precision"]:.9f}' if score else '—'
         recall=f'{score["recall"]:.9f}' if score else '—'
         traps=str(len(score['trap_triggers'])) if score else '—'
-        lines.append(f'| {label} | {p.status} | {p.model_version or "нет ответа"} | {precision} | {recall} | {traps} | {p.llm_calls} | {p.tokens_in}/{p.tokens_out} | {p.duration_s:.3f} |')
+        status=p.status+(' / покрытие ограничено' if limited else '')
+        lines.append(f'| {label} | {status} | {p.model_version or "нет ответа"} | {precision} | {recall} | {traps} | {p.llm_calls} | {p.tokens_in}/{p.tokens_out} | {p.duration_s:.3f} |')
     lines+=['', '## Среднее и разброс', '']
     for group in ('agent','single','baseline'):
-        labels=[key for key in scores if key.startswith(group+'-')]
+        labels=[key for key in scores if key.startswith(group+'-') and key in covered]
         if not labels:
             lines.append(f'{group}: нет полных прогонов, средние не рассчитываются.'); continue
         lines.append(f'{group}: {len(labels)} полных прогонов из 3 запланированных.')
         for metric in ('precision','recall'):
             values=[scores[label][metric] for label in labels]
             lines.append(f'- {metric}: среднее {statistics.mean(values):.9f}, min {min(values):.9f}, max {max(values):.9f}, σ популяции {statistics.pstdev(values):.9f}.')
-    if all(f'{g}-{i}' in scores for g in ('agent','baseline') for i in (1,2,3)):
+    if all(f'{g}-{i}' in scores and f'{g}-{i}' in covered for g in ('agent','baseline') for i in (1,2,3)):
         a=statistics.mean(scores[f'agent-{i}']['recall'] for i in (1,2,3)); b=statistics.mean(scores[f'baseline-{i}']['recall'] for i in (1,2,3))
         lines+=['', f'По среднему recall агент {"выше" if a>b else "ниже" if a<b else "равен"} baseline ({a:.9f} против {b:.9f}). Сравнение precision, ловушек, времени и токенов приведено отдельно; единый победитель из одной метрики не выводится.']
     lines+=['', '## Чистая копия и инъекции', '']
