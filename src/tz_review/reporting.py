@@ -56,6 +56,7 @@ def render_markdown(result: ReviewResult) -> str:
              f'Не доказано, уточнить: {sum(f.status=="downgraded" for f in active)}.',
              '',
              *[f'- [{safe(f.id)}](#{anchor(f.id)}): {safe(shown_title(f))}' for f in proven[:7]],
+             '',
              'Блокирующие вопросы: '+(', '.join(f'[{q.id}](#{anchor(q.id)})' for q in blocking) or 'нет')+'.', '',
              '**Подготовлено ИИ-агентом. Решение принимает человек.**', '', '## Паспорт прогона', '',
              '| Поле | Значение |', '| --- | --- |']

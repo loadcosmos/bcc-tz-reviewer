@@ -1,5 +1,5 @@
 {
-  "source": "Сообщения координатора; содержимое документа не передано исполнителю.",
+  "source": "Ручная сверка координатора; источник после замера опубликован в eval/holdout/.",
   "version": "cf7415f",
   "runs": [
     {
@@ -12,6 +12,17 @@
       "trap_total": 5,
       "strict_found": 8,
       "source_message": "msg_95bee24d769b"
+    },
+    {
+      "run": 2,
+      "status": "complete",
+      "usage_cost_usd": 0.598118,
+      "manual_found": 11,
+      "gold_total": 16,
+      "manual_traps": 1,
+      "trap_total": 5,
+      "strict_found": null,
+      "source": "eval/holdout/adjudication-final.md"
     }
   ]
 }
