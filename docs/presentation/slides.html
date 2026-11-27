@@ -308,6 +308,7 @@
 
 <!-- СЛАЙД 1 -->
 <section class="slide slide-hero">
+  <div class="draft-badge">ЧЕРНОВИК</div>
   <div>
     <div class="hero-tag">BCC-HUB × MNU FinTech Hackathon · 2026</div>
     <h1>Агент статической проверки ТЗ</h1>
@@ -316,7 +317,7 @@
     </p>
   </div>
   <div class="footer-meta">
-    BCC-HUB × MNU FinTech Hackathon, 2026 · {{team}}
+    BCC-HUB × MNU FinTech Hackathon, 2026 · —
   </div>
   <aside class="notes">
     Ошибка в требованиях, найденная до разработки, — это правка текста; после разработки — переделка кода и тестов.
@@ -325,6 +326,7 @@
 
 <!-- СЛАЙД 2 -->
 <section class="slide">
+  <div class="draft-badge">ЧЕРНОВИК</div>
   <h2>Что получает аналитик</h2>
   <div class="grid-2">
     <div class="schema-flow">
@@ -345,7 +347,7 @@
     </div>
   </div>
   <div class="footer-meta">
-    Одна команда: tz-review ТЗ.pdf -o отчёт.md · {{run_seconds}} с на демо-ТЗ
+    Одна команда: tz-review ТЗ.pdf -o отчёт.md · 247.508 с на демо-ТЗ
   </div>
   <aside class="notes">
     Цитаты в отчёт вставляет код из документа, а не модель, поэтому они всегда дословные.
@@ -354,11 +356,12 @@
 
 <!-- СЛАЙД 3 -->
 <section class="slide">
+  <div class="draft-badge">ЧЕРНОВИК</div>
   <h2>Уточнение: агент спрашивает, а не гадает</h2>
   
   <div class="question-card">
-    <div class="question-title">Пример вопроса: {{example_question}}</div>
-    <div class="question-options">Варианты: {{example_options}}</div>
+    <div class="question-title">Пример вопроса: Какой диапазон HTTP-кодов в R-30 следует считать неуспешным?</div>
+    <div class="question-options">Варианты: Только 400–499 (4xx) / 400–599 (4xx и 5xx)</div>
   </div>
 
   <div class="cycle-bar">
@@ -386,6 +389,7 @@
 
 <!-- СЛАЙД 4 -->
 <section class="slide">
+  <div class="draft-badge">ЧЕРНОВИК</div>
   <h2>Архитектура: шаги ведёт код, модель — только там, где нужна</h2>
 
   <div class="pipeline-grid">
@@ -399,7 +403,7 @@
     </div>
     <div class="pipeline-step">
       <div class="step-num">3. Модель</div>
-      <div class="step-text">Четыре узких прохода: разделы, документ целиком, API, вопросы</div>
+      <div class="step-text">Узкие вопросы: чек-лист каждого требования, пары возможных противоречий, API</div>
     </div>
     <div class="pipeline-step">
       <div class="step-num">4. Критик</div>
@@ -428,29 +432,31 @@
 
 <!-- СЛАЙД 5 -->
 <section class="slide">
+  <div class="draft-badge">ЧЕРНОВИК</div>
   <h2>Ценность в цифрах</h2>
 
   <div class="grid-2-align-top">
     <div class="metric-card">
       <div class="metric-card-title">ТЗ для настройки (17 вложенных дефектов, 5 ловушек):</div>
       <ul class="clean-list">
-        <li>найдено <span class="accent">{{dev_found}}</span> из 17;</li>
-        <li>ложных срабатываний на ловушках <span class="accent">{{dev_traps}}</span> из 5;</li>
-        <li>обычный промпт — <span class="accent">{{dev_baseline_found}}</span> из 17.</li>
+        <li>найдено <span class="accent">10</span> из 17;</li>
+        <li>ложных срабатываний на ловушках <span class="accent">2</span> из 5;</li>
+        <li>обычный промпт к той же модели — <span class="accent">6</span> из 17.</li>
       </ul>
     </div>
 
     <div class="metric-card">
       <div class="metric-card-title">Отложенное ТЗ, которое агент не видел при настройке (16 дефектов, 5 ловушек):</div>
       <ul class="clean-list">
-        <li>найдено <span class="accent">{{holdout_found}}</span> из 16;</li>
-        <li>ловушки <span class="accent">{{holdout_traps}}</span> из 5.</li>
+        <li>найдено <span class="accent">11</span> из 16;</li>
+        <li>ловушки <span class="accent">1</span> из 5;</li>
+        <li>обычный промпт к той же модели — <span class="accent">10</span> из 16.</li>
       </ul>
     </div>
   </div>
 
   <div class="footer-meta">
-    Модель {{model}}, {{runs}} прогона, медиана; методика и сырые данные — eval/RESULTS.md
+    Модель gpt-6.2-sol; тестовое ТЗ — 1 полный прогон агента и 3 обычного промпта; отложенное — 2 и 1; сверка вручную; сырые данные — eval/RESULTS.md, eval/holdout/
   </div>
   <aside class="notes">
     Отложенное ТЗ составлено отдельно, и до финального замера его не видел никто из тех, кто настраивал агента. Это защита от подгонки под пример.
@@ -459,6 +465,7 @@
 
 <!-- СЛАЙД 6 -->
 <section class="slide">
+  <div class="draft-badge">ЧЕРНОВИК</div>
   <h2>Как это встанет в банк</h2>
 
   <div class="layers-table">
@@ -498,6 +505,7 @@
 
 <!-- СЛАЙД 7 -->
 <section class="slide">
+  <div class="draft-badge">ЧЕРНОВИК</div>
   <h2>Безопасность</h2>
 
   <ul class="clean-list" style="margin-top: 10px;">
@@ -515,9 +523,11 @@
 
 <!-- СЛАЙД 8 -->
 <section class="slide">
+  <div class="draft-badge">ЧЕРНОВИК</div>
   <h2>Дальше, к финалу 04.12</h2>
 
   <ul class="clean-list" style="margin-top: 10px;">
+    <li>Проход по разделу целиком для сильных моделей.</li>
     <li>Веб-страница для аналитиков.</li>
     <li>Сканы через OCR.</li>
     <li>Часть B → OpenAPI → линтер Spectral.</li>
@@ -526,7 +536,7 @@
   </ul>
 
   <div class="footer-meta">
-    Репозиторий: {{repo_url}}
+    Репозиторий: —
   </div>
   <aside class="notes">
     Переход от локального инструмента к общему банковскому сервису.

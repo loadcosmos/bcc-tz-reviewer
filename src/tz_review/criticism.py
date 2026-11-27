@@ -5,7 +5,7 @@ import logging
 log=logging.getLogger('tz_review.critic')
 from tz_review.document import DocumentStore
 from tz_review.focused import parallelism,audit_batch_size
-from tz_review.llm import ProviderError,ToolLimitError,ToolsUnsupportedError
+from tz_review.llm import ProviderError,ToolLimitError,ToolsUnsupportedError,BudgetExceededError
 from tz_review.prompts import SECURITY,frame
 from tz_review.schemas import Criticism,CriticReply,CriticDecision
 from tz_review.validation import apply_criticism
@@ -59,15 +59,19 @@ def run_critics(provider,findings,questions,store,passport,answers):
                 d.decision,d.reason='downgrade','no_textual_basis'; d.note='Опровержение не подтверждено кодом. '+d.note
                 d.counter_block_ids=[]; d.block_ids=[e.block_id for e in f.evidence]
         return reply.decisions,local.read_ids
-    decisions=[]
+    decisions=[];skipped=[]
     log.info('Критик: %s кандидатов; пачек %s.',len(findings),len(batches))
     with ThreadPoolExecutor(max_workers=parallelism()) as pool:
-        futures=[pool.submit(run,batch) for batch in batches]
+        futures={pool.submit(run,batch):(index,batch) for index,batch in enumerate(batches,1)}
         for future in as_completed(futures):
             try:
                 rows,ids=future.result(); decisions.extend(rows); store.read_ids.update(ids)
                 log.info('Критик проверил пачку: решений %s.',len(rows))
-            except ProviderError as exc: passport.notes.append('Невыполнены проходы: критик. '+str(exc))
-    write_diagnostics(passport,critic_decisions=[d.model_dump() for d in decisions],critic_batch_sizes=[len(batch) for batch in batches])
+            except ProviderError as exc:
+                index,batch=futures[future];label=f'K{index}'
+                passport.notes.append(f'Невыполнены проходы: критик {label}. '+str(exc))
+                skipped.append({'pass':label,'finding_ids':[f.id for f in batch],'missing_items':len(batch),'reason':'cost_limit' if isinstance(exc,BudgetExceededError) else 'provider_error'})
+                log.warning('Критик %s: пропущено %s замечаний; причина: %s.',label,len(batch),exc)
+    write_diagnostics(passport,critic_decisions=[d.model_dump() for d in decisions],critic_batch_sizes=[len(batch) for batch in batches],critic_skipped=skipped)
     for d in decisions: passport.notes.append(f'Критик: {d.finding_id} → {d.decision}/{d.reason}; {d.note}')
     return Criticism(decisions=decisions)

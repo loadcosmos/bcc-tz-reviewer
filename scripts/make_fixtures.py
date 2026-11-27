@@ -254,7 +254,7 @@ def main() -> None:
     req_md = root / "examples" / "requirements.md"
     if not req_md.is_file():
         # Резервный источник
-        src_req = Path("/Users/zhandos/context/reports/bcc-hackathon/sources/requirements.md")
+        src_req = Path.home() / "context/reports/bcc-hackathon/sources/requirements.md"
         if src_req.is_file():
             shutil.copy(src_req, req_md)
 

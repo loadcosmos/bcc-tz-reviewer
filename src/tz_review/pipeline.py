@@ -85,6 +85,8 @@ def analyze(blocks,lint_findings,passport,answers,baseline,prior=None):
         passport.status='complete' if analysis_available else 'partial' if passport.llm_calls else 'failed'
         passport.notes.append('Невыполнены проходы: '+str(exc))
     finally:
-        if 'provider' in locals():write_diagnostics(passport,raw_responses=getattr(provider,'_raw_records',[]),openai_usage=getattr(provider,'_openai_usage',[]),usage_cost_usd=getattr(provider,'_usage_cost_usd',0),budget_consumed_usd=getattr(provider,'_cost_usd',0))
+        if 'provider' in locals():write_diagnostics(passport,raw_responses=getattr(provider,'_raw_records',[]),openai_usage=getattr(provider,'_openai_usage',[]),usage_cost_usd=getattr(provider,'_usage_cost_usd',0),budget_consumed_usd=getattr(provider,'_cost_usd',0),cost_skipped_calls=getattr(provider,'_cost_skipped_calls',0))
+    from tz_review.budget import apply_budget_status
+    apply_budget_status(passport)
     log.info('Проверка завершена: статус %s; замечаний %s; вопросов %s.',passport.status,len(findings),len(questions))
     return requirements,findings,questions,checklist

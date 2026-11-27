@@ -21,7 +21,7 @@ uv run tz-review-mcp
 ### Вариант A. Через CLI команду `claude mcp add`
 
 ```bash
-claude mcp add tz-review uv -- --directory /Users/zhandos/projects/bcc-tz-reviewer run tz-review-mcp
+claude mcp add tz-review uv -- --directory /path/to/bcc-tz-reviewer run tz-review-mcp
 ```
 
 ### Вариант B. Через конфигурационный файл (`~/.claude/mcp.json` или `.claude/mcp.json`)
@@ -33,7 +33,7 @@ claude mcp add tz-review uv -- --directory /Users/zhandos/projects/bcc-tz-review
       "command": "uv",
       "args": [
         "--directory",
-        "/Users/zhandos/projects/bcc-tz-reviewer",
+        "/path/to/bcc-tz-reviewer",
         "run",
         "tz-review-mcp"
       ]
@@ -55,7 +55,7 @@ claude mcp add tz-review uv -- --directory /Users/zhandos/projects/bcc-tz-review
       "command": "uv",
       "args": [
         "--directory",
-        "/Users/zhandos/projects/bcc-tz-reviewer",
+        "/path/to/bcc-tz-reviewer",
         "run",
         "tz-review-mcp"
       ],
@@ -67,7 +67,7 @@ claude mcp add tz-review uv -- --directory /Users/zhandos/projects/bcc-tz-review
 
 *Примечание:* Если в CLI Codex используется команда регистрации:
 ```bash
-codex mcp add tz-review -- uv --directory /Users/zhandos/projects/bcc-tz-reviewer run tz-review-mcp
+codex mcp add tz-review -- uv --directory /path/to/bcc-tz-reviewer run tz-review-mcp
 ```
 
 ---
@@ -78,7 +78,7 @@ codex mcp add tz-review -- uv --directory /Users/zhandos/projects/bcc-tz-reviewe
 
 - **Name**: `tz-review`
 - **Type**: `command`
-- **Command**: `uv --directory /Users/zhandos/projects/bcc-tz-reviewer run tz-review-mcp`
+- **Command**: `uv --directory /path/to/bcc-tz-reviewer run tz-review-mcp`
 
 Либо создайте файл конфигурации `.cursor/mcp.json` в корне проекта:
 
@@ -89,7 +89,7 @@ codex mcp add tz-review -- uv --directory /Users/zhandos/projects/bcc-tz-reviewe
       "command": "uv",
       "args": [
         "--directory",
-        "/Users/zhandos/projects/bcc-tz-reviewer",
+        "/path/to/bcc-tz-reviewer",
         "run",
         "tz-review-mcp"
       ]

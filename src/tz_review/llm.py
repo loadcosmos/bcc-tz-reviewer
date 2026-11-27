@@ -32,6 +32,10 @@ class ProviderError(RuntimeError):
     """Безопасное сообщение, не включающее body запроса/ответа или секрет."""
 
 
+class BudgetExceededError(ProviderError):
+    pass
+
+
 class StructuredOutputUnsupported(ProviderError):
     pass
 
@@ -101,7 +105,7 @@ class Provider:
         self._lock=threading.RLock(); self._condition=threading.Condition(self._lock)
         self._local=threading.local(); self._selected_models={}; self._unavailable=set(); self._failures={}; self._inflight={}
         self._raw_records=[]
-        self._cost_usd=0.;self._usage_cost_usd=0.;self._cost_reserved=0.;self._openai_usage=[]
+        self._cost_usd=0.;self._usage_cost_usd=0.;self._cost_reserved=0.;self._openai_usage=[];self._cost_skipped_calls=0
         self._cost_cap=float(os.getenv('TZ_REVIEW_MAX_COST_USD','inf'))
         self._tools_left=TOOL_LIMIT; self._pause_by_model={}; self._next_start={}; self._serialized=False; self._settings_seen=set(); self._repaired_ids=set(); self._discarded_ids=set(); self._repair_events=0; self._discard_events=0
         self._lite_interval=max(0,float(os.getenv('TZ_REVIEW_LITE_INTERVAL_S','4.2')))
@@ -132,7 +136,11 @@ class Provider:
                 if self.remaining()<=.1: raise ProviderError('Исчерпан общий бюджет ожидания модели.')
                 self._condition.wait(timeout=self.remaining())
             if model in self._unavailable: raise ModelUnavailable('Модель уже исключена до конца прогона.')
-            if self._cost_usd+self._cost_reserved+reserve>self._cost_cap:raise ProviderError('Достигнут денежный бюджет API; следующий вызов не выполнен.')
+            if self._cost_usd+self._cost_reserved+reserve>self._cost_cap:
+                self._cost_skipped_calls+=1
+                self.passport.notes.append(f'Ценовой лимит: вызов модели {model} пропущен до отправки.')
+                log.warning('Ценовой лимит: вызов модели %s пропущен до отправки.',model)
+                raise BudgetExceededError('Достигнут денежный бюджет API; следующий вызов не выполнен.')
             self._cost_reserved+=reserve
             self._inflight[model]=self._inflight.get(model,0)+1
             interval=self._lite_interval if 'flash-lite' in model else 0

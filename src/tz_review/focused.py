@@ -9,7 +9,7 @@ import logging
 log=logging.getLogger('tz_review.analysis')
 
 from tz_review.models import Requirement
-from tz_review.llm import ProviderError
+from tz_review.llm import ProviderError,BudgetExceededError
 from tz_review.prompts import ANALYST, frame
 from tz_review.schemas import Analysis
 
@@ -140,15 +140,19 @@ def focused_analysis(provider,store,items,passport,*,simple=False,baseline=False
                 result,rows,missing=future.result(); outputs[label]=result
                 if kind=='audit': audits.extend(rows); audited.extend(result.requirements)
                 if kind=='pairs': pairs.extend(rows)
-                stats.append({'pass':label,'status':'complete','candidates':len(result.findings),'checked':len(rows)-missing,'missing_items':missing})
+                checked_count=len(rows)-missing if kind in {'audit','pairs'} else len(data)
+                stats.append({'pass':label,'status':'complete','candidates':len(result.findings),'checked':checked_count,'missing_items':missing})
                 if missing:
                     errors.append(label+':items')
                     passport.notes.append(f'Проход {label}: ответ не покрыл {missing} пунктов; они не считаются проверенными.')
-                passport.notes.append(f'Проход {label}: кандидатов до критика {len(result.findings)}, оценено {len(rows)-missing}, пропущено {missing}.')
-                log.info('Проход %s: проверено %s; кандидатов %s; пропущено %s.',label,len(rows)-missing,len(result.findings),missing)
+                passport.notes.append(f'Проход {label}: кандидатов до критика {len(result.findings)}, оценено {checked_count}, пропущено {missing}.')
+                log.info('Проход %s: проверено %s; кандидатов %s; пропущено %s.',label,checked_count,len(result.findings),missing)
             except ProviderError as exc:
-                errors.append(label); stats.append({'pass':label,'status':'failed','candidates':0})
+                count=len(data[0]) if kind=='audit' else len(data)
+                budget=isinstance(exc,BudgetExceededError)
+                errors.append(label); stats.append({'pass':label,'status':'skipped' if budget else 'failed','candidates':0,'checked':0,'missing_items':count,'skipped_calls':1,'reason':'cost_limit' if budget else 'provider_error'})
                 passport.notes.append(f'Проход {label} не выполнен после повторов: {exc}')
+                log.warning('Проход %s: проверено 0; пропущено %s; причина: %s.',label,count,exc)
                 if kind=='audit':
                     audited.extend(data[0])
                     audits.extend({'requirement_id':req.id,'field':data[1],'status':'unknown','not_checked':True} for req in data[0])
@@ -168,6 +172,7 @@ def focused_analysis(provider,store,items,passport,*,simple=False,baseline=False
         try: merged.questions=ask_questions(provider,store,selected)
         except ProviderError as exc:
             errors.append('D'); passport.notes.append(f'Проход D не выполнен после повторов: {exc}')
+            log.warning('Проход D: пропущено уточнение; причина: %s.',exc)
         log.info('Уточнение: сформулировано вопросов %s.',len(merged.questions))
     merged.checklist=code_checklist(store.blocks,checked,audits)
     stats.append({'pass':'D','status':'limited' if 'D' in errors else 'complete','candidates':0,'questions':len(merged.questions)})

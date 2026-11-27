@@ -1,15 +1,16 @@
 {
   "draft": true,
   "team": "—",
-  "run_seconds": "—",
-  "example_question": "—",
-  "example_options": "—",
-  "dev_found": "—",
-  "dev_traps": "—",
-  "dev_baseline_found": "—",
-  "holdout_found": "—",
-  "holdout_traps": "—",
-  "model": "—",
-  "runs": "—",
-  "repo_url": "—"
+  "run_seconds": 247.508,
+  "example_question": "Какой диапазон HTTP-кодов в R-30 следует считать неуспешным?",
+  "example_options": "Только 400–499 (4xx) / 400–599 (4xx и 5xx)",
+  "dev_found": 10,
+  "dev_traps": 2,
+  "dev_baseline_found": 6,
+  "holdout_found": 11,
+  "holdout_traps": 1,
+  "model": "gpt-6.2-sol",
+  "runs": "тестовое ТЗ — 1 полный прогон агента и 3 обычного промпта; отложенное — 2 и 1",
+  "repo_url": "—",
+  "holdout_baseline_found": 10
 }

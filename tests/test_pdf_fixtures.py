@@ -28,7 +28,7 @@ def test_pdf_fixtures_no_headers_and_correct_glyphs(pdf_name: str):
         # 1. Колонтитулы печати Chrome отсутствуют
         assert "file://" not in full_text
         assert "/private/" not in full_text
-        assert "/Users/" not in full_text
+        assert ("/" + "Users/") not in full_text
         # Отсутствие дат печати вида 11/27/26 или времени 3:46 PM в колонтитулах
         assert not re.search(r"\b\d{1,2}/\d{1,2}/\d{2,4},\s*\d{1,2}:\d{2}\s*(?:AM|PM)\b", full_text)
 

@@ -18,14 +18,17 @@ def replay_review(path,*,presentation_only=False):
     from tz_review.linting import lint
     from tz_review.narrow import code_checklist
     started=time.monotonic();original=ReviewResult.model_validate_json(Path(path).read_text());result=original.model_copy(deep=True)
+    from tz_review.budget import apply_budget_status
+    cost_limited=apply_budget_status(result.passport)
     if presentation_only:
         p=result.passport;version=_version()
+        if cost_limited:result.verdict=make_verdict('partial',result.findings,result.questions)
         p.notes.append(f'REPLAY (только вывод): ответы модели получены на {original.passport.agent_version}, исходный прогон {original.review_id}; отчёт пересобран на {version} в {_now()}. Новых сетевых вызовов: 0, стоимость пересборки $0. Вызовы, токены, время и стоимость первичного анализа сохранены.')
         p.agent_version=version
         write_diagnostics(p,presentation_only=True,source_review_id=original.review_id,source_agent_version=original.passport.agent_version,render_version=version,rendered_at=_now(),render_llm_calls=0)
         result.review_id+='-render'
         return result
-    old=read_diagnostics(original.passport);usage={k:getattr(original.passport,k) for k in ('llm_calls','tokens_in','tokens_out','duration_s','agent_version','model_version')}
+    old=read_diagnostics(result.passport);usage={k:getattr(original.passport,k) for k in ('llm_calls','tokens_in','tokens_out','duration_s','agent_version','model_version')}
     p=result.passport;p.started_at=_now();p.agent_version=_version();p.model_requested='replay: '+original.passport.model_requested;p.llm_calls=p.tokens_in=p.tokens_out=0
     p.notes=[n for n in p.notes if not n.startswith(('TZ_REVIEW_DIAGNOSTICS=','API ответ:','Проход ','Критик:','Размер малого запроса:'))]
     p.notes.append('REPLAY: сеть и исходный файл не читались; использованы сохранённые таблицы аудита и исторические решения. Не является новым прогоном модели.')

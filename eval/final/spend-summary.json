@@ -1,0 +1,8 @@
+{
+  "limit_usd": 4.5,
+  "usage_cost_usd": 3.910088,
+  "budget_consumed_usd": 4.267464,
+  "reserved": {
+    "coordinator-heldout": 0.06870399999999988
+  }
+}

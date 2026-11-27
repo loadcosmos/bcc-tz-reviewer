@@ -2,7 +2,7 @@
 """Скрипт сборки презентации (scripts/build_slides.py).
 
 Подставляет значения из docs/presentation/numbers.json в заглушки {{...}}
-в docs/presentation/slides.html, конвертирует в docs/presentation/slides.pdf через
+в docs/presentation/template.html, конвертирует в docs/presentation/slides.pdf через
 headless Chrome и рендерит PNG каждого слайда.
 
 Правила:
@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import html
 import os
 from pathlib import Path
 import re
@@ -22,9 +23,7 @@ import subprocess
 import sys
 import tempfile
 
-DEFAULT_SCRATCH_PNG = Path(
-    "/Users/zhandos/.gemini/antigravity-cli/brain/a161742f-2643-4845-9e37-9e9490ae758d/scratch/slides-png"
-)
+DEFAULT_SCRATCH_PNG = Path(tempfile.gettempdir()) / "bcc-slides-png"
 
 
 def find_chrome() -> str:
@@ -76,7 +75,7 @@ def build_slides(
         if key == "draft":
             continue
         placeholder = f"{{{{{key}}}}}"
-        populated_html = populated_html.replace(placeholder, str(val))
+        populated_html = populated_html.replace(placeholder, html.escape(str(val)))
 
     # 4. Если draft=true, внедряем плашку «ЧЕРНОВИК» на каждый слайд
     if is_draft:
@@ -133,7 +132,9 @@ def build_slides(
     except Exception as exc:
         print(f"Предупреждение: рендеринг PNG через pypdfium2 не удался: {exc}", file=sys.stderr)
 
-    return html_template_path, output_pdf_path, png_paths
+    output_html_path=output_pdf_path.with_suffix(".html")
+    if output_html_path.resolve()!=html_template_path.resolve():output_html_path.write_text(populated_html,encoding="utf-8")
+    return output_html_path, output_pdf_path, png_paths
 
 
 def main() -> None:
@@ -141,7 +142,7 @@ def main() -> None:
     parser.add_argument(
         "--html",
         type=Path,
-        default=Path("docs/presentation/slides.html"),
+        default=Path("docs/presentation/template.html"),
         help="Путь к исходному шаблону слайдов HTML",
     )
     parser.add_argument(
