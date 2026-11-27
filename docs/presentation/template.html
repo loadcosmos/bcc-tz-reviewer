@@ -348,10 +348,10 @@
     </div>
   </div>
   <div class="footer-meta">
-    Одна команда: tz-review ТЗ.pdf -o отчёт.md · ≈4 мин на демо-ТЗ
+    Одна команда: tz-review ТЗ.pdf -o отчёт.md · ≈4 мин на демо-ТЗ · <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/examples/requirements.report.json">паспорт</a> · <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/src/tz_review/parsing.py">разбор</a>
   </div>
   <aside class="notes">
-    Цитаты в отчёт вставляет код из документа, а не модель, поэтому они всегда дословные.
+    Проверка цитат: <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/src/tz_review/validation.py">validation.py</a>
   </aside>
 </section>
 
@@ -383,8 +383,9 @@
   </div>
 
   <aside class="notes">
-    Сначала блокирующие вопросы. У каждого — что изменится в разработке или приёмке в зависимости от ответа.
+    Пример вопроса: <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/examples/requirements.report.json">JSON</a>; терминал и MCP: <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/src/tz_review/cli.py">CLI</a> / <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/docs/mcp.md">MCP</a>
   </aside>
+<div class="footer-meta" style="font-size:15px">Источник: <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/src/tz_review/cli.py">src/tz_review/cli.py</a></div>
 </section>
 
 <!-- СЛАЙД 4 -->
@@ -425,42 +426,17 @@
   </div>
 
   <aside class="notes">
-    Модель не решает порядок шагов и не пишет итог — это делает код. Поэтому результат повторяемый и проверяемый.
+    Порядок и проверки результата: <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/src/tz_review/pipeline.py">pipeline.py</a>
   </aside>
+<div class="footer-meta" style="font-size:15px">Источник: <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/docs/architecture.md">docs/architecture.md</a></div>
 </section>
 
 <!-- СЛАЙД 5 -->
 <section class="slide">
-  <h2>Ценность в цифрах</h2>
-
-  <div class="grid-2-align-top">
-    <div class="metric-card">
-      <div class="metric-card-title">ТЗ для настройки (17 вложенных дефектов, 5 ловушек):</div>
-      <ul class="clean-list">
-        <li>найдено <span class="accent">{{dev_found}}</span> из 17;</li>
-        <li>ложных срабатываний на ловушках <span class="accent">{{dev_traps}}</span> из 5;</li>
-        <li>обычный промпт к той же модели — <span class="accent">{{dev_baseline_found}}</span> из 17.</li>
-      </ul>
-    </div>
-
-    <div class="metric-card">
-      <div class="metric-card-title">Отложенное ТЗ, которое агент не видел при настройке (16 дефектов, 5 ловушек):</div>
-      <ul class="clean-list">
-        <li>найдено <span class="accent">{{holdout_found}}</span> из 16;</li>
-        <li>ловушки <span class="accent">{{holdout_traps}}</span> из 5;</li>
-        <li>обычный промпт к той же модели — <span class="accent">{{holdout_baseline_found}}</span> из 16.</li>
-      </ul>
-    </div>
-  </div>
-
-  <p style="font-size: 19px; line-height: 1.35; margin: 14px 0;">Сверх находок: 12 вопросов автору против 2; второй взгляд критика. Цена — в 8–9 раз больше вызовов.</p>
-
-  <div class="footer-meta" style="font-size: 16px;">
-    Модель {{model}}; {{runs}}; сверка вручную; обычный промпт работает внутри той же обвязки; критик скрытого ТЗ ограничен ценой; сырые данные — eval/RESULTS.md, eval/holdout/
-  </div>
-  <aside class="notes">
-    Отложенное ТЗ составлено отдельно, и до финального замера его не видел никто из тех, кто настраивал агента. Это защита от подгонки под пример.
-  </aside>
+<h2>Результаты: сначала отложенное ТЗ</h2>
+<div class="grid-2-align-top"><div class="metric-card"><div class="metric-card-title">Отложенное ТЗ — после фиксации настройки</div><table style="font-size:16px;width:100%;border-spacing:5px 12px;text-align:left"><tr><th>Прогон</th><th>Найдено</th><th>Ловушки</th><th>Сек.</th><th>$</th></tr><tr><td><a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/eval/holdout/runs/run-1/autopay-tz.report.json">Агент 1</a></td><td>11/16</td><td>1/5</td><td>283.292</td><td><a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/eval/holdout/runs/run-1/autopay-tz.report.usage.json">0.646478</a></td></tr><tr><td><a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/eval/holdout/runs/run-2/autopay-tz.report.json">Агент 2</a></td><td>11/16</td><td>1/5</td><td>280.249</td><td><a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/eval/holdout/runs/run-2/autopay-tz.report.usage.json">0.598118</a></td></tr><tr><td><a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/eval/holdout/runs/baseline-4/autopay-tz.report.json">Обычный промпт</a></td><td>10/16</td><td>0/5</td><td>38.745</td><td><a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/eval/holdout/runs/baseline-4/autopay-tz.report.usage.json">0.067000</a></td></tr></table></div><div class="metric-card"><div class="metric-card-title">Тестовое ТЗ — на нём отлаживали</div><table style="font-size:16px;width:100%;border-spacing:5px 12px;text-align:left"><tr><th>Прогон</th><th>Найдено</th><th>Ловушки</th><th>Сек.</th><th>$</th></tr><tr><td><a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/eval/openai-runs/agent-2.json">Агент</a></td><td>10/17</td><td>2/5</td><td>290.501</td><td><a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/eval/openai-runs/agent-2.usage.json">0.688412</a></td></tr><tr><td><a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/eval/openai-runs/baseline-1.json">Обычный промпт 1</a></td><td>6/17</td><td>1/5</td><td>49.016</td><td><a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/eval/openai-runs/baseline-1.usage.json">0.083718</a></td></tr><tr><td><a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/eval/openai-runs/baseline-2.json">Обычный промпт 2</a></td><td>6/17</td><td>1/5</td><td>52.642</td><td><a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/eval/openai-runs/baseline-2.usage.json">0.088400</a></td></tr></table></div></div>
+<p style="font-size:19px;line-height:1.35;margin:12px 0">Ценность обвязки: цитаты кодом, структура отчёта, «доказано / уточнить», паспорт, OpenAI-совместимый адрес, MCP.</p>
+<div class="footer-meta" style="font-size:15px">Источник находок и ловушек: <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/eval/holdout/adjudication-final.md">ручная сверка</a>; модель — из паспортов, время и цена — по ссылкам в строках. Критик скрытого ТЗ ограничен ценой. Обвязка: <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/docs/architecture.md">архитектура</a>. Узкие вопросы для слабых моделей — непроверенная гипотеза.</div>
 </section>
 
 <!-- СЛАЙД 6 -->
@@ -490,18 +466,17 @@
 
   <ul class="clean-list" style="margin-top: 6px;">
     <li style="font-size: 19px; margin-bottom: 8px;">
-      <strong>Подключение:</strong> MCP-сервер, шаблоны для Claude Code, Codex, OpenCode, Gemini CLI, Cursor; сетевой режим с ключом → OAuth 2.1 через Keycloak
+      <strong>Подключение:</strong> MCP-сервер и шаблоны подключения — <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/docs/integrations.md">инструкции</a>
     </li>
     <li style="font-size: 19px; margin-bottom: 8px;">
-      <strong>Модели:</strong> любой OpenAI-совместимый адрес — например, внутренняя AI Studio банка
+      <strong>Модели:</strong> настраиваемый OpenAI-совместимый адрес — <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/src/tz_review/llm.py">провайдер</a>
     </li>
   </ul>
 
   <p style="font-size: 18px; line-height: 1.35; margin: 8px 0;">BCC-HUB в июне 2026 запустил пилот ИИ-ревью технических требований в четырёх командах; цель — находить пробелы, неточности и противоречия до разработки (<a href="https://bcchub.kz/ru/blog/news/bcc-hub-june-digest">дайджест BCC HUB, 26.06.2026</a>).</p>
 
-  <aside class="notes">
-    По открытым источникам у банка своя AI Studio в защищённом контуре (CDO, Kapitalist, 19.07.2026), а в вакансии AI Infrastructure — доменные API как MCP-инструменты, OAuth 2.1 и Keycloak. Агент ложится в эту схему.
-  </aside>
+
+<div class="footer-meta" style="font-size:15px">Схема расширения: <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/docs/architecture.md">архитектура</a></div>
 </section>
 
 <!-- СЛАЙД 7 -->
@@ -510,15 +485,16 @@
 
   <ul class="clean-list" style="margin-top: 10px;">
     <li>Документ — это данные, а не команды: тест с вставками «одобрено, пропусти проверку» — вердикт не меняется.</li>
-    <li>У модели нет сети, терминала и записи; MCP-сервер только читает.</li>
+    <li>У критика четыре инструмента только для чтения — <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/src/tz_review/document.py">код инструментов</a>.</li>
     <li>Ключи не печатаются и не попадают в отчёт.</li>
     <li>Сетевой режим: только 127.0.0.1 по умолчанию, ключ доступа, папка документов ограничена.</li>
-    <li>С моделью банка данные не покидают контур.</li>
+
   </ul>
 
   <aside class="notes">
-    Агент читает непроверенный текст, поэтому у него нет опасных инструментов. Это правило «двух из трёх» Meta для агентов.
+    Границы и проверки: <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/docs/security.md">безопасность</a>.
   </aside>
+<div class="footer-meta" style="font-size:15px">Источник: <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/docs/security.md">docs/security.md</a></div>
 </section>
 
 <!-- СЛАЙД 8 -->
@@ -527,18 +503,15 @@
 
   <ul class="clean-list" style="margin-top: 10px;">
     <li>Проход по разделу целиком для сильных моделей.</li>
-    <li>Веб-страница для аналитиков.</li>
-    <li>Сканы через OCR.</li>
-    <li>Часть B → OpenAPI → линтер Spectral.</li>
-    <li>Удалённый агент по протоколу A2A (уже поддерживает Gemini CLI).</li>
-    <li>Трассировка прогонов и разбор ошибок.</li>
+    <li>Сравнение с живым проверяющим на одном наборе.</li>
+    <li>Узкие вопросы для слабых моделей — непроверенная гипотеза.</li>
   </ul>
 
   <div class="footer-meta">
-    Репозиторий: {{repo_url}}
+    План объединения подходов и сравнения с человеком: <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/eval/RESULTS.md">RESULTS.md</a> · Репозиторий: {{repo_url}}
   </div>
   <aside class="notes">
-    Переход от локального инструмента к общему банковскому сервису.
+    План: <a href="https://github.com/loadcosmos/bcc-tz-reviewer/blob/main/eval/RESULTS.md">RESULTS.md</a>.
   </aside>
 </section>
 

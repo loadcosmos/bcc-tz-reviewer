@@ -1,5 +1,32 @@
 # Результаты проверки качества
 
+## Подача к сдаче: сначала отложенное ТЗ
+
+Найденные ошибки и ловушки: [ручная сверка](holdout/adjudication-final.md). Время/цена — паспорта и usage по ссылкам; ссылки ведут к исходным файлам.
+
+### Отложенное ТЗ
+
+| Прогон | Найдено | Ловушки | Время, с | Цена, $ |
+| --- | --- | --- | --- | --- |
+| [Агент 1](holdout/runs/run-1/autopay-tz.report.json) | 11/16 | 1/5 | [283.292](holdout/runs/run-1/autopay-tz.report.json) | [0.646478](holdout/runs/run-1/autopay-tz.report.usage.json) |
+| [Агент 2](holdout/runs/run-2/autopay-tz.report.json) | 11/16 | 1/5 | [280.249](holdout/runs/run-2/autopay-tz.report.json) | [0.598118](holdout/runs/run-2/autopay-tz.report.usage.json) |
+| [Обычный промпт](holdout/runs/baseline-4/autopay-tz.report.json) | 10/16 | 0/5 | [38.745](holdout/runs/baseline-4/autopay-tz.report.json) | [0.067000](holdout/runs/baseline-4/autopay-tz.report.usage.json) |
+
+### Тестовое ТЗ — на нём отлаживали
+
+| Прогон | Найдено | Ловушки | Время, с | Цена, $ |
+| --- | --- | --- | --- | --- |
+| [Агент](openai-runs/agent-2.json) | 10/17 | 2/5 | [290.501](openai-runs/agent-2.json) | [0.688412](openai-runs/agent-2.usage.json) |
+| [Обычный промпт 1](openai-runs/baseline-1.json) | 6/17 | 1/5 | [49.016](openai-runs/baseline-1.json) | [0.083718](openai-runs/baseline-1.usage.json) |
+| [Обычный промпт 2](openai-runs/baseline-2.json) | 6/17 | 1/5 | [52.642](openai-runs/baseline-2.json) | [0.088400](openai-runs/baseline-2.usage.json) |
+
+### Ценность и гипотеза
+
+Ценность обвязки: [цитаты кодом](../src/tz_review/validation.py), [структура отчёта](../src/tz_review/models.py), [доказано / уточнить](../src/tz_review/reporting.py), [паспорт](../src/tz_review/api.py), [OpenAI-совместимый адрес](../src/tz_review/llm.py), [MCP](../docs/mcp.md).
+Узкие вопросы — непроверенная гипотеза для слабых моделей, а не доказанное преимущество. Сопоставимого замера обычного промпта на слабой модели в финальной обвязке нет: [сохранённые измерения](value-stats.json).
+План к 4 декабря: объединить узкие вопросы и проход по разделу целиком; сравнить результат с живым проверяющим на одном наборе.
+
+
 Обновлено: 2026-11-27T22:45:14+05:00.
 
 ## Что агент даёт сверх обычного промпта
