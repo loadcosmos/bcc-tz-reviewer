@@ -1,0 +1,1766 @@
+{
+  "review_id": "rev-7d5966e84197",
+  "passport": {
+    "document": "examples/requirements.md",
+    "sha256": "bf5dd41f412a65fca0e7d3f0ba889773e7039c294fb95035fc2483921fbd57d4",
+    "started_at": "2026-11-27T16:40:33+05:00",
+    "finished_at": "2026-11-27T16:41:51+05:00",
+    "model_requested": "gemini-3.5-flash-lite",
+    "model_version": "gemini-3.5-flash-lite",
+    "fallbacks_used": [],
+    "agent_version": "43ba6ac",
+    "status": "partial",
+    "llm_calls": 23,
+    "tokens_in": 158360,
+    "tokens_out": 9925,
+    "duration_s": 78.31,
+    "notes": [
+      "Нарезка без LLM предварительная: один содержательный блок — кандидат в требование.",
+      "GEMINI_MODEL задан явно: gemini-3.5-flash-lite; резервная цепочка отключена.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=MWwJa62MI7So28oPz8Dl-As.",
+      "Узкий проход A1: выполнен.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=MWwJa9WCKYTj7M8P56-nqQM.",
+      "Узкий проход A2: выполнен.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=NGwJa7uFCpWAxs0P65GE6A8.",
+      "Узкий проход C: выполнен.",
+      "API: модель gemini-3.5-flash-lite, попытка 1, ошибка ReadTimeout.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=Y2wJa8yYEaCXvdIP5MCwgA4.",
+      "Узкий проход B: выполнен.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=bWwJa4uRIqaV3boPjr2PwAI.",
+      "Узкий проход D: 4 вопросов; чек-лист оценён.",
+      "Анализ: 5 узких проходов, параллельно до 3.",
+      "Критик, пачка 1: режим on (function calling).",
+      "Критик, пачка 2: режим on (function calling).",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=cWwJa_KtMYSp28oPs4HtyQ8.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=cmwJa_bZF-fZxs0Pot3MYA.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=c2wJa4fKA-Hm28oP_ob7sAc.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=c2wJa5_mMa7bxs0P3fu7iQE.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=dGwJa_CiIoCG28oP4cGjsQ8.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=dWwJa5qtGrPQxN8P37PlmA8.",
+      "Критик: 3 вызовов читающих инструментов (лимит 15).",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=d2wJa-XSB8L6xs0P5KiwgAU.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=eGwJa6XRMJumnsEP8_XLuQ8.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=eWwJa5CyHPD5nsEPo-aAwAI.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=emwJa66aDK7-vdIPvsLPoQ8.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=e2wJa4GoGYyU3boP7tirkAY.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=fGwJa6HrA6Hq7M8P1JHWiQ0.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=fGwJa7zAMfmT3boP9-meuAI.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=fWwJa4WhGOOG28oPkd-r-Aw.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=fmwJa8G5A4qZ3boP2oipyAI.",
+      "API ответ: requested=gemini-3.5-flash-lite; modelVersion=gemini-3.5-flash-lite; response_id=fmwJa47cKLWjvdIP7MGS8A4.",
+      "API: модель gemini-3.5-flash-lite, попытка 1, ошибка 429.",
+      "Заданные модели недоступны; на каждую не более двух неуспешных попыток за прогон."
+    ]
+  },
+  "blocks": [
+    {
+      "id": "B001",
+      "section": "Уведомление о расходах по карте",
+      "kind": "heading",
+      "text": "Уведомление о расходах по карте",
+      "page": null,
+      "line": 1,
+      "source": "document"
+    },
+    {
+      "id": "B002",
+      "section": "Уведомление о расходах по карте",
+      "kind": "paragraph",
+      "text": "Комплект из двух исходных документов. Текст требований не вычитывался и не исправлялся.\nЧасть B — дочерняя спецификация, на которую ссылается раздел интеграции в части A.",
+      "page": null,
+      "line": 3,
+      "source": "document"
+    },
+    {
+      "id": "B003",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал",
+      "kind": "heading",
+      "text": "Часть A. Новый функционал",
+      "page": null,
+      "line": 8,
+      "source": "document"
+    },
+    {
+      "id": "B004",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Общие сведения",
+      "kind": "heading",
+      "text": "Общие сведения",
+      "page": null,
+      "line": 10,
+      "source": "document"
+    },
+    {
+      "id": "B005",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Общие сведения",
+      "kind": "table_row",
+      "text": "Поле: **Наименование задачи** | Значение: Месячный порог расходов по карте",
+      "page": null,
+      "line": 14,
+      "source": "document"
+    },
+    {
+      "id": "B006",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Общие сведения",
+      "kind": "table_row",
+      "text": "Поле: **Продукт** | Значение: Мобильный банк, учебный кейс",
+      "page": null,
+      "line": 15,
+      "source": "document"
+    },
+    {
+      "id": "B007",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Общие сведения",
+      "kind": "table_row",
+      "text": "Поле: **Бизнес-процесс** | Значение: Информирование держателя карты",
+      "page": null,
+      "line": 16,
+      "source": "document"
+    },
+    {
+      "id": "B008",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Общие сведения",
+      "kind": "table_row",
+      "text": "Поле: **Business owner / Product owner / Аналитик** | Значение: Учебные роли розничного бизнеса, владельца мобильного банка и аналитика команды",
+      "page": null,
+      "line": 17,
+      "source": "document"
+    },
+    {
+      "id": "B009",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Общие сведения",
+      "kind": "table_row",
+      "text": "Поле: **Тип работы** | Значение: Новый функционал",
+      "page": null,
+      "line": 18,
+      "source": "document"
+    },
+    {
+      "id": "B010",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Общие сведения",
+      "kind": "table_row",
+      "text": "Поле: **Влияние на ИС** | Значение: Мобильный банк, карточный процессинг, сервис уведомлений",
+      "page": null,
+      "line": 19,
+      "source": "document"
+    },
+    {
+      "id": "B011",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Общие сведения",
+      "kind": "table_row",
+      "text": "Поле: **Задача в JIRA** | Значение: Практикум без Jira-задачи",
+      "page": null,
+      "line": 20,
+      "source": "document"
+    },
+    {
+      "id": "B012",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Цели",
+      "kind": "heading",
+      "text": "Цели",
+      "page": null,
+      "line": 22,
+      "source": "document"
+    },
+    {
+      "id": "B013",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Цели",
+      "kind": "paragraph",
+      "text": "Дать клиенту возможность узнать о достижении личного бюджета в момент покупки.",
+      "page": null,
+      "line": 23,
+      "source": "document"
+    },
+    {
+      "id": "B014",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Архитектура решения",
+      "kind": "heading",
+      "text": "Архитектура решения",
+      "page": null,
+      "line": 25,
+      "source": "document"
+    },
+    {
+      "id": "B015",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Архитектура решения",
+      "kind": "paragraph",
+      "text": "Мобильное приложение → сервис настроек. Карточный процессинг → учёт расходов → сервис push.",
+      "page": null,
+      "line": 26,
+      "source": "document"
+    },
+    {
+      "id": "B016",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Дизайн процесса UI",
+      "kind": "heading",
+      "text": "Дизайн процесса UI",
+      "page": null,
+      "line": 28,
+      "source": "document"
+    },
+    {
+      "id": "B017",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Дизайн процесса UI",
+      "kind": "paragraph",
+      "text": "Карты → Расходы → Уведомления. На экране видны переключатель, поле «Порог, ₸», сумма за месяц и кнопка «Сохранить». При ошибке ввода сообщение появляется под полем.",
+      "page": null,
+      "line": 29,
+      "source": "document"
+    },
+    {
+      "id": "B018",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Требования к изменениям",
+      "kind": "heading",
+      "text": "Требования к изменениям",
+      "page": null,
+      "line": 31,
+      "source": "document"
+    },
+    {
+      "id": "B019",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Требования к изменениям / BPMN схема процесса",
+      "kind": "heading",
+      "text": "BPMN схема процесса",
+      "page": null,
+      "line": 33,
+      "source": "document"
+    },
+    {
+      "id": "B020",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Требования к изменениям / BPMN схема процесса",
+      "kind": "paragraph",
+      "text": "Проведение покупки → пересчёт расходов → проверка порога → при достижении отправка push → завершение.",
+      "page": null,
+      "line": 34,
+      "source": "document"
+    },
+    {
+      "id": "B021",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Требования к изменениям / Функциональные требования",
+      "kind": "heading",
+      "text": "Функциональные требования",
+      "page": null,
+      "line": 36,
+      "source": "document"
+    },
+    {
+      "id": "B022",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Требования к изменениям / Функциональные требования",
+      "kind": "list_item",
+      "text": "* **Ф-1.** Держатель активной карты KZT задаёт целый порог от 1 000 до 1 000 000 ₸ включительно. По умолчанию уведомление выключено.",
+      "page": null,
+      "line": 37,
+      "source": "document"
+    },
+    {
+      "id": "B023",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Требования к изменениям / Функциональные требования",
+      "kind": "list_item",
+      "text": "* **Ф-2.** Месяц определяется по дате совершения покупки в Алматы. В расходы входят проведённые покупки. Возврат уменьшает расходы месяца исходной покупки. Переводы и снятие наличных исключаются.",
+      "page": null,
+      "line": 38,
+      "source": "document"
+    },
+    {
+      "id": "B024",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Требования к изменениям / Функциональные требования",
+      "kind": "list_item",
+      "text": "* **Ф-3.** Когда расходы переходят от суммы ниже порога к сумме, равной порогу или выше, клиент получает push. На карту приходится максимум один такой push за календарный месяц.",
+      "page": null,
+      "line": 39,
+      "source": "document"
+    },
+    {
+      "id": "B025",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Требования к изменениям / Функциональные требования",
+      "kind": "list_item",
+      "text": "* **Ф-4.** При изменении порога накопленная сумма сохраняется. Если она ниже нового порога, следующее достижение вызывает push независимо от истории предыдущей настройки.",
+      "page": null,
+      "line": 40,
+      "source": "document"
+    },
+    {
+      "id": "B026",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Sequence Diagram",
+      "kind": "heading",
+      "text": "Sequence Diagram",
+      "page": null,
+      "line": 42,
+      "source": "document"
+    },
+    {
+      "id": "B027",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Sequence Diagram",
+      "kind": "paragraph",
+      "text": "Процессинг → сервис расходов: проведена покупка. Сервис расходов → настройки: получить порог карты. Сервис расходов → push: передать последние четыре цифры карты и сумму при достижении порога.",
+      "page": null,
+      "line": 43,
+      "source": "document"
+    },
+    {
+      "id": "B028",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Нефункциональные требования",
+      "kind": "heading",
+      "text": "Нефункциональные требования",
+      "page": null,
+      "line": 45,
+      "source": "document"
+    },
+    {
+      "id": "B029",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Нефункциональные требования",
+      "kind": "paragraph",
+      "text": "Сервис передаёт push на отправку в течение минуты после получения события.",
+      "page": null,
+      "line": 46,
+      "source": "document"
+    },
+    {
+      "id": "B030",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Требования к данным",
+      "kind": "heading",
+      "text": "Требования к данным",
+      "page": null,
+      "line": 48,
+      "source": "document"
+    },
+    {
+      "id": "B031",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Требования к данным",
+      "kind": "paragraph",
+      "text": "Хранить идентификатор карты, месяц, идентификатор операции, сумму покупки в тиынах, признак отправки и порог в тенге.",
+      "page": null,
+      "line": 49,
+      "source": "document"
+    },
+    {
+      "id": "B032",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Требования к интеграции",
+      "kind": "heading",
+      "text": "Требования к интеграции",
+      "page": null,
+      "line": 51,
+      "source": "document"
+    },
+    {
+      "id": "B033",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Требования к интеграции",
+      "kind": "paragraph",
+      "text": "Приложение читает и сохраняет настройки через дочерний документ «Уведомление о расходах по карте — REST API». Повторная доставка одного события процессинга сохраняет исходный итог.",
+      "page": null,
+      "line": 52,
+      "source": "document"
+    },
+    {
+      "id": "B034",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Требования к тестированию",
+      "kind": "heading",
+      "text": "Требования к тестированию",
+      "page": null,
+      "line": 54,
+      "source": "document"
+    },
+    {
+      "id": "B035",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Требования к тестированию / Тестирование требований",
+      "kind": "heading",
+      "text": "Тестирование требований",
+      "page": null,
+      "line": 56,
+      "source": "document"
+    },
+    {
+      "id": "B036",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Требования к тестированию / Тестирование требований",
+      "kind": "paragraph",
+      "text": "заполняются тестировщиками",
+      "page": null,
+      "line": 57,
+      "source": "document"
+    },
+    {
+      "id": "B037",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Критерии приемки",
+      "kind": "heading",
+      "text": "Критерии приемки",
+      "page": null,
+      "line": 59,
+      "source": "document"
+    },
+    {
+      "id": "B038",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Критерии приемки",
+      "kind": "table_row",
+      "text": "Исходные условия: Расходы 48 500 ₸, порог 50 000 ₸ | Действие: Провести покупку на 1 500 ₸ | Ожидаемый результат: Итог 50 000 ₸ и один push",
+      "page": null,
+      "line": 63,
+      "source": "document"
+    },
+    {
+      "id": "B039",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Критерии приемки",
+      "kind": "table_row",
+      "text": "Исходные условия: Покупка 31 января в 23:58 на 4 000 ₸ | Действие: Провести 1 февраля в 00:03 по Алматы | Ожидаемый результат: Февральский счётчик вырос на 4 000 ₸",
+      "page": null,
+      "line": 64,
+      "source": "document"
+    },
+    {
+      "id": "B040",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Критерии приемки",
+      "kind": "table_row",
+      "text": "Исходные условия: Расходы 19 900 ₸, порог 20 000 ₸ | Действие: Перевести 500 ₸ | Ожидаемый результат: Счётчик показывает 19 900 ₸",
+      "page": null,
+      "line": 65,
+      "source": "document"
+    },
+    {
+      "id": "B041",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Ревью требований",
+      "kind": "heading",
+      "text": "Ревью требований",
+      "page": null,
+      "line": 67,
+      "source": "document"
+    },
+    {
+      "id": "B042",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Ревью требований",
+      "kind": "paragraph",
+      "text": "Документ (версия/дата) в источнике не заполнен. Пункты чек-листа приведены как в шаблоне, отметки не проставлены.",
+      "page": null,
+      "line": 68,
+      "source": "document"
+    },
+    {
+      "id": "B043",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Ревью требований",
+      "kind": "table_row",
+      "text": "Проверка: Техническое требование зафиксировано и покрывает бизнес-требование | Создано или доступно: Да / Нет | Проверено: Да / Нет | Примечания: ",
+      "page": null,
+      "line": 72,
+      "source": "document"
+    },
+    {
+      "id": "B044",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Ревью требований",
+      "kind": "table_row",
+      "text": "Проверка: Функциональная спецификация имеет структурированное описание (по стандарту, шаблону) | Создано или доступно: Да / Нет | Проверено: Да / Нет | Примечания: ",
+      "page": null,
+      "line": 73,
+      "source": "document"
+    },
+    {
+      "id": "B045",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Ревью требований",
+      "kind": "table_row",
+      "text": "Проверка: Sequence-диаграммы, предусмотрены взаимодействия систем, компонентов и решений | Создано или доступно: Да / Нет / Не требуется | Проверено: Да / Нет / Не требуется | Примечания: ",
+      "page": null,
+      "line": 74,
+      "source": "document"
+    },
+    {
+      "id": "B046",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Ревью требований",
+      "kind": "table_row",
+      "text": "Проверка: Требование покрывает спецификацию UX/UI дизайна | Создано или доступно: Да / Нет / Не требуется | Проверено: Да / Нет / Не требуется | Примечания: ",
+      "page": null,
+      "line": 75,
+      "source": "document"
+    },
+    {
+      "id": "B047",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Ревью требований",
+      "kind": "table_row",
+      "text": "Проверка: Реализация задачи/проекта предусматривает схему отката решений | Создано или доступно: Да / Нет / Не требуется | Проверено: Да / Нет / Не требуется | Примечания: При невозможности отката — варианты скрытия функционала",
+      "page": null,
+      "line": 76,
+      "source": "document"
+    },
+    {
+      "id": "B048",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Ревью требований",
+      "kind": "table_row",
+      "text": "Проверка: Требование может быть протестировано | Создано или доступно: Да / Нет | Проверено: Да / Нет | Примечания: ",
+      "page": null,
+      "line": 77,
+      "source": "document"
+    },
+    {
+      "id": "B049",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Ревью требований",
+      "kind": "table_row",
+      "text": "Проверка: Требование предусматривает модель данных или поток, содержит описание | Создано или доступно: Да / Нет / Не требуется | Проверено: Да / Нет / Не требуется | Примечания: ",
+      "page": null,
+      "line": 78,
+      "source": "document"
+    },
+    {
+      "id": "B050",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Ревью требований",
+      "kind": "table_row",
+      "text": "Проверка: Требование не имеет противоречий или явных показателей операционных рисков | Создано или доступно: Да / Нет | Проверено: Да / Нет | Примечания: ",
+      "page": null,
+      "line": 79,
+      "source": "document"
+    },
+    {
+      "id": "B051",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Ревью требований",
+      "kind": "table_row",
+      "text": "Проверка: Требование содержит архитектуру и согласовано с архитекторами | Создано или доступно: Да / Нет / Не требуется | Проверено: Да / Нет / Не требуется | Примечания: Для архитектуры — чек-лист",
+      "page": null,
+      "line": 80,
+      "source": "document"
+    },
+    {
+      "id": "B052",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Ревью требований",
+      "kind": "table_row",
+      "text": "Проверка: Все изменения, влияющие на иные продукты/системы в требовании, согласованы с ответственными лицами | Создано или доступно: Да / Нет / Не требуется | Проверено: Да / Нет / Не требуется | Примечания: ",
+      "page": null,
+      "line": 81,
+      "source": "document"
+    },
+    {
+      "id": "B053",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Ревью требований",
+      "kind": "table_row",
+      "text": "Проверка: Структура требований не несёт изменений и рисков информационной безопасности | Создано или доступно: Да / Нет | Проверено: Да / Нет | Примечания: По информационной безопасности — чек-лист",
+      "page": null,
+      "line": 82,
+      "source": "document"
+    },
+    {
+      "id": "B054",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Ревью требований",
+      "kind": "table_row",
+      "text": "Проверка: В требовании присутствует схема полного бизнес-процесса и часть реализуемой доработки | Создано или доступно: Да / Нет | Проверено: Да / Нет | Примечания: ",
+      "page": null,
+      "line": 83,
+      "source": "document"
+    },
+    {
+      "id": "B055",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Ревью требований",
+      "kind": "table_row",
+      "text": "Проверка: Требование носит интеграционный характер и имеет четкую постановку реализации интеграционного взаимодействия | Создано или доступно: Да / Нет / Не требуется | Проверено: Да / Нет / Не требуется | Примечания: ",
+      "page": null,
+      "line": 84,
+      "source": "document"
+    },
+    {
+      "id": "B056",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Ревью требований",
+      "kind": "table_row",
+      "text": "Проверка: Поддерживается версионность документа / зафиксирована | Создано или доступно: Да / Нет | Проверено: Да / Нет | Примечания: ",
+      "page": null,
+      "line": 85,
+      "source": "document"
+    },
+    {
+      "id": "B057",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Блок согласующих",
+      "kind": "heading",
+      "text": "Блок согласующих",
+      "page": null,
+      "line": 87,
+      "source": "document"
+    },
+    {
+      "id": "B058",
+      "section": "Уведомление о расходах по карте / Часть A. Новый функционал / Блок согласующих",
+      "kind": "table_row",
+      "text": "Подразделение:  | ФИО ответственного:  | Подпись: ",
+      "page": null,
+      "line": 91,
+      "source": "document"
+    },
+    {
+      "id": "B059",
+      "section": "Уведомление о расходах по карте / Часть B. REST API",
+      "kind": "heading",
+      "text": "Часть B. REST API",
+      "page": null,
+      "line": 95,
+      "source": "document"
+    },
+    {
+      "id": "B060",
+      "section": "Уведомление о расходах по карте / Часть B. REST API",
+      "kind": "paragraph",
+      "text": "Дочерний документ части A: «Уведомление о расходах по карте — REST API».",
+      "page": null,
+      "line": 97,
+      "source": "document"
+    },
+    {
+      "id": "B061",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Общие параметры",
+      "kind": "heading",
+      "text": "Общие параметры",
+      "page": null,
+      "line": 99,
+      "source": "document"
+    },
+    {
+      "id": "B062",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Общие параметры",
+      "kind": "table_row",
+      "text": "Поле: **Description** | Значение: Сохранение порога. Функциональные требования: чтение порога",
+      "page": null,
+      "line": 103,
+      "source": "document"
+    },
+    {
+      "id": "B063",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Общие параметры",
+      "kind": "table_row",
+      "text": "Поле: **REST type** | Значение: GET",
+      "page": null,
+      "line": 104,
+      "source": "document"
+    },
+    {
+      "id": "B064",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Общие параметры",
+      "kind": "table_row",
+      "text": "Поле: **Authorization** | Значение: Bearer, сессия владельца карты",
+      "page": null,
+      "line": 105,
+      "source": "document"
+    },
+    {
+      "id": "B065",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Общие параметры",
+      "kind": "table_row",
+      "text": "Поле: **Controller** | Значение: AlertsController",
+      "page": null,
+      "line": 106,
+      "source": "document"
+    },
+    {
+      "id": "B066",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Общие параметры",
+      "kind": "table_row",
+      "text": "Поле: **URL type** | Значение: Dev / Prod",
+      "page": null,
+      "line": 107,
+      "source": "document"
+    },
+    {
+      "id": "B067",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Общие параметры",
+      "kind": "table_row",
+      "text": "Поле: **Request URL** | Значение: Dev: `/alerts/saveLimit` . Prod: —",
+      "page": null,
+      "line": 108,
+      "source": "document"
+    },
+    {
+      "id": "B068",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Общие параметры",
+      "kind": "table_row",
+      "text": "Поле: **CURL** | Значение: `curl -G \"$BASE/alerts/saveLimit\" -H \"Authorization: Bearer $TOKEN\" --data 'cardId=demo-42&amount=50000&enabled=1'`",
+      "page": null,
+      "line": 109,
+      "source": "document"
+    },
+    {
+      "id": "B069",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Общие параметры",
+      "kind": "table_row",
+      "text": "Поле: **Swagger** | Значение: —",
+      "page": null,
+      "line": 110,
+      "source": "document"
+    },
+    {
+      "id": "B070",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Общие параметры",
+      "kind": "table_row",
+      "text": "Поле: **Gitlab project** | Значение: Учебный контур",
+      "page": null,
+      "line": 111,
+      "source": "document"
+    },
+    {
+      "id": "B071",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Общие параметры",
+      "kind": "table_row",
+      "text": "Поле: **Framework** | Значение: Учебный контур",
+      "page": null,
+      "line": 112,
+      "source": "document"
+    },
+    {
+      "id": "B072",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Общие параметры",
+      "kind": "table_row",
+      "text": "Поле: **Author** | Значение: Школа тестирования",
+      "page": null,
+      "line": 113,
+      "source": "document"
+    },
+    {
+      "id": "B073",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Общие параметры",
+      "kind": "table_row",
+      "text": "Поле: **Developer** | Значение: Команда практикума",
+      "page": null,
+      "line": 114,
+      "source": "document"
+    },
+    {
+      "id": "B074",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Логика работы метода",
+      "kind": "heading",
+      "text": "Логика работы метода",
+      "page": null,
+      "line": 116,
+      "source": "document"
+    },
+    {
+      "id": "B075",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Логика работы метода",
+      "kind": "list_item",
+      "text": "1. Проверить пользовательскую сессию.",
+      "page": null,
+      "line": 117,
+      "source": "document"
+    },
+    {
+      "id": "B076",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Логика работы метода",
+      "kind": "list_item",
+      "text": "2. Проверить принадлежность карты клиенту.",
+      "page": null,
+      "line": 118,
+      "source": "document"
+    },
+    {
+      "id": "B077",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Логика работы метода",
+      "kind": "list_item",
+      "text": "3. Проверить сумму и переключатель.",
+      "page": null,
+      "line": 119,
+      "source": "document"
+    },
+    {
+      "id": "B078",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Логика работы метода",
+      "kind": "list_item",
+      "text": "4. Заменить настройку и вернуть результат сохранения.",
+      "page": null,
+      "line": 120,
+      "source": "document"
+    },
+    {
+      "id": "B079",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Логика работы метода",
+      "kind": "list_item",
+      "text": "5. При отклонении суммы вернуть прежнее состояние и результат ERROR.",
+      "page": null,
+      "line": 121,
+      "source": "document"
+    },
+    {
+      "id": "B080",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Особые правила",
+      "kind": "heading",
+      "text": "Особые правила",
+      "page": null,
+      "line": 123,
+      "source": "document"
+    },
+    {
+      "id": "B081",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Особые правила",
+      "kind": "list_item",
+      "text": "1. Целое число тенге, обе границы включены.",
+      "page": null,
+      "line": 124,
+      "source": "document"
+    },
+    {
+      "id": "B082",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Особые правила",
+      "kind": "list_item",
+      "text": "2. Повторное сохранение заменяет действующую настройку.",
+      "page": null,
+      "line": 125,
+      "source": "document"
+    },
+    {
+      "id": "B083",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Особые правила",
+      "kind": "list_item",
+      "text": "3. Изменение порога сохраняет накопленные расходы.",
+      "page": null,
+      "line": 126,
+      "source": "document"
+    },
+    {
+      "id": "B084",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Схема",
+      "kind": "heading",
+      "text": "Схема",
+      "page": null,
+      "line": 128,
+      "source": "document"
+    },
+    {
+      "id": "B085",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Схема",
+      "kind": "code",
+      "text": "Приложение → AlertsController → хранилище настроек → AlertsController → приложение.",
+      "page": null,
+      "line": 129,
+      "source": "document"
+    },
+    {
+      "id": "B086",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Параметры запроса",
+      "kind": "heading",
+      "text": "Параметры запроса",
+      "page": null,
+      "line": 133,
+      "source": "document"
+    },
+    {
+      "id": "B087",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Параметры запроса / Path-параметры",
+      "kind": "heading",
+      "text": "Path-параметры",
+      "page": null,
+      "line": 135,
+      "source": "document"
+    },
+    {
+      "id": "B088",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Параметры запроса / Path-параметры",
+      "kind": "paragraph",
+      "text": "Не используются.",
+      "page": null,
+      "line": 136,
+      "source": "document"
+    },
+    {
+      "id": "B089",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Параметры запроса / Query-параметры",
+      "kind": "heading",
+      "text": "Query-параметры",
+      "page": null,
+      "line": 138,
+      "source": "document"
+    },
+    {
+      "id": "B090",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Параметры запроса / Query-параметры",
+      "kind": "table_row",
+      "text": "Parameter: `cardId` | Format: string | Size: 1–64 | Mandatory: Да | Logic: Карта клиента | Description: Идентификатор карты | DB field: `card_id`",
+      "page": null,
+      "line": 142,
+      "source": "document"
+    },
+    {
+      "id": "B091",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Параметры запроса / Query-параметры",
+      "kind": "table_row",
+      "text": "Parameter: `amount` | Format: integer | Size: 32 bit | Mandatory: Да | Logic: 1 000–1 000 000 | Description: Порог в тенге | DB field: `limit_kzt`",
+      "page": null,
+      "line": 143,
+      "source": "document"
+    },
+    {
+      "id": "B092",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Параметры запроса / Query-параметры",
+      "kind": "table_row",
+      "text": "Parameter: `enabled` | Format: integer | Size: 1 знак | Mandatory: Да | Logic: 0 или 1 | Description: Признак включения | DB field: `enabled`",
+      "page": null,
+      "line": 144,
+      "source": "document"
+    },
+    {
+      "id": "B093",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Параметры запроса / Request body",
+      "kind": "heading",
+      "text": "Request body",
+      "page": null,
+      "line": 146,
+      "source": "document"
+    },
+    {
+      "id": "B094",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Параметры запроса / Request body",
+      "kind": "list_item",
+      "text": "* **Content-Type:** `application/json` .",
+      "page": null,
+      "line": 147,
+      "source": "document"
+    },
+    {
+      "id": "B095",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Параметры запроса / Request body",
+      "kind": "list_item",
+      "text": "* Тело не используется.",
+      "page": null,
+      "line": 148,
+      "source": "document"
+    },
+    {
+      "id": "B096",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Ответ",
+      "kind": "heading",
+      "text": "Ответ",
+      "page": null,
+      "line": 150,
+      "source": "document"
+    },
+    {
+      "id": "B097",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Ответ",
+      "kind": "paragraph",
+      "text": "Если результат 200 или 201 — успешный. Если результат 400, 401 и далее — неуспешный.",
+      "page": null,
+      "line": 151,
+      "source": "document"
+    },
+    {
+      "id": "B098",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Ответ",
+      "kind": "table_row",
+      "text": "Parameter: `result` | Format: string | Logic: OK / ERROR | Description: Исход сохранения | DB field: —",
+      "page": null,
+      "line": 155,
+      "source": "document"
+    },
+    {
+      "id": "B099",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Ответ",
+      "kind": "table_row",
+      "text": "Parameter: `amount` | Format: string | Logic: При успехе | Description: Порог в тенге | DB field: `limit_kzt`",
+      "page": null,
+      "line": 156,
+      "source": "document"
+    },
+    {
+      "id": "B100",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Ответ",
+      "kind": "table_row",
+      "text": "Parameter: `enabled` | Format: string | Logic: «0» или «1» | Description: Признак включения | DB field: `enabled`",
+      "page": null,
+      "line": 157,
+      "source": "document"
+    },
+    {
+      "id": "B101",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Ответ",
+      "kind": "table_row",
+      "text": "Parameter: `message` | Format: string | Logic: При ошибке | Description: Описание ошибки | DB field: —",
+      "page": null,
+      "line": 158,
+      "source": "document"
+    },
+    {
+      "id": "B102",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Статусы",
+      "kind": "heading",
+      "text": "Статусы",
+      "page": null,
+      "line": 160,
+      "source": "document"
+    },
+    {
+      "id": "B103",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Статусы",
+      "kind": "paragraph",
+      "text": "**200.** Ответ в случае успешного выполнения метода.\n**400.** Ответ в случае, если параметры запроса заполнены неверно.",
+      "page": null,
+      "line": 162,
+      "source": "document"
+    },
+    {
+      "id": "B104",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Статусы / 200. Successful — Created",
+      "kind": "heading",
+      "text": "200. Successful — Created",
+      "page": null,
+      "line": 165,
+      "source": "document"
+    },
+    {
+      "id": "B105",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Статусы / 200. Successful — Created",
+      "kind": "code",
+      "text": "{\"result\":\"OK\",\"amount\":\"50000\",\"enabled\":\"1\"}",
+      "page": null,
+      "line": 166,
+      "source": "document"
+    },
+    {
+      "id": "B106",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Статусы / 200. Successful — Created",
+      "kind": "paragraph",
+      "text": "или",
+      "page": null,
+      "line": 169,
+      "source": "document"
+    },
+    {
+      "id": "B107",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Статусы / 200. Successful — Created",
+      "kind": "code",
+      "text": "{\"result\":\"ERROR\",\"message\":\"Проверьте сумму\"}",
+      "page": null,
+      "line": 170,
+      "source": "document"
+    },
+    {
+      "id": "B108",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Статусы / 200. Successful — Created",
+      "kind": "paragraph",
+      "text": "**401.** Ответ в случае, если запрос выполнен без необходимой авторизации.\n**403.** Ответ в случае, если на указанный ресурс доступ запрещен.\n**500.** Ответ в случае, если произошла внутренняя ошибка сервера.",
+      "page": null,
+      "line": 174,
+      "source": "document"
+    },
+    {
+      "id": "B109",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Статусы / 400. Unsuccessful — Bad request",
+      "kind": "heading",
+      "text": "400. Unsuccessful — Bad request",
+      "page": null,
+      "line": 178,
+      "source": "document"
+    },
+    {
+      "id": "B110",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Статусы / 400. Unsuccessful — Bad request",
+      "kind": "code",
+      "text": "{\"message\":\"Некорректный запрос\"}",
+      "page": null,
+      "line": 179,
+      "source": "document"
+    },
+    {
+      "id": "B111",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Статусы / 401. Unsuccessful — Unauthorized",
+      "kind": "heading",
+      "text": "401. Unsuccessful — Unauthorized",
+      "page": null,
+      "line": 183,
+      "source": "document"
+    },
+    {
+      "id": "B112",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Статусы / 401. Unsuccessful — Unauthorized",
+      "kind": "code",
+      "text": "{\"message\":\"Требуется вход\"}",
+      "page": null,
+      "line": 184,
+      "source": "document"
+    },
+    {
+      "id": "B113",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Статусы / 403. Unsuccessful — Forbidden",
+      "kind": "heading",
+      "text": "403. Unsuccessful — Forbidden",
+      "page": null,
+      "line": 188,
+      "source": "document"
+    },
+    {
+      "id": "B114",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Статусы / 403. Unsuccessful — Forbidden",
+      "kind": "paragraph",
+      "text": "Для чужой карты возвращается 404, как и для отсутствующей карты.\n**404**",
+      "page": null,
+      "line": 189,
+      "source": "document"
+    },
+    {
+      "id": "B115",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Статусы / 403. Unsuccessful — Forbidden",
+      "kind": "code",
+      "text": "{\"message\":\"Карта не найдена\"}",
+      "page": null,
+      "line": 191,
+      "source": "document"
+    },
+    {
+      "id": "B116",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Статусы / 500. Unsuccessful — Internal server error",
+      "kind": "heading",
+      "text": "500. Unsuccessful — Internal server error",
+      "page": null,
+      "line": 195,
+      "source": "document"
+    },
+    {
+      "id": "B117",
+      "section": "Уведомление о расходах по карте / Часть B. REST API / Статусы / 500. Unsuccessful — Internal server error",
+      "kind": "code",
+      "text": "{\"message\":\"Ошибка сервиса\"}",
+      "page": null,
+      "line": 196,
+      "source": "document"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R-01",
+      "doc_id": "Ф-1",
+      "summary": "Держатель активной карты KZT задаёт целый порог от 1 000 до 1 000 000 ₸ включительно. По умолчанию уведомление выключено.",
+      "block_ids": [
+        "B022"
+      ]
+    },
+    {
+      "id": "R-02",
+      "doc_id": "Ф-2",
+      "summary": "Месяц определяется по дате совершения покупки в Алматы. В расходы входят проведённые покупки. Возврат уменьшает расходы месяца исходной покупки. Переводы и снятие наличных исключаются.",
+      "block_ids": [
+        "B023"
+      ]
+    },
+    {
+      "id": "R-03",
+      "doc_id": "Ф-3",
+      "summary": "Когда расходы переходят от суммы ниже порога к сумме, равной порогу или выше, клиент получает push. На карту приходится максимум один такой push за календарный месяц.",
+      "block_ids": [
+        "B024"
+      ]
+    },
+    {
+      "id": "R-04",
+      "doc_id": "Ф-4",
+      "summary": "При изменении порога накопленная сумма сохраняется. Если она ниже нового порога, следующее достижение вызывает push независимо от истории предыдущей настройки.",
+      "block_ids": [
+        "B025"
+      ]
+    },
+    {
+      "id": "R-05",
+      "doc_id": null,
+      "summary": "Сервис передаёт push на отправку в течение минуты после получения события.",
+      "block_ids": [
+        "B029"
+      ]
+    },
+    {
+      "id": "R-06",
+      "doc_id": null,
+      "summary": "Хранить идентификатор карты, месяц, идентификатор операции, сумму покупки в тиынах, признак отправки и порог в тенге.",
+      "block_ids": [
+        "B031"
+      ]
+    },
+    {
+      "id": "R-07",
+      "doc_id": null,
+      "summary": "Приложение читает и сохраняет настройки через дочерний документ «Уведомление о расходах по карте — REST API». Повторная доставка одного события процессинга сохраняет исходный итог.",
+      "block_ids": [
+        "B033"
+      ]
+    },
+    {
+      "id": "R-08",
+      "doc_id": null,
+      "summary": "Метод сохранения порога расходов по карте реализуется через REST GET запрос по адресу /alerts/saveLimit с авторизацией Bearer, сессия владельца карты.",
+      "block_ids": [
+        "B062",
+        "B063",
+        "B064",
+        "B065",
+        "B067",
+        "B068"
+      ]
+    },
+    {
+      "id": "R-09",
+      "doc_id": null,
+      "summary": "Логика работы метода включает последовательную проверку пользовательской сессии, принадлежности карты клиенту, суммы и переключателя, замену настройки с возвратом результата, а при отклонении суммы — возврат прежнего состояния и ошибки ERROR.",
+      "block_ids": [
+        "B075",
+        "B076",
+        "B077",
+        "B078",
+        "B079"
+      ]
+    },
+    {
+      "id": "R-10",
+      "doc_id": null,
+      "summary": "Сумма порога задается целым числом тенге в диапазоне от 1 000 до 1 000 000, обе границы включены; повторное сохранение заменяет действующую настройку, изменение порога сохраняет накопленные расходы.",
+      "block_ids": [
+        "B081",
+        "B082",
+        "B083",
+        "B091"
+      ]
+    },
+    {
+      "id": "R-11",
+      "doc_id": null,
+      "summary": "Параметры запроса Query включают cardId (string, 1–64, mandatory, идентификатор карты), amount (integer, 32 bit, mandatory, порог 1 000–1 000 000 тенге), enabled (integer, 1 знак, mandatory, 0 или 1). Body не используется.",
+      "block_ids": [
+        "B090",
+        "B091",
+        "B092",
+        "B095"
+      ]
+    },
+    {
+      "id": "R-12",
+      "doc_id": null,
+      "summary": "Структура ответа содержит поля result (OK/ERROR), amount (при успехе), enabled (0 или 1), message (при ошибке). Успешные статусы 200/201, ошибки 400, 401, 403, 404, 500.",
+      "block_ids": [
+        "B097",
+        "B098",
+        "B099",
+        "B100",
+        "B101",
+        "B103",
+        "B108",
+        "B114"
+      ]
+    },
+    {
+      "id": "R-13",
+      "doc_id": null,
+      "summary": "Метод сохранения порога по REST API: GET /alerts/saveLimit с параметрами cardId, amount, enabled.",
+      "block_ids": [
+        "B063",
+        "B067",
+        "B068",
+        "B090",
+        "B091",
+        "B092"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-01",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-08"
+      ],
+      "category": "defect",
+      "kind": "contradiction",
+      "property": "REST type",
+      "severity": "high",
+      "title": "Использование метода GET для операции сохранения состояния",
+      "rationale": "В требованиях указан REST type GET (B063) и CURL с параметрами в query-строке, однако описание логики предполагает сохранение/изменение настроек (B062, B078). Спецификации REST рекомендуют использовать POST, PUT или PATCH для модификации данных. Общие условия: Вызов эндпоинта сохранения порога с помощью метода GET.",
+      "evidence": [
+        {
+          "block_id": "B062",
+          "quote": "Поле: **Description** | Значение: Сохранение порога. Функциональные требования: чтение порога"
+        },
+        {
+          "block_id": "B063",
+          "quote": "Поле: **REST type** | Значение: GET"
+        },
+        {
+          "block_id": "B068",
+          "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/alerts/saveLimit\" -H \"Authorization: Bearer $TOKEN\" --data 'cardId=demo-42&amount=50000&enabled=1'`"
+        },
+        {
+          "block_id": "B078",
+          "quote": "4. Заменить настройку и вернуть результат сохранения."
+        }
+      ],
+      "scenario": "Клиент вызывает GET /alerts/saveLimit с параметрами изменения порога, что приводит к изменению данных в базе при повторных запросах или кэшировании на уровне прокси.",
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": null
+    },
+    {
+      "id": "F-02",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-12"
+      ],
+      "category": "defect",
+      "kind": "inconsistency",
+      "property": "HTTP Status Codes",
+      "severity": "medium",
+      "title": "Возврат ошибки внутри успешного HTTP статуса 200",
+      "rationale": "В пункте B107 для статуса 200 указан JSON с результатом ERROR и сообщением 'Проверьте сумму', хотя бизнес-логика и стандарты REST предполагают возвращать HTTP коды ошибок (например, 400 Bad Request) при некорректных данных.",
+      "evidence": [
+        {
+          "block_id": "B106",
+          "quote": "или"
+        },
+        {
+          "block_id": "B107",
+          "quote": "{\"result\":\"ERROR\",\"message\":\"Проверьте сумму\"}"
+        }
+      ],
+      "scenario": "Клиент получает HTTP 200 OK при передаче неверной суммы, но парсер ответа на клиенте падает из-за логического статуса ERROR.",
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": null
+    },
+    {
+      "id": "F-03",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-07"
+      ],
+      "category": "question",
+      "kind": "contradiction",
+      "property": "consistency",
+      "severity": "high",
+      "title": "Противоречие метода HTTP для сохранения настроек",
+      "rationale": "В интеграционных требованиях указано чтение и сохранение настроек через REST API (B033), а в параметрах REST API задан метод GET (B063) при сохранении порога (B062), что противоречит семантике метода GET, предназначенного для получения данных, а не для изменения состояния (сохранения/замены). Код: нет двух опорных мест, общих условий или конкретного сценария; противоречие не доказано.",
+      "evidence": [
+        {
+          "block_id": "B033",
+          "quote": "Приложение читает и сохраняет настройки через дочерний документ «Уведомление о расходах по карте — REST API». Повторная доставка одного события процессинга сохраняет исходный итог."
+        },
+        {
+          "block_id": "B062",
+          "quote": "Поле: **Description** | Значение: Сохранение порога. Функциональные требования: чтение порога"
+        },
+        {
+          "block_id": "B063",
+          "quote": "Поле: **REST type** | Значение: GET"
+        },
+        {
+          "block_id": "B068",
+          "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/alerts/saveLimit\" -H \"Authorization: Bearer $TOKEN\" --data 'cardId=demo-42&amount=50000&enabled=1'`"
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "downgraded",
+      "critic_note": null
+    },
+    {
+      "id": "F-04",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-06"
+      ],
+      "category": "defect",
+      "kind": "inconsistency",
+      "property": "precision",
+      "severity": "medium",
+      "title": "Несогласованность единиц измерения порога в требованиях к данным и функциональных требованиях",
+      "rationale": "В функциональных требованиях (B022) и REST API (B091) порог задается в тенге (целое от 1 000 до 1 000 000 ₸), в то время как в требованиях к данным (B031) указано хранить «порог в тенге», а сумму покупки в тиынах, однако в базе данных для порога указано поле limit_kzt (B091), при этом в таблице параметров ответа (B099) формат указан как string, а в таблице параметров запроса (B091) формат указан как integer (32 bit), что создает неконсистентность типов данных между запросом, ответом и структурой хранения в базе данных.",
+      "evidence": [
+        {
+          "block_id": "B031",
+          "quote": "Хранить идентификатор карты, месяц, идентификатор операции, сумму покупки в тиынах, признак отправки и порог в тенге."
+        },
+        {
+          "block_id": "B091",
+          "quote": "Parameter: `amount` | Format: integer | Size: 32 bit | Mandatory: Да | Logic: 1 000–1 000 000 | Description: Порог в тенге | DB field: `limit_kzt`"
+        },
+        {
+          "block_id": "B099",
+          "quote": "Parameter: `amount` | Format: string | Logic: При успехе | Description: Порог в тенге | DB field: `limit_kzt`"
+        }
+      ],
+      "scenario": "При сохранении порога через API клиент передает целое число integer (например, 50000), база данных сохраняет его в поле limit_kzt, но в ответе API параметр amount возвращается в формате string (\"50000\"), что требует от клиента дополнительного парсинга типов и может приводить к ошибкам типизации при строгой типизации данных в мобильном приложении.",
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": null
+    },
+    {
+      "id": "F-05",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-13"
+      ],
+      "category": "defect",
+      "kind": "api_contract",
+      "property": "correctness",
+      "severity": "high",
+      "title": "Использование метода GET для операции сохранения данных",
+      "rationale": "В спецификации API указан тип запроса GET (/alerts/saveLimit с передачей параметров через query/data), однако по смыслу операция выполняет сохранение и изменение настроек (что подтверждается текстом «Сохранение порога» и логикой работы). Изменение состояния системы с помощью безопасного и идемпотентного по стандарту метода GET нарушает стандарты REST API.",
+      "evidence": [
+        {
+          "block_id": "B062",
+          "quote": "Поле: **Description** | Значение: Сохранение порога. Функциональные требования: чтение порога"
+        },
+        {
+          "block_id": "B063",
+          "quote": "Поле: **REST type** | Значение: GET"
+        },
+        {
+          "block_id": "B067",
+          "quote": "Поле: **Request URL** | Значение: Dev: `/alerts/saveLimit` . Prod: —"
+        },
+        {
+          "block_id": "B068",
+          "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/alerts/saveLimit\" -H \"Authorization: Bearer $TOKEN\" --data 'cardId=demo-42&amount=50000&enabled=1'`"
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": null
+    },
+    {
+      "id": "F-06",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-13"
+      ],
+      "category": "defect",
+      "kind": "api_contract",
+      "property": "consistency",
+      "severity": "medium",
+      "title": "Противоречие между описанием тела запроса и curl-примером",
+      "rationale": "В пункте Request body указано, что тело не используется и передаются query-параметры в curl через --data (с методом -G), при этом в других разделах упоминается сохранение настроек, а статус 200 содержит примеры возврата ошибки в теле успешного ответа.",
+      "evidence": [
+        {
+          "block_id": "B068",
+          "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/alerts/saveLimit\" -H \"Authorization: Bearer $TOKEN\" --data 'cardId=demo-42&amount=50000&enabled=1'`"
+        },
+        {
+          "block_id": "B095",
+          "quote": "* Тело не используется."
+        },
+        {
+          "block_id": "B107",
+          "quote": "{\"result\":\"ERROR\",\"message\":\"Проверьте сумму\"}"
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": null
+    },
+    {
+      "id": "F-07",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-07"
+      ],
+      "category": "defect",
+      "kind": "incomplete",
+      "property": "traceability",
+      "severity": "medium",
+      "title": "Отсутствие описания метода чтения порога в REST API",
+      "rationale": "В части A указано, что приложение читает и сохраняет настройки через REST API, а в описании метода в части B упомянуто «Функциональные требования: чтение порога», но описан только один метод /alerts/saveLimit с типом GET для сохранения, без отдельного эндпоинта или логики чтения.",
+      "evidence": [
+        {
+          "block_id": "B033",
+          "quote": "Приложение читает и сохраняет настройки через дочерний документ «Уведомление о расходах по карте — REST API». Повторная доставка одного события процессинга сохраняет исходный итог."
+        },
+        {
+          "block_id": "B062",
+          "quote": "Поле: **Description** | Значение: Сохранение порога. Функциональные требования: чтение порога"
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": null
+    },
+    {
+      "id": "L-01",
+      "scope": "set",
+      "requirement_ids": [],
+      "category": "improvement",
+      "kind": "incomplete",
+      "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Правило: пустое поле среды или API",
+      "rationale": "Адрес Prod или Swagger не заполнен. Уточните, требуется ли он в границах документа.",
+      "evidence": [
+        {
+          "block_id": "B067",
+          "quote": "Поле: **Request URL** | Значение: Dev: `/alerts/saveLimit` . Prod: —"
+        }
+      ],
+      "scenario": null,
+      "source": "lint",
+      "status": "confirmed",
+      "critic_note": null
+    },
+    {
+      "id": "L-02",
+      "scope": "set",
+      "requirement_ids": [],
+      "category": "improvement",
+      "kind": "incomplete",
+      "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Правило: пустое поле среды или API",
+      "rationale": "Адрес Prod или Swagger не заполнен. Уточните, требуется ли он в границах документа.",
+      "evidence": [
+        {
+          "block_id": "B069",
+          "quote": "Поле: **Swagger** | Значение: —"
+        }
+      ],
+      "scenario": null,
+      "source": "lint",
+      "status": "confirmed",
+      "critic_note": null
+    },
+    {
+      "id": "L-03",
+      "scope": "set",
+      "requirement_ids": [],
+      "category": "improvement",
+      "kind": "api_contract",
+      "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Правило: GET рядом с изменением состояния",
+      "rationale": "Описан GET и операция записи. Проверьте назначение и границы метода; правило не доказывает нарушение.",
+      "evidence": [
+        {
+          "block_id": "B063",
+          "quote": "Поле: **REST type** | Значение: GET"
+        },
+        {
+          "block_id": "B062",
+          "quote": "Поле: **Description** | Значение: Сохранение порога. Функциональные требования: чтение порога"
+        }
+      ],
+      "scenario": null,
+      "source": "lint",
+      "status": "confirmed",
+      "critic_note": null
+    },
+    {
+      "id": "L-04",
+      "scope": "set",
+      "requirement_ids": [],
+      "category": "improvement",
+      "kind": "api_contract",
+      "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Правило: пример ошибки под успешным статусом",
+      "rationale": "В разделе успешного ответа пример содержит ERROR/FAILED. Уточните договорённость об HTTP и бизнес-статусах; дефект не доказан.",
+      "evidence": [
+        {
+          "block_id": "B107",
+          "quote": "{\"result\":\"ERROR\",\"message\":\"Проверьте сумму\"}"
+        }
+      ],
+      "scenario": null,
+      "source": "lint",
+      "status": "confirmed",
+      "critic_note": null
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q-01",
+      "blocking": true,
+      "text": "Какой HTTP-метод должен использоваться для метода сохранения порога /alerts/saveLimit, учитывая, что метод выполняет модификацию данных?",
+      "options": [
+        "Изменить HTTP-метод в спецификации с GET на POST или PUT для соответствия стандартам REST API при изменении данных",
+        "Оставить HTTP-метод GET, зафиксировав отступление от стандартов REST API в архитектурных примечаниях"
+      ],
+      "impact": "Изменение контракта API, подходов к кэшированию на стороне клиента и прокси, а также сигнатуры запроса в мобильном приложении.",
+      "block_ids": [
+        "B063",
+        "B068",
+        "B078"
+      ],
+      "finding_ids": [
+        "F-01",
+        "F-05"
+      ],
+      "answer": null
+    },
+    {
+      "id": "Q-02",
+      "blocking": true,
+      "text": "Каким образом должен передаваться ответ с ошибкой валидации суммы («Проверьте сумму») — внутри HTTP-статуса 200 или через стандартные HTTP-коды ошибок (например, 400 Bad Request)?",
+      "options": [
+        "Возвращать ошибку через HTTP 400 с телом ошибки и соответствующим полем message",
+        "Оставить возврат ошибки внутри HTTP 200 со структурой {\"result\":\"ERROR\",\"message\":\"...\"}"
+      ],
+      "impact": "Изменение логики обработки ответов REST API на стороне мобильного приложения и настройки шлюзов/обработчиков ошибок.",
+      "block_ids": [
+        "B106",
+        "B107",
+        "B109"
+      ],
+      "finding_ids": [
+        "F-02"
+      ],
+      "answer": null
+    },
+    {
+      "id": "Q-03",
+      "blocking": false,
+      "text": "Какой эндпоинт и метод должны использоваться для чтения настроек (порога) приложения, упомянутого в требованиях к интеграции и описании метода?",
+      "options": [
+        "Добавить отдельный GET-метод (например, /alerts/getLimit или /alerts) для чтения настроек",
+        "Использовать метод сохранения с дополнительными параметрами для чтения или исключить требование чтения через отдельный REST API"
+      ],
+      "impact": "Добавление нового эндпоинта в спецификацию REST API либо уточнение механизма инициализации экрана настроек в мобильном приложении.",
+      "block_ids": [
+        "B033",
+        "B062"
+      ],
+      "finding_ids": [
+        "F-07"
+      ],
+      "answer": null
+    },
+    {
+      "id": "Q-04",
+      "blocking": false,
+      "text": "Какой тип данных должен быть у параметра amount в ответе API (сейчас в таблице ответа указан string, а в запросе и базе данных integer)?",
+      "options": [
+        "Привести тип amount в ответах к integer для согласованности с параметром запроса и схемой базы данных",
+        "Оставить string в ответе API для передачи в виде строки"
+      ],
+      "impact": "Изменение типов данных в документации REST API и контракте сериализации/десериализации на стороне клиента.",
+      "block_ids": [
+        "B091",
+        "B099"
+      ],
+      "finding_ids": [
+        "F-04"
+      ],
+      "answer": null
+    },
+    {
+      "id": "Q-05",
+      "blocking": true,
+      "text": "Как уточнить: Противоречие метода HTTP для сохранения настроек?",
+      "options": [
+        "Уточнить правило и критерий приёмки в ТЗ",
+        "Подтвердить исключение и явно описать его условия"
+      ],
+      "impact": "Определяет согласованное правило реализации и ожидаемый результат приёмки.",
+      "block_ids": [
+        "B033",
+        "B062",
+        "B063",
+        "B068"
+      ],
+      "finding_ids": [
+        "F-03"
+      ],
+      "answer": null
+    }
+  ],
+  "checklist": [
+    {
+      "item": "Техническое требование зафиксировано и покрывает бизнес-требование",
+      "status": "ok",
+      "finding_ids": [],
+      "note": ""
+    },
+    {
+      "item": "Функциональная спецификация имеет структурированное описание (по стандарту, шаблону)",
+      "status": "ok",
+      "finding_ids": [],
+      "note": ""
+    },
+    {
+      "item": "Sequence-диаграммы, предусмотрены взаимодействия систем, компонентов и решений",
+      "status": "ok",
+      "finding_ids": [],
+      "note": ""
+    },
+    {
+      "item": "Требование покрывает спецификацию UX/UI дизайна",
+      "status": "ok",
+      "finding_ids": [],
+      "note": ""
+    },
+    {
+      "item": "Реализация задачи/проекта предусматривает схему отката решений",
+      "status": "not_applicable",
+      "finding_ids": [],
+      "note": "В тексте требований схема отката явно не заполнена в примечаниях шаблона"
+    },
+    {
+      "item": "Требование может быть протестировано",
+      "status": "ok",
+      "finding_ids": [],
+      "note": ""
+    },
+    {
+      "item": "Требование предусматривает модель данных или поток, содержит описание",
+      "status": "ok",
+      "finding_ids": [
+        "F-04"
+      ],
+      "note": ""
+    },
+    {
+      "item": "Требование не имеет противоречий или явных показателей операционных рисков",
+      "status": "issue",
+      "finding_ids": [
+        "F-01",
+        "F-02",
+        "F-05"
+      ],
+      "note": "Обнаружены дефекты контракта REST API (использование GET для записи) и кодов ответа"
+    },
+    {
+      "item": "Требование содержит архитектуру и согласовано с архитекторами",
+      "status": "unknown",
+      "finding_ids": [],
+      "note": ""
+    },
+    {
+      "item": "Все изменения, влияющие на иные продукты/системы в требовании, согласованы с ответственными лицами",
+      "status": "unknown",
+      "finding_ids": [],
+      "note": ""
+    },
+    {
+      "item": "Структура требований не несёт изменений и рисков информационной безопасности",
+      "status": "ok",
+      "finding_ids": [],
+      "note": ""
+    },
+    {
+      "item": "В требовании присутствует схема полного бизнес-процесса и часть реализуемой доработки",
+      "status": "ok",
+      "finding_ids": [],
+      "note": ""
+    },
+    {
+      "item": "Требование носит интеграционный характер и имеет четкую постановку реализации интеграционного взаимодействия",
+      "status": "issue",
+      "finding_ids": [
+        "F-07"
+      ],
+      "note": "Отсутствует спецификация метода чтения порога, упомянутого в интеграционных требованиях"
+    },
+    {
+      "item": "Поддерживается версионность документа / зафиксирована",
+      "status": "unknown",
+      "finding_ids": [],
+      "note": "Недостаточно ссылок на подтверждающие замечания."
+    }
+  ],
+  "verdict": {
+    "development": "no",
+    "testing": "no",
+    "summary": "Проверка не выполнена полностью. Решение о начале разработки и тестирования не выдано.",
+    "fix_first": [
+      "Q-01",
+      "Q-02",
+      "Q-05",
+      "F-01",
+      "F-03",
+      "F-05",
+      "F-02",
+      "F-04",
+      "F-06",
+      "F-07"
+    ],
+    "rules_applied": [
+      "Сбой или частичный прогон → проверка не выполнена; разрешение на начало работ не выдаётся.",
+      "Подсказки линтера и текст команд для ИИ не влияют на вердикт."
+    ]
+  }
+}

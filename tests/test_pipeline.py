@@ -32,14 +32,42 @@ def make_input(tmp_path):
 class FakeProvider:
     def __init__(self,p,*,bad_tools=False):
         self.p,self.bad_tools=p,bad_tools
+        self.passport=p
         self.answered=False
         self.calls=[]
+    def repair(self,message,**kwargs): self.p.notes.append(message)
     def structured(self,system,data,schema,**kwargs):
         self.calls.append((system,data,schema))
         self.p.llm_calls+=1
         self.p.model_version='mock-version'
+        from tz_review.schemas import CriticReply,SmallReview,Clarification,AnswerResolution,AnswerDecision
+        if schema is CriticReply: return CriticReply(decision='keep',reason='supported',note='Предел не указан')
+        if schema is SmallReview:
+            return SmallReview(issues=[{'kind':'unverifiable','reason':'Не указан предел','block_ids':['B002'],'quote':'REQ-1: обрабатывать быстро.','severity':'high'}])
+        if schema is Clarification:
+            return Clarification(text='Каков предел времени?',options=['1 секунда','3 секунды'],impact='Определяет критерий приёмки',blocking=True)
+        if schema is AnswerDecision:
+            return AnswerDecision(resolved='Принимать за 1 секунду' in data,reason='Проверен ответ')
+        if schema is AnswerResolution:
+            return AnswerResolution(resolved_finding_ids=['F-01'] if 'Принимать за 1 секунду' in data else [],reason='Проверен ответ')
         if schema is Criticism:
             return self.decisions(['B002'])
+        from tz_review.schemas import AuditBatch,PairBatch,BinaryBatch,PairDecision
+        if schema is BinaryBatch:
+            payload=json.loads(data.split('\n',1)[1].rsplit('\n',1)[0])
+            return BinaryBatch.model_validate({'results':[{'requirement_id':req['id'],'answer':'no' if payload['property']=='verifiability' else 'yes','quote':'REQ-1: обрабатывать быстро.','reason':'Не указан предел времени' if payload['property']=='verifiability' else 'Условие определено'} for req in payload['requirements']]})
+        if schema is AuditBatch:
+            payload=json.loads(data.split('\n',1)[1].rsplit('\n',1)[0])
+            rows=[]
+            for req in payload['requirements']:
+                check={'status':'ok','explanation':'Условие определено','block_ids':req['block_ids'],'severity':'high'}
+                row={'requirement_id':req['id'],'role':'requirement',**{field:dict(check) for field in ('verifiability','bounds_units','failure','trigger','terms','atomicity')}}
+                row['verifiability']['status']='issue'; row['verifiability']['explanation']='Не указан предел времени'
+                rows.append(row)
+            return AuditBatch.model_validate({'audits':rows})
+        if schema is PairDecision: return PairDecision(answer='yes',kind='contradiction',reason='Совместимы')
+        if schema is PairBatch:
+            return PairBatch(assessments=[])
         out=analysis()
         if 'Принимать за 1 секунду' in data:
             out.answered_finding_ids=['F-01']
@@ -52,6 +80,8 @@ class FakeProvider:
             from tz_review.llm import ToolsUnsupportedError
             raise ToolsUnsupportedError('Не поддерживаются tools.')
         execute('get_block',{'id':'B002'})
+        from tz_review.schemas import CriticReply
+        if schema is CriticReply: return CriticReply(decision='keep',reason='supported',note='Предел не указан')
         return self.decisions(['B002'])
 
 
@@ -193,12 +223,11 @@ def test_checklist_cannot_invent_rows():
 
 
 def test_one_invented_doc_id_is_repaired_without_failing_run(tmp_path,monkeypatch):
-    class BadMetadata(FakeProvider):
-        def structured(self,system,data,schema,**kwargs):
-            value=super().structured(system,data,schema,**kwargs)
-            if schema is Analysis: value.requirements[0].doc_id='INVENTED-999'
-            return value
-    monkeypatch.setattr('tz_review.pipeline.get_provider',lambda p:BadMetadata(p))
+    def fake_analysis(*args,**kwargs):
+        value=analysis(); value.requirements[0].doc_id='INVENTED-999'
+        return value,True
+    monkeypatch.setattr('tz_review.focused.focused_analysis',fake_analysis)
+    monkeypatch.setattr('tz_review.pipeline.get_provider',lambda p:FakeProvider(p))
     result=api.review(str(make_input(tmp_path)))
     assert result.passport.status=='complete'
     assert result.requirements[0].doc_id is None

@@ -49,7 +49,125 @@ class CriticDecision(StrictModel):
     note: str
     block_ids: list[str]
     duplicate_of: str | None = None
+    counter_block_ids: list[str] = Field(default_factory=list)
+    counterexample_scenario: str | None = None
 
 
 class Criticism(StrictModel):
     decisions: list[CriticDecision]
+
+
+class CheckAnswer(StrictModel):
+    quote: str = ''
+    second_quote: str = ''
+    status: Literal['ok','issue','unknown','not_applicable']
+    explanation: str
+    block_ids: list[str]
+    severity: Severity = 'medium'
+
+
+class RequirementAudit(StrictModel):
+    requirement_id: str
+    role: Literal['requirement','context','unknown']
+    verifiability: CheckAnswer
+    bounds_units: CheckAnswer
+    failure: CheckAnswer
+    trigger: CheckAnswer
+    terms: CheckAnswer
+    atomicity: CheckAnswer
+
+
+class AuditBatch(StrictModel):
+    audits: list[RequirementAudit]
+
+
+class PairIssue(StrictModel):
+    kind: Literal['contradiction','inconsistency','api_contract']
+    category: Category
+    severity: Severity
+    title: str
+    rationale: str
+    common_conditions: str
+    scenario: str
+    block_ids: list[str]
+
+
+class PairAssessment(StrictModel):
+    group_id: str
+    result: Literal['compatible','incompatible','unknown']
+    explanation: str
+    issues: list[PairIssue]
+
+
+class PairBatch(StrictModel):
+    assessments: list[PairAssessment]
+
+
+class SmallIssue(StrictModel):
+    kind: DefectKind
+    reason: str
+    block_ids: list[str]
+    quote: str = ''
+    scenario: str | None = None
+    common_conditions: str | None = None
+    severity: Severity = 'medium'
+
+
+class SmallReview(StrictModel):
+    issues: list[SmallIssue]
+
+
+class Clarification(StrictModel):
+    text: str
+    options: list[str]
+    impact: str
+    blocking: bool
+
+
+class CriticReply(StrictModel):
+    decision: Literal['keep','reject','downgrade']
+    reason: Literal['defined_elsewhere','out_of_scope','no_textual_basis','no_conflict_scenario','duplicate','supported']
+    note: str
+    counter_block_ids: list[str] = Field(default_factory=list)
+    counterexample_scenario: str | None = None
+    duplicate_of: str | None = None
+
+
+class AnswerResolution(StrictModel):
+    resolved_finding_ids: list[str]
+    reason: str
+
+
+class AnswerDecision(StrictModel):
+    resolved: bool
+    reason: str
+
+
+class BinaryResult(StrictModel):
+    requirement_id: str
+    answer: Literal['yes','no','unknown','not_applicable']
+    quote: str
+    reason: str
+    second_quote: str = ''
+
+
+class BinaryBatch(StrictModel):
+    results: list[BinaryResult]
+
+
+class PairDecision(StrictModel):
+    answer: Literal['yes','no','unknown']
+    kind: Literal['contradiction','inconsistency','api_contract']
+    reason: str
+    common_conditions: str = ''
+    scenario: str = ''
+    quote_left: str = ''
+    quote_right: str = ''
+
+
+class NamedClarification(Clarification):
+    finding_id: str
+
+
+class ClarificationBatch(StrictModel):
+    questions: list[NamedClarification]

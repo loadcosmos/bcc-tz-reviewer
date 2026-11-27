@@ -92,3 +92,48 @@ def test_inflight_failures_reserve_retry_budget(monkeypatch):
     with ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(lambda _:request(),range(3)))
     assert calls==['bad','bad']
+
+
+def test_code_finds_range_against_acceptance_without_hardcoded_domain():
+    from tz_review.candidates import contradiction_groups
+    blocks=[Block(id='B001',section='Условия',kind='paragraph',text='Температура камеры от 10 до 20 градусов.'),
+        Block(id='B002',section='Критерии приёмки',kind='paragraph',text='Температура камеры 25 градусов должна приниматься.'),
+        Block(id='B003',section='Другое',kind='paragraph',text='Файл журнала сохраняется в UTF-8.')]
+    groups=contradiction_groups(blocks)
+    assert any(set(g['block_ids'])=={'B001','B002'} for g in groups)
+
+
+def test_critic_defined_elsewhere_needs_a_different_existing_block():
+    from tests.test_pipeline import analysis
+    from tz_review.validation import validate_analysis,apply_criticism
+    from tz_review.document import DocumentStore
+    from tz_review.schemas import Criticism
+    blocks=[Block(id='B002',section='Условия',kind='paragraph',text='REQ-1: обрабатывать быстро.'),Block(id='B003',section='Определения',kind='paragraph',text='Быстро означает не более двух секунд.')]
+    _,findings,questions,_=validate_analysis(analysis(),blocks,[])
+    store=DocumentStore(blocks); store.read_ids.update({'B002','B003'})
+    decision={'finding_id':'F-01','decision':'reject','reason':'defined_elsewhere','note':'Определение найдено','block_ids':['B002']}
+    apply_criticism(Criticism.model_validate({'decisions':[decision]}),findings,questions,store)
+    assert findings[0].status=='downgraded'
+    decision['counter_block_ids']=['B003']
+    apply_criticism(Criticism.model_validate({'decisions':[decision]}),findings,questions,store)
+    assert findings[0].status=='rejected'
+    assert any(e.block_id=='B003' for e in findings[0].evidence)
+
+
+def test_retry_delay_reads_google_details_and_http_header():
+    from tz_review.llm import retry_after_seconds
+    error=NS(details={'error':{'details':[{'@type':'type.googleapis.com/google.rpc.RetryInfo','retryDelay':'12.5s'}]}},response=NS(headers={'Retry-After':'8'}))
+    assert retry_after_seconds(error)==12.5
+
+
+def test_contradiction_with_scenario_is_not_rejected_without_counter_block():
+    from tz_review.validation import validate_analysis,apply_criticism
+    from tz_review.document import DocumentStore
+    from tz_review.schemas import Criticism
+    blocks=[Block(id='B002',section='Правила',kind='paragraph',text='REQ-1: температура 10 градусов.'),Block(id='B003',section='Приёмка',kind='paragraph',text='Температура 20 градусов обязательна в тех же условиях.')]
+    a=analysis(contradiction=True); a.findings[0].block_ids=['B002','B003']; a.findings[0].scenario='В одной камере требуется одновременно 10 и 20 градусов.'; a.findings[0].common_conditions='Одна камера в один момент.'
+    _,findings,questions,_=validate_analysis(a,blocks,[])
+    store=DocumentStore(blocks); store.read_ids.update({'B002','B003'})
+    decision={'finding_id':'F-01','decision':'reject','reason':'no_conflict_scenario','note':'Можно выполнить совместно','block_ids':['B002','B003'],'counterexample_scenario':'В разных камерах разные температуры.'}
+    apply_criticism(Criticism.model_validate({'decisions':[decision]}),findings,questions,store)
+    assert findings[0].status!='rejected'

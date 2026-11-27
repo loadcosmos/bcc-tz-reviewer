@@ -81,7 +81,8 @@ def review(path: str, *, context_dir: str | None = None, answers: dict[str,str] 
         passport.status = 'failed'
         passport.notes.append(str(exc) if isinstance(exc, ParseError) else 'Не удалось прочитать входной файл.')
     from tz_review.validation import make_verdict
-    verdict = make_verdict(passport.status, findings, questions)
+    verdict_status='partial' if any(n.startswith('Невыполнены проходы:') for n in passport.notes) else passport.status
+    verdict = make_verdict(verdict_status, findings, questions)
     passport.finished_at, passport.duration_s = _now(), round(time.monotonic()-clock,3)
     result = ReviewResult(review_id='rev-'+uuid4().hex[:12], passport=passport, blocks=blocks, requirements=requirements,
         findings=findings, questions=questions, checklist=checklist, verdict=verdict)

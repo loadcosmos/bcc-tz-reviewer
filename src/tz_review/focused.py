@@ -57,9 +57,9 @@ def section_chunks(blocks):
     return chunks
 
 
-def merge_passes(outputs):
+def merge_passes(outputs,base_requirements=None):
     """ID каждого вызова локальны: код строит глобальные ID и склеивает дубли."""
-    reqs=[]; findings=[]; reqkeys={}; findingkeys={}
+    reqs=[r.model_copy(deep=True) for r in (base_requirements or [])]; findings=[]; reqkeys={tuple(sorted(r.block_ids)):r for r in reqs}; findingkeys={}
     for out in outputs:
         rmap={}
         for req in out.requirements:
@@ -70,7 +70,8 @@ def merge_passes(outputs):
             rmap[req.id]=reqkeys[key].id
         for raw in out.findings:
             f=raw.model_copy(deep=True)
-            mapped=[rmap[rid] for rid in f.requirement_ids if rid in rmap]
+            global_ids={r.id for r in reqs}
+            mapped=[rmap.get(rid,rid) for rid in f.requirement_ids if rid in rmap or rid in global_ids]
             if not mapped:
                 mapped=[r.id for r in reqs if set(r.block_ids)&set(f.block_ids)]
             f.requirement_ids=list(dict.fromkeys(mapped))
@@ -90,43 +91,76 @@ def merge_passes(outputs):
     return Analysis(requirements=reqs,findings=findings,questions=[],checklist=[])
 
 
-def focused_analysis(provider,store,items,passport):
-    contexts=[b.model_dump(exclude_none=True) for b in store.blocks if b.source!='document']
-    full={'blocks':[b.model_dump(exclude_none=True) for b in store.blocks], 'glossary':[b.model_dump(exclude_none=True) for b in store.glossary()]}
-    jobs=[]
-    for index,chunk in enumerate(section_chunks(store.blocks),1):
-        jobs.append((f'A{index}',FOCUS_A,{'blocks':[b.model_dump(exclude_none=True) for b in chunk],'context':contexts,'glossary':full['glossary']}))
-    jobs.append(('B',FOCUS_B,full))
-    if any(re.search(r'\bAPI\b|REST|Swagger|OpenAPI|\bGET\b|\bPOST\b|endpoint|Content-Type',b.text+' '+b.section,re.I) for b in store.blocks):
-        jobs.append(('C',FOCUS_C,full))
-    outputs={}; errors=[]
-    with ThreadPoolExecutor(max_workers=parallelism()) as pool:
-        futures={pool.submit(provider.structured,ANALYST+'\n'+instruction,frame(payload),Analysis):label for label,instruction,payload in jobs}
-        for future in as_completed(futures):
-            label=futures[future]
-            try:
-                outputs[label]=future.result()
-                passport.notes.append(f'Узкий проход {label}: выполнен.')
-            except ProviderError as exc:
-                errors.append(label)
-                passport.notes.append(f'Узкий проход {label}: не выполнен. {exc}')
-    merged=merge_passes([outputs[label] for label,_,_ in jobs if label in outputs])
+def audit_batch_size():
+    explicit=os.getenv('TZ_REVIEW_BATCH_SIZE','').strip()
+    if explicit:
+        try: return max(1,min(8,int(explicit)))
+        except ValueError: return 1
+    model=os.getenv('OPENAI_MODEL','')
+    weak=os.getenv('LLM_PROVIDER')=='openai_compat' and ('localhost:11434' in os.getenv('OPENAI_BASE_URL','') or re.search(r'(?i)(?:^|[-_:])[1-6]b(?:$|[-_:])',model))
+    return 1 if weak else 8
+
+
+def focused_analysis(provider,store,items,passport,*,simple=False,baseline=False):
+    from tz_review.auditing import audit_batch,pair_batch,audit_batches,CHECKS
+    from tz_review.candidates import requirement_candidates,contradiction_groups
+    from tz_review.diagnostics import write_diagnostics
     from tz_review.validation import validate_analysis
-    # До вопросов проверяем опорные места кандидатов; цитаты в D берутся из блоков кодом.
+    from tz_review.narrow import fragment_review,chunks,ask_question,ask_questions,code_checklist
+    registry=requirement_candidates(store.blocks); groups=[] if simple else contradiction_groups(store.blocks)
+    jobs=[]
+    if simple:
+        for i,chunk in enumerate(chunks([b for b in store.blocks if b.source=='document']),1): jobs.append((f'S{i}','simple',chunk))
+    else:
+        # Один пункт и фиксированный список проверок: слабой модели не нужно держать весь ТЗ.
+        size=audit_batch_size()
+        for i,batch in enumerate(audit_batches(store,registry,size),1):
+            for field in CHECKS: jobs.append((f'A{i}:{field}','audit',(batch,field)))
+        for i,group in enumerate(groups,1): jobs.append((f'G{i}','pairs',[group]))
+        api_blocks=[b for b in store.blocks if re.search(r'\bAPI\b|REST|request|response|query',b.section,re.I)]
+        for i,chunk in enumerate(chunks(api_blocks,1800),1): jobs.append((f'C{i}','api',chunk))
+    outputs={}; errors=[]; audits=[]; pairs=[]; stats=[]; audited=[]
+    def run(kind,data):
+        if kind=='audit': return audit_batch(provider,store,data[0],data[1])
+        if kind=='pairs':
+            result,rows=pair_batch(provider,store,data); return result,rows,0
+        return fragment_review(provider,store,data,baseline=baseline or kind=='simple'),[],0
+    with ThreadPoolExecutor(max_workers=parallelism()) as pool:
+        futures={pool.submit(run,kind,data):(label,kind,data) for label,kind,data in jobs}
+        for future in as_completed(futures):
+            label,kind,data=futures[future]
+            try:
+                result,rows,missing=future.result(); outputs[label]=result
+                if kind=='audit': audits.extend(rows); audited.extend(result.requirements)
+                if kind=='pairs': pairs.extend(rows)
+                stats.append({'pass':label,'status':'complete','candidates':len(result.findings),'checked':len(rows)-missing,'missing_items':missing})
+                passport.notes.append(f'Проход {label}: кандидатов до критика {len(result.findings)}, оценено {len(rows)-missing}, пропущено {missing}.')
+            except ProviderError as exc:
+                errors.append(label); stats.append({'pass':label,'status':'failed','candidates':0})
+                passport.notes.append(f'Проход {label} не выполнен после повторов: {exc}')
+                if kind=='audit':
+                    audited.extend(data[0])
+                    audits.extend({'requirement_id':req.id,'field':data[1],'status':'unknown','not_checked':True} for req in data[0])
+    assembled={}
+    for row in audits:
+        entry=assembled.setdefault(row['requirement_id'],{'requirement_id':row['requirement_id'],'role':'requirement'})
+        entry[row['field']]={key:value for key,value in row.items() if key not in {'field','requirement_id'}}
+    audits=list(assembled.values())
+    if simple: audited=registry
+    order={r.id:i for i,r in enumerate(registry)}
+    audited=sorted({r.id:r for r in audited}.values(),key=lambda r:order[r.id])
+    merged=merge_passes([outputs[label] for label,_,_ in jobs if label in outputs],audited)
     reqs,checked,_,_=validate_analysis(merged,store.blocks,[],passport.notes)
-    by_candidate={f.id:f for f in checked}
-    merged.findings=[f for f in merged.findings if f.id in by_candidate]
-    d_payload={**full,'requirements':[r.model_dump() for r in reqs], 'findings':[f.model_dump() for f in checked], 'checklist_items':items}
-    try:
-        d=provider.structured(ANALYST+'\n'+FOCUS_D,frame(d_payload),Analysis)
-        seen=set()
-        for q in d.questions:
-            key=(re.sub(r'\W+',' ',q.text.casefold()).strip(),tuple(sorted(q.block_ids)))
-            if key in seen: continue
-            seen.add(key); q.id=f'Q-{len(merged.questions)+1:02d}'; merged.questions.append(q)
-        merged.checklist=d.checklist
-        passport.notes.append(f'Узкий проход D: {len(merged.questions)} вопросов; чек-лист оценён.')
-    except ProviderError as exc:
-        errors.append('D'); passport.notes.append(f'Узкий проход D: не выполнен. {exc}')
-    passport.notes.append(f'Анализ: {len(jobs)+1} узких проходов, параллельно до {parallelism()}.')
-    return merged,not errors
+    merged.requirements=reqs; valid={f.id for f in checked}; merged.findings=[f for f in merged.findings if f.id in valid]
+    if not baseline:
+        selected=sorted(checked,key=lambda f:({'high':0,'medium':1,'low':2}[f.severity],f.id))[:12]
+        try: merged.questions=ask_questions(provider,store,selected)
+        except ProviderError as exc:
+            errors.append('D'); passport.notes.append(f'Проход D не выполнен после повторов: {exc}')
+    merged.checklist=code_checklist(store.blocks,checked,audits)
+    stats.append({'pass':'D','status':'complete' if not any(e.startswith('D:') for e in errors) else 'limited','candidates':0,'questions':len(merged.questions)})
+    passport.notes.append(f'Размер пачки требований: {audit_batch_size()}; локально слабая модель — один пункт.')
+    write_diagnostics(passport,batch_size=audit_batch_size(),actual_batch_sizes=[len(data[0]) for _,kind,data in jobs if kind=='audit'],passes=stats,audits=audits,groups=groups,pair_assessments=pairs,candidates_before_critic=len(checked),analysis_mode='simple' if simple else 'fixed-matrix')
+    if errors: passport.notes.append('Невыполнены проходы: '+', '.join(errors)+'. Покрытие проверки ограничено.')
+    passport.notes.append(f'Анализ: {len(jobs)} малых проверок, параллельно до {parallelism()}.')
+    return merged,bool(outputs)

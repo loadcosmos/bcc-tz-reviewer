@@ -6,6 +6,7 @@ import re
 from collections import Counter
 
 from tz_review.models import ReviewResult
+from tz_review.diagnostics import PREFIX,read_diagnostics
 
 
 def safe(text: object, *, table: bool = False) -> str:
@@ -25,6 +26,7 @@ def cell(text: object) -> str:
 
 def render_markdown(result: ReviewResult) -> str:
     p = result.passport
+    diagnostics=read_diagnostics(p)
     active = [f for f in result.findings if f.status not in {'rejected', 'answered'}]
     labels = {'defect':'доказанный дефект', 'question':'вопрос заказчику', 'improvement':'улучшение', 'missing_context':'не хватает контекста',
               'high':'высокая', 'medium':'средняя', 'low':'низкая', 'complete':'полная', 'partial':'частичная', 'failed':'не выполнена'}
@@ -36,7 +38,11 @@ def render_markdown(result: ReviewResult) -> str:
               ('Статус',p.status),('Вызовов LLM (включая неуспешные)',p.llm_calls),('Входных токенов',p.tokens_in),
               ('Выходных токенов (включая thinking, если доступны)',p.tokens_out),('Длительность, с',f'{p.duration_s:.2f}'),('ID прогона',result.review_id)]
     lines += [f'| {k} | {cell(v)} |' for k,v in values]
-    lines += ['', *[f'- {safe(n)}' for n in p.notes], '', '## Контекст', '']
+    api_notes=[note for note in p.notes if note.startswith('API ответ:')]
+    visible=[note for note in p.notes if not note.startswith((PREFIX,'API ответ:','Размер малого запроса:','Проход A','Проход G','Проход C','Исправлена цитата'))]
+    if api_notes: visible += [api_notes[0]]+([api_notes[-1]] if len(api_notes)>1 else [])
+    if len(api_notes)>2: visible.append('Полный список response_id, размеров запросов и исправлений — в JSON паспорта.')
+    lines += ['', *[f'- {safe(n)}' for n in visible], '', '## Контекст', '']
     sources = sorted({b.source for b in result.blocks if b.source != 'document'})
     lines += [f'- {safe(s)}' for s in sources] or ['Дополнительные файлы не переданы.']
     lines += ['', '## Нарезка требований', '', '| ID отчёта | ID документа | Формулировка | Блоки |', '| --- | --- | --- | --- |']
@@ -47,11 +53,32 @@ def render_markdown(result: ReviewResult) -> str:
             for bid in r.block_ids:
                 if bid in by_id:
                     lines += [f'| | | Цитата {cell(bid)}: {cell(by_id[bid].text)} | |']
+    if diagnostics.get('passes'):
+        lines += ['', '## Объём выполненной проверки', '', '| Проход | Статус | Проверено элементов | Кандидатов до критика |', '| --- | --- | --- | --- |']
+        grouped={}
+        for raw in diagnostics['passes']:
+            label=raw.get('pass','')
+            label=('A: '+label.split(':',1)[1]) if label.startswith('A') and ':' in label else label[0] if label else '?'
+            row=grouped.setdefault(label,{'pass':label,'status':'complete','checked':0,'candidates':0})
+            row['checked']+=raw.get('checked',0); row['candidates']+=raw.get('candidates',0)
+            if raw.get('status')!='complete': row['status']='limited'
+        for row in grouped.values():
+            lines.append(f"| {cell(row.get('pass',''))} | {cell(row.get('status',''))} | {cell(row.get('checked','—'))} | {cell(row.get('candidates',0))} |")
+        lines += ['', f"Всего кандидатов после объединения и проверки ссылок, до критика: {diagnostics.get('candidates_before_critic','—')}."]
     lines += ['', '## Проверка каждого требования', '']
     for r in result.requirements:
         related = [f.id for f in active if r.id in f.requirement_ids or set(r.block_ids) & {e.block_id for e in f.evidence}]
         status = ', '.join(related) if related else ('Замечаний не выявлено; это не доказательство полноты.' if p.status == 'complete' else 'Полная семантическая проверка не завершена.')
         lines += [f'- **{safe(r.id)}**: {safe(status)}']
+    audit_by_id={row.get('requirement_id'):row for row in diagnostics.get('audits',[])}
+    if audit_by_id:
+        fields=[('verifiability','Проверить'),('bounds_units','Границы/единицы'),('failure','Сбои'),('trigger','Кто/когда'),('terms','Термины'),('atomicity','Атомарность')]
+        lines += ['', 'Фиксированные проверки каждого требования:', '', '| ID | '+ ' | '.join(label for _,label in fields)+' |', '| --- | '+' | '.join('---' for _ in fields)+' |']
+        for req in result.requirements:
+            row=audit_by_id.get(req.id,{})
+            values=[str(row.get(field,{}).get('status','unknown')) for field,_ in fields]
+            lines.append('| '+cell(req.id)+' | '+' | '.join(cell(value) for value in values)+' |')
+        lines += ['', '`ok` — проблема не выявлена; `issue` — кандидат замечания, решение критика см. ниже; `unknown` — данных или проверки недостаточно; `not_applicable` — вопрос неприменим.']
     lines += ['', '## Проверка набора целиком', '']
     set_findings = [f.id for f in active if f.scope == 'set']
     lines += [safe(', '.join(set_findings)) if set_findings else ('Замечаний к набору не выявлено.' if p.status == 'complete' else 'Полная проверка набора не завершена.')]

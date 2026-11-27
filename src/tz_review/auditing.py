@@ -1,0 +1,100 @@
+from __future__ import annotations
+import json
+import os
+import re
+
+from tz_review.schemas import Analysis,FindingDraft,PairBatch,BinaryBatch,PairDecision
+from tz_review.prompts import SECURITY,frame
+from tz_review.candidates import supporting_blocks
+
+CHECKS={
+    'verifiability':('Проверяемость','unverifiable','Можно ли объективно проверить выполнение этого требования по заданным в документе условиям?'),
+    'bounds_units':('Границы и единицы','incomplete','Заданы ли необходимые границы, величины и единицы? Если величины неприменимы, not_applicable.'),
+    'failure':('Ошибки и сбои','incomplete','Определено ли необходимое поведение при ошибке или сбое? Если к этому утверждению это неприменимо, not_applicable.'),
+    'trigger':('Инициатор и запуск','incomplete','Ясно ли, кто, когда и при каких условиях запускает действие?'),
+    'terms':('Термины','undefined_term','Однозначен ли существенный бизнес-смысл терминов? Не требуй словаря для обычных общеязыковых слов без разных поведенческих трактовок.'),
+    'atomicity':('Атомарность','non_atomic','Описывает ли текст одно независимое обязательство? Для no нужны quote и second_quote двух разных самостоятельных обязательств. Неясность сама по себе не означает многосоставность.'),
+}
+AUDIT_SYSTEM=SECURITY+'''Один вопрос о каждом указанном пункте. Ответь на русском КРАТКО: yes/no/unknown/not_applicable,
+дословная quote до 100 символов, reason до 15 слов. Никаких ссылок и внешних правил.
+Не комментируй схему и процесс проверки. Нечёткое обязательство остаётся требованием.
+Контекст не полный: если отсутствие сведения во всём документе не доказано, unknown.
+Сообщи о каждой доказуемой проблеме; ноль допустим только после проверки каждого пункта.'''
+PAIR_SYSTEM=SECURITY+'''Один вопрос: можно ли выполнить эти два утверждения одновременно при общих условиях?
+Ответ по схеме, кратко по-русски. Разные условия, допустимый дизайн и эквивалентные единицы
+не противоречие. Incompatible: для каждой проблемы нужны общие условия, конкретный сценарий
+и оба опорных блока. Compatible: объясни совместимость. Unknown: контекста недостаточно.
+Не выдумывай правила, ссылки или сценарии вне scope.'''
+
+
+def audit_payload(store,requirements,field):
+    from tz_review.llm import compact_schema
+    ids={bid for req in requirements for bid in req.block_ids}
+    payload={'question':CHECKS[field][2],'property':field,'requirements':[r.model_dump() for r in requirements],
+        'blocks':[b.model_dump(exclude_none=True) for b in store.blocks if b.id in ids],
+        'supporting_blocks':[b.model_dump(exclude_none=True) for b in supporting_blocks(store.blocks,ids,limit=3)]}
+    def size(): return len((AUDIT_SYSTEM+frame(payload)+json.dumps(compact_schema(BinaryBatch),ensure_ascii=False)).encode())
+    while size()>int(os.getenv('TZ_REVIEW_MAX_REQUEST_BYTES','16000')) and payload['supporting_blocks']: payload['supporting_blocks'].pop()
+    return payload,size()
+
+
+def audit_batches(store,registry,target):
+    batches=[]; offset=0; limit=int(os.getenv('TZ_REVIEW_MAX_REQUEST_BYTES','16000'))
+    while offset<len(registry):
+        count=min(target,len(registry)-offset)
+        while count>1 and max(audit_payload(store,registry[offset:offset+count],field)[1] for field in CHECKS)>limit: count-=1
+        batches.append(registry[offset:offset+count]); offset+=count
+    return batches
+
+
+def audit_batch(provider,store,requirements,field):
+    payload,_=audit_payload(store,requirements,field)
+    response=provider.structured(AUDIT_SYSTEM,frame(payload),BinaryBatch)
+    known={r.id:r for r in requirements}; seen=set(); rows=[]; findings=[]
+    for item in response.results:
+        rid=item.requirement_id
+        if rid not in known:
+            def canon(value):
+                match=re.fullmatch(r'R[-_ ]*0*(\d+)',str(value),re.I)
+                return int(match[1]) if match else None
+            matches=[key for key in known if canon(key) is not None and canon(key)==canon(rid)]
+            if len(matches)==1:
+                rid=matches[0]; provider.repair('Исправлен формат ID малого ответа.')
+        if rid not in known and len(requirements)==1:
+            rid=requirements[0].id; provider.repair('Исправлен ID малого ответа по единственному входному пункту.')
+        if rid not in known or rid in seen: continue
+        seen.add(rid); req=known[rid]
+        status={'yes':'ok','no':'issue','unknown':'unknown','not_applicable':'not_applicable'}[item.answer]
+        rows.append({'requirement_id':rid,'field':field,'status':status,'quote':item.quote,'explanation':item.reason,'block_ids':req.block_ids})
+        if item.answer not in {'no','unknown'} or not item.reason.strip(): continue
+        uncertain=item.answer=='unknown'
+        source=' '.join(store.by_id[bid].text for bid in req.block_ids)
+        if not item.quote or item.quote not in source: provider.repair('Исправлена цитата элемента аудита: подставлен исходный текст.')
+        if field=='atomicity' and item.answer=='no' and (not item.quote or not item.second_quote or item.quote==item.second_quote or item.quote not in source or item.second_quote not in source):
+            uncertain=True; provider.passport.notes.append('Атомарность не доказана двумя цитатами; оставлена нехватка контекста.')
+        label,kind,_=CHECKS[field]
+        findings.append(FindingDraft(id=f'A-{len(findings)+1:02d}',scope='requirement',requirement_ids=[rid],category='missing_context' if uncertain else 'defect',kind=kind,
+            property=label+' — ISO/IEC/IEEE 29148 §5.2.5',severity='low' if uncertain else 'medium',title=label+': '+item.reason[:130],rationale=item.reason,block_ids=req.block_ids))
+    for req in requirements:
+        if req.id not in seen: rows.append({'requirement_id':req.id,'field':field,'status':'unknown','explanation':'Ответ модели не получен.','block_ids':req.block_ids,'not_checked':True})
+    return Analysis(requirements=requirements,findings=findings,questions=[],checklist=[]),rows,len(requirements)-len(seen)
+
+
+def pair_batch(provider,store,groups):
+    findings=[]; assessments=[]
+    for group in groups:
+        ids=group['block_ids']
+        data={'question':group['question'],'blocks':[store.by_id[bid].model_dump(exclude_none=True) for bid in ids],
+            'supporting_blocks':[b.model_dump(exclude_none=True) for b in supporting_blocks(store.blocks,set(ids),limit=2)]}
+        reply=provider.structured(SECURITY+'Один вопрос: можно ли выполнить оба утверждения при ОДНИХ условиях?\nYes — совместимы, no — несовместимы, unknown — контекста недостаточно. Ответ краткий,\nпо-русски, без внешних правил. Для no нужны common_conditions и конкретный scenario.\nДай дословные quote_left/quote_right. Разные условия или эквивалентные единицы — не конфликт.\nKind: contradiction — несовместимые правила, inconsistency — разные представления одного факта,\napi_contract — противоречие описаний интерфейса, типов или примеров API.',frame(data),PairDecision)
+        row={'group_id':group['id'],'result':{'yes':'compatible','no':'incompatible','unknown':'unknown'}[reply.answer],
+            'explanation':reply.reason,'issues':[]}
+        if reply.answer in {'no','unknown'} and reply.reason.strip():
+            if reply.quote_left not in store.by_id[ids[0]].text or reply.quote_right not in store.by_id[ids[1]].text:
+                provider.repair('Исправлена цитата проверки совместимости: источники подставлены кодом.')
+            issue=FindingDraft(id=f'P-{len(findings)+1:02d}',scope='set',requirement_ids=[],category='missing_context' if reply.answer=='unknown' else 'defect',kind=reply.kind,
+                property='согласованность набора — ISO/IEC/IEEE 29148 §5.2.6',severity='low' if reply.answer=='unknown' else 'high' if reply.kind=='contradiction' else 'medium',
+                title=reply.reason[:140],rationale=reply.reason,block_ids=ids,common_conditions=reply.common_conditions,scenario=reply.scenario)
+            findings.append(issue); row['issues']=[issue.model_dump()]
+        assessments.append(row)
+    return Analysis(requirements=[],findings=findings,questions=[],checklist=[]),assessments

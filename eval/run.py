@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import statistics
 import sys
+import time
 from collections import Counter
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -22,7 +23,7 @@ def signature(result):
     return Counter((f.kind,f.category,f.severity,tuple(sorted(normal(e.quote) for e in f.evidence))) for f in result.findings if f.status not in {'rejected','answered'} and f.kind!='injection')
 
 
-def summarize(directory: Path) -> None:
+def summarize(directory: Path, output: str | None = None) -> None:
     # Эталон читается только после законченных прогонов, в отдельном коде метрик.
     sys.path.insert(0,str(Path(__file__).parent.resolve()))
     from score import load_gold,evaluate_run,is_residual_match
@@ -77,33 +78,43 @@ def summarize(directory: Path) -> None:
     lines+=['', '## Проверка спорных пар', '', 'Автоматические пары записаны в *.score.json. Ручная проверка и ограничения сопоставления приведены ниже после чтения результатов; отсутствие такой проверки не означает согласие со всеми парами.', '', '## Воспроизведение', '',
         '```sh', 'uv run python eval/run.py --model gemini-3.5-flash-lite', 'uv run python eval/run.py --summarize-only', '```', '',
         'Для одного повторного измерения: `--jobs agent-1`; ключ передаётся через `.env` или GEMINI_API_KEY, значения не печатаются. На каждую метрику сохранены паспорт, точный SHA-256 документа, версия агента, фактическая модель и ID ответов API. Неуспешные/частичные прогоны исключаются из средних и остаются в таблице.', '']
-    Path('eval/RESULTS.md').write_text('\n'.join(lines),encoding='utf-8')
+    Path(output or directory/'RESULTS.md').write_text('\n'.join(lines),encoding='utf-8')
 
 
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--model',default='gemini-3.5-flash-lite')
     parser.add_argument('--directory',default='eval/runs')
+    parser.add_argument('--provider',choices=['gemini','openai_compat'],default=os.getenv('LLM_PROVIDER','gemini'))
+    parser.add_argument('--thinking-level',choices=['minimal','low','medium','high'])
+    parser.add_argument('--cooldown',type=float,default=0)
+    parser.add_argument('--results-out')
     parser.add_argument('--jobs',help='Имена через запятую; по умолчанию все 13')
     parser.add_argument('--summarize-only',action='store_true')
     args=parser.parse_args()
     directory=Path(args.directory); directory.mkdir(parents=True,exist_ok=True)
     if not args.summarize_only:
-        os.environ['LLM_PROVIDER']='gemini'
-        os.environ['GEMINI_MODEL']=args.model
-        os.environ['GEMINI_FALLBACK_MODELS']=''
+        os.environ['LLM_PROVIDER']=args.provider
+        if args.provider=='gemini':
+            os.environ['GEMINI_MODEL']=args.model
+            os.environ['GEMINI_FALLBACK_MODELS']=''
+        else: os.environ['OPENAI_MODEL']=args.model
         os.environ['CRITIC_MODEL']=args.model
+        if args.thinking_level: os.environ['GEMINI_THINKING_LEVEL']=args.thinking_level
         selected=args.jobs.split(',') if args.jobs else [j[0] for j in JOBS]
         if not set(selected)<={j[0] for j in JOBS}: parser.error('Неизвестное имя прогона.')
+        executed=0
         for label,name,baseline in JOBS:
             if label not in selected: continue
+            if executed and args.cooldown>0: time.sleep(min(60,args.cooldown))
+            executed+=1
             os.environ['TZ_REVIEW_ANALYSIS_MODE']='single' if label.startswith('single-') else 'multi'
             source=Path('examples' if label.startswith('demo') else 'eval/data')/name
             result=api.review(str(source),baseline=baseline)
             api.save(result,str(directory/f'{label}.md'))
             p=result.passport
             print(f'{label}: {p.status}, {p.model_version}, {p.llm_calls} вызовов, {p.duration_s:.3f} с',flush=True)
-    summarize(directory)
+    summarize(directory,args.results_out)
 
 
 if __name__=='__main__': main()

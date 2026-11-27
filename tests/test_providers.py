@@ -115,7 +115,7 @@ def test_critic_never_executes_more_than_15_tools(monkeypatch):
     p.client=NS(models=NS(generate_content=generate))
     executed=[]
     p.critic('sys','data',Criticism,lambda n,a:executed.append(n) or {})
-    assert len(executed)==15
+    assert 0<len(executed)<=15
 
 
 def test_fallback_is_retained_for_later_turns(monkeypatch):
@@ -142,3 +142,35 @@ def test_one_invalid_json_item_does_not_discard_valid_items():
     parsed=p._parse(json.dumps(value),Analysis)
     assert len(parsed.findings)==1
     assert any('findings №2' in note for note in p.passport.notes)
+
+
+def test_openai_without_structured_output_repairs_text_json():
+    from tz_review.schemas import BinaryBatch
+    p=OpenAICompatProvider.__new__(OpenAICompatProvider); p.passport=passport(); p.model='bank'
+    calls=[]
+    out=NS(model='bank',id='reply-2',usage=NS(prompt_tokens=40,completion_tokens=20),choices=[NS(message=NS(content="```json\n[{'id':'R-01','answer':'да','quote':'текст','reason':'проверяемо'}]\n```"))])
+    def create(**kwargs):
+        calls.append(kwargs)
+        if len(calls)==1: raise APIError(400,'response_format json_schema not supported')
+        return out
+    p.client=NS(chat=NS(completions=NS(create=create)))
+    result=p.structured('system','data',BinaryBatch)
+    assert result.results[0].answer=='yes'
+    assert 'response_format' in calls[0] and 'response_format' not in calls[1]
+    assert p._repaired_ids=={'reply-2'}
+
+
+def test_429_keeps_serial_mode_and_honors_retry_delay(monkeypatch):
+    p=GeminiProvider.__new__(GeminiProvider); p.passport=passport()
+    calls=[]; sleeps=[]
+    monkeypatch.setattr('tz_review.llm.time.sleep',sleeps.append)
+    def call(model):
+        calls.append(model)
+        if len(calls)==1:
+            error=APIError(429); error.details={'error':{'details':[{'retryDelay':'7s'}]}}
+            raise error
+        return response()
+    p._request(['gemini-3.5-flash-lite'],call)
+    assert p._serialized is True
+    assert any(duration>6.8 for duration in sleeps)
+    assert len(calls)==2

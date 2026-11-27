@@ -1,4 +1,5 @@
 from __future__ import annotations
+import json
 
 from tz_review.linting import is_injection
 from tz_review.models import Block
@@ -34,6 +35,25 @@ class DocumentStore:
         else:
             found = self.glossary()
         # Предсказуемый предел ответа инструмента, усечение отмечается явно.
-        limited = found[:80]
-        self.read_ids.update(b.id for b in limited)
-        return {'blocks':[b.model_dump() for b in limited], 'total':len(found),'truncated':len(found)>len(limited)}
+        projected=[]; read=[]; size=0
+        for b in found:
+            item=b.model_dump(exclude_none=True)
+            weight=len(json.dumps(item,ensure_ascii=False).encode())
+            if size+weight>1800:
+                if not projected:
+                    item['text']=b.text[:400]; item['excerpt_only']=True
+                    projected.append(item)
+                break
+            projected.append(item); read.append(b.id); size+=weight
+        self.read_ids.update(read)
+        return {'blocks':projected,'total':len(found),'truncated':len(read)<len(found)}
+
+    def reference_text(self):
+        lines=[]; previous=None
+        for b in self.blocks:
+            key=(b.source,b.section)
+            if key!=previous:
+                lines.append(f'Источник: {b.source}; раздел: {b.section}')
+                previous=key
+            lines.append(f'[{b.id}] ({b.kind}) {b.text}')
+        return '\n'.join(lines)

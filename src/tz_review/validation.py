@@ -149,7 +149,13 @@ def apply_criticism(criticism,findings,questions,store,notes=None):
         d=decisions.get(fid)
         valid=bool(d and d.note.strip() and d.block_ids and set(d.block_ids)<=store.read_ids and {e.block_id for e in f.evidence}<=store.read_ids)
         valid=valid and (d.decision!='keep' or d.reason=='supported')
-        valid=valid and (d.decision!='reject' or d.reason in {'defined_elsewhere','out_of_scope','no_textual_basis','duplicate'})
+        valid=valid and (d.decision!='reject' or d.reason in {'defined_elsewhere','out_of_scope','no_textual_basis','duplicate','no_conflict_scenario'})
+        original={e.block_id for e in f.evidence}
+        counters=set(d.counter_block_ids if d else [])|((set(d.block_ids)-original) if d else set())
+        counters={bid for bid in counters if bid in store.by_id and bid in store.read_ids}
+        if valid and d.decision=='reject' and d.reason=='defined_elsewhere' and not (counters-original): valid=False
+        if valid and d.reason=='no_conflict_scenario' and not (d.counterexample_scenario or '').strip(): valid=False
+        if valid and d.decision=='reject' and f.kind=='contradiction' and f.scenario and not counters: valid=False
         if valid and d.reason=='duplicate':
             target=candidates.get(d.duplicate_of)
             valid=bool(target and target.id!=fid and decisions.get(target.id) and decisions[target.id].decision!='reject')
@@ -163,7 +169,12 @@ def apply_criticism(criticism,findings,questions,store,notes=None):
             target.evidence=list({e.block_id:e for e in target.evidence+f.evidence}.values())
             if {'low':0,'medium':1,'high':2}[f.severity]>{'low':0,'medium':1,'high':2}[target.severity]: target.severity=f.severity
             for q in questions: q.finding_ids=list(dict.fromkeys(target.id if x==fid else x for x in q.finding_ids))
+        from tz_review.models import Evidence
+        f.evidence=list({e.block_id:e for e in f.evidence+[Evidence(block_id=bid,quote=store.by_id[bid].text) for bid in sorted(counters)]}.values())
         f.critic_note=f'{d.decision}/{d.reason}: {d.note}'
+        if any(store.by_id[bid].source!='document' for bid in counters): f.source='context'
+        if counters: f.critic_note+=' Опровергающие блоки: '+', '.join(sorted(counters))+'.'
+        if d.counterexample_scenario: f.critic_note+=' Сценарий совместного выполнения: '+d.counterexample_scenario
         if d.decision=='reject': f.status='rejected'
         elif d.decision=='downgrade': f.status,f.category='downgraded','question'
     questions[:]=[q for q in questions if not q.finding_ids or any(candidates.get(fid) and candidates[fid].status!='rejected' for fid in q.finding_ids)]
