@@ -57,3 +57,6 @@ def test_presentation_replay_preserves_every_finding_and_original_cost(tmp_path,
     assert replay.passport.llm_calls==17 and replay.passport.agent_version=='render-commit'
     d=read_diagnostics(replay.passport)
     assert d['source_agent_version']=='cf7415f' and d['render_llm_calls']==0
+    passport_md=render_markdown(replay).split('## Паспорт прогона',1)[1].split('## Контекст',1)[0]
+    assert 'ответы модели получены на cf7415f' in passport_md
+    assert 'отчёт пересобран на render-commit' in passport_md and 'Новых сетевых вызовов: 0' in passport_md

@@ -66,6 +66,8 @@ def render_markdown(result: ReviewResult) -> str:
               ('Статус',p.status),('Вызовы LLM',p.llm_calls),('Токены: вход / выход',f'{p.tokens_in} / {p.tokens_out}'),
               ('Длительность, с',f'{p.duration_s:.2f}'),('ID прогона',result.review_id)]
     lines += [f'| {k} | {cell(v)} |' for k,v in values]
+    provenance=next((note for note in reversed(p.notes) if note.startswith('REPLAY (только вывод):')),None)
+    if provenance:lines += ['',safe(provenance)]
     lines += ['', 'Полный журнал, режим критика, уровень размышлений, исправления и ограничения этапов — в JSON паспорта.', '', '## Контекст', '']
     sources = sorted({b.source for b in result.blocks if b.source != 'document'})
     lines += [f'- {safe(s)}' for s in sources] or ['Дополнительные файлы не переданы.']
