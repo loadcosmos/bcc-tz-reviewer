@@ -95,7 +95,8 @@ def evaluate_run(gold,result_data,clean_data=None,injection_data=None):
     traps=[]
     for trap in gold.get('traps',[]):
         for f in active:
-            yes,reason=semantic_match({'quotes':[trap.get('quote','')],'note':trap.get('why_not_defect','')},f,check_class=False)
+            # Пояснение эталона объясняет отсутствие дефекта, а не его фокус.
+            yes,reason=semantic_match({'quotes':[trap.get('quote','')]},f,check_class=False)
             if yes:traps.append({'trap_id':trap['id'],'finding_id':f['id'],'reason':reason})
     byclass={};byseverity={}
     for attr,target in [('class',byclass),('severity',byseverity)]:

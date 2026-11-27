@@ -25,3 +25,8 @@ def test_non_atomic_question_cannot_match_an_ambiguity_by_category_alias():
     gold={'defects':[{'id':'D1','class':'ambiguity','quotes':['при необходимости отправить код SMS'],'also_accept':['question_to_customer']}],'traps':[],'residual':[]}
     score=evaluate_run(gold,run('Несколько независимых действий','Отправить код SMS — самостоятельное действие.',kind='non_atomic',category='question'))
     assert score['found_count']==0
+
+
+def test_trap_explanation_cannot_supply_the_positive_matching_words():
+    score=evaluate_run(GOLD,run('Другой документ','Условие определено в другом документе.'))
+    assert not score['trap_triggers']
