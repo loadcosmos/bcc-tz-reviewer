@@ -2,17 +2,28 @@
 
 Предоставляет инструменты анализа, фильтрации замечаний, ответов на вопросы
 и получения Markdown-отчетов для агентов (Claude Code, Codex, Cursor и др.).
+Поддерживает stdio и Streamable HTTP с Bearer-авторизацией.
 """
 from __future__ import annotations
 
+import argparse
+import asyncio
+import hmac
 import json
+import logging
 import os
 from pathlib import Path
 import re
+import sys
+import threading
+import time
 from typing import Any, Literal
+import uuid
 
 from mcp.server.mcpserver import Context, MCPServer
 from pydantic import BaseModel, Field
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import PlainTextResponse
 
 from tz_review import api
 from tz_review.models import (
@@ -24,6 +35,8 @@ from tz_review.models import (
     Severity,
     Verdict,
 )
+
+logger = logging.getLogger("tz_review.mcp_server")
 
 # Разрешенные расширения для проверки ТЗ
 ALLOWED_EXTENSIONS = {".md", ".pdf", ".docx"}
@@ -49,10 +62,10 @@ class FindingSummary(BaseModel):
 class ReviewSummary(BaseModel):
     """Краткая сводка результатов проверки ТЗ."""
     review_id: str
-    status: Literal["complete", "partial", "failed"]
-    verdict: Verdict
-    counts_by_category: dict[str, int]
-    counts_by_severity: dict[str, int]
+    status: Literal["complete", "partial", "failed", "running"]
+    verdict: Verdict | None = None
+    counts_by_category: dict[str, int] = Field(default_factory=dict)
+    counts_by_severity: dict[str, int] = Field(default_factory=dict)
     top_findings: list[FindingSummary] = Field(
         default_factory=list,
         description="До 5 главных замечаний (наивысшая тяжесть)",
@@ -61,7 +74,7 @@ class ReviewSummary(BaseModel):
         default_factory=list,
         description="Блокирующие вопросы автору документа",
     )
-    summary_message: str
+    summary_message: str = ""
 
 
 class WhatChanged(BaseModel):
@@ -87,6 +100,14 @@ class QuestionAnswerInput(BaseModel):
     answer: str = Field(description="Выбранный вариант или пользовательский ответ")
 
 
+def get_allowed_docs_dir() -> Path | None:
+    """Возвращает каталог разрешенных документов для сетевого HTTP-режима."""
+    val = os.environ.get("TZ_REVIEW_DOCS_DIR")
+    if val:
+        return Path(val).expanduser().resolve()
+    return None
+
+
 def validate_input_path(path_str: str) -> Path:
     """Проверяет безопасность и расширение входного файла."""
     path = Path(path_str).expanduser().resolve()
@@ -95,6 +116,15 @@ def validate_input_path(path_str: str) -> Path:
             f"Недопустимое расширение файла '{path.name}'. "
             f"Разрешены только: {', '.join(sorted(ALLOWED_EXTENSIONS))}"
         )
+
+    # Ограничение по каталогу для сетевого HTTP-режима
+    docs_dir = get_allowed_docs_dir()
+    if docs_dir:
+        try:
+            path.relative_to(docs_dir)
+        except ValueError:
+            raise PermissionError("Доступ запрещен: путь находится вне разрешенного каталога документов")
+
     if not path.is_file():
         raise FileNotFoundError(f"Файл ТЗ не найден: {path}")
     return path
@@ -134,15 +164,25 @@ def save_run(result: ReviewResult) -> Path:
     return target
 
 
-def load_run(review_id: str) -> ReviewResult:
-    """Загружает ReviewResult из .tz-review/runs/<review_id>.json."""
+def get_run_status(review_id: str) -> tuple[str, dict[str, Any] | ReviewResult]:
+    """Проверяет состояние прогона: running либо готовый ReviewResult."""
     target = get_storage_path(review_id)
     if not target.is_file():
         raise FileNotFoundError(
             f"Результаты прогона review_id='{review_id}' не найдены в {STORAGE_DIR}"
         )
     data = json.loads(target.read_text(encoding="utf-8"))
-    return ReviewResult.model_validate(data)
+    if data.get("status") == "running":
+        return "running", data
+    return data.get("status", "complete"), ReviewResult.model_validate(data)
+
+
+def load_run(review_id: str) -> ReviewResult:
+    """Загружает готовый ReviewResult из .tz-review/runs/<review_id>.json."""
+    status, run_data = get_run_status(review_id)
+    if status == "running":
+        raise RuntimeError(f"Проверка review_id='{review_id}' еще выполняется (status: running)")
+    return run_data  # type: ignore[return-value]
 
 
 def build_review_summary(result: ReviewResult) -> ReviewSummary:
@@ -205,23 +245,95 @@ def build_review_summary(result: ReviewResult) -> ReviewSummary:
     name="review_tz",
     description=(
         "Запустить статическую проверку технического задания (.md, .pdf, .docx). "
-        "Возвращает краткую структурированную сводку, не забивая контекст. "
-        "Если ask=True и клиент поддерживает elicitation, блокирующие вопросы задаются интерактивно."
+        "При wait=False сразу возвращает статус running, выполняя анализ в фоне. "
+        "При wait=True транслирует прогресс проверки каждые 10 секунд."
     ),
 )
 async def review_tz(
     path: str,
     context_dir: str | None = None,
     ask: bool = False,
+    wait: bool = True,
     ctx: Context | None = None,
 ) -> ReviewSummary:
     valid_path = validate_input_path(path)
     valid_context_dir = validate_context_dir(context_dir)
 
-    result = api.review(
-        str(valid_path),
-        context_dir=str(valid_context_dir) if valid_context_dir else None,
-    )
+    if not wait:
+        # Асинхронный фоновый запуск
+        review_id = f"rev-{int(time.time())}-{uuid.uuid4().hex[:6]}"
+        STORAGE_DIR.mkdir(parents=True, exist_ok=True)
+        running_marker = {
+            "review_id": review_id,
+            "status": "running",
+            "document": str(valid_path),
+        }
+        get_storage_path(review_id).write_text(
+            json.dumps(running_marker, ensure_ascii=False), encoding="utf-8"
+        )
+
+        def bg_task():
+            try:
+                res = api.review(
+                    str(valid_path),
+                    context_dir=str(valid_context_dir) if valid_context_dir else None,
+                )
+                res.review_id = review_id
+                save_run(res)
+            except Exception as e:
+                failed_marker = {
+                    "review_id": review_id,
+                    "status": "failed",
+                    "error": str(e),
+                }
+                get_storage_path(review_id).write_text(
+                    json.dumps(failed_marker, ensure_ascii=False), encoding="utf-8"
+                )
+
+        threading.Thread(target=bg_task, daemon=True).start()
+
+        return ReviewSummary(
+            review_id=review_id,
+            status="running",
+            summary_message="Проверка ТЗ запущена в фоновом режиме",
+        )
+
+    # Синхронный режим с периодической отправкой прогресса каждые 10 секунд
+    stop_event = asyncio.Event()
+
+    async def progress_ticker():
+        elapsed = 0
+        while not stop_event.is_set():
+            try:
+                await asyncio.wait_for(stop_event.wait(), timeout=10.0)
+                break
+            except asyncio.TimeoutError:
+                elapsed += 10
+                if ctx and hasattr(ctx, "report_progress"):
+                    try:
+                        await ctx.report_progress(
+                            progress=float(elapsed),
+                            message=f"Идет проверка ТЗ... ({elapsed} сек)",
+                        )
+                    except Exception:
+                        pass
+
+    ticker_task = asyncio.create_task(progress_ticker())
+
+    try:
+        result = await asyncio.to_thread(
+            api.review,
+            str(valid_path),
+            context_dir=str(valid_context_dir) if valid_context_dir else None,
+        )
+    finally:
+        stop_event.set()
+        ticker_task.cancel()
+        try:
+            await ticker_task
+        except asyncio.CancelledError:
+            pass
+
     save_run(result)
 
     # Проверка поддержки elicitation клиентом
@@ -270,15 +382,20 @@ async def review_tz(
     name="get_findings",
     description=(
         "Получить подробный список замечаний по review_id с возможностью фильтрации "
-        "по уровню критичности (severity: high, medium, low) и категории (category: defect, question, improvement, missing_context)."
+        "по уровню критичности (severity: high, medium, low) и категории (category: defect, question, improvement, missing_context). "
+        "Если анализ еще выполняется, возвращает {'status': 'running'}."
     ),
 )
 def get_findings(
     review_id: str,
     severity: Severity | None = None,
     category: Category | None = None,
-) -> list[Finding]:
-    result = load_run(review_id)
+) -> list[Finding] | dict[str, str]:
+    status, run_data = get_run_status(review_id)
+    if status == "running":
+        return {"status": "running"}
+
+    result: ReviewResult = run_data  # type: ignore[assignment]
     findings = result.findings
 
     if severity:
@@ -291,10 +408,17 @@ def get_findings(
 
 @server.tool(
     name="get_questions",
-    description="Получить список уточняющих вопросов к автору ТЗ по review_id.",
+    description=(
+        "Получить список уточняющих вопросов к автору ТЗ по review_id. "
+        "Если анализ еще выполняется, возвращает {'status': 'running'}."
+    ),
 )
-def get_questions(review_id: str) -> list[Question]:
-    result = load_run(review_id)
+def get_questions(review_id: str) -> list[Question] | dict[str, str]:
+    status, run_data = get_run_status(review_id)
+    if status == "running":
+        return {"status": "running"}
+
+    result: ReviewResult = run_data  # type: ignore[assignment]
     return result.questions
 
 
@@ -354,10 +478,17 @@ def answer_questions(review_id: str, answers: dict[str, str]) -> AnswerQuestions
 
 @server.tool(
     name="get_report",
-    description="Получить полный итоговый Markdown-отчет о проверке ТЗ по review_id.",
+    description=(
+        "Получить полный итоговый Markdown-отчет о проверке ТЗ по review_id. "
+        "Если анализ еще выполняется, возвращает {'status': 'running'}."
+    ),
 )
-def get_report(review_id: str) -> str:
-    result = load_run(review_id)
+def get_report(review_id: str) -> str | dict[str, str]:
+    status, run_data = get_run_status(review_id)
+    if status == "running":
+        return {"status": "running"}
+
+    result: ReviewResult = run_data  # type: ignore[assignment]
     try:
         return api.render_markdown(result)
     except NotImplementedError:
@@ -413,8 +544,12 @@ def get_report(review_id: str) -> str:
     name="get_block",
     description="Получить оригинальный фрагмент текста ТЗ (Block) по review_id и block_id.",
 )
-def get_block(review_id: str, block_id: str) -> Block:
-    result = load_run(review_id)
+def get_block(review_id: str, block_id: str) -> Block | dict[str, str]:
+    status, run_data = get_run_status(review_id)
+    if status == "running":
+        return {"status": "running"}
+
+    result: ReviewResult = run_data  # type: ignore[assignment]
     for b in result.blocks:
         if b.id == block_id:
             return b
@@ -439,9 +574,94 @@ def review_tz_prompt() -> str:
     )
 
 
+class AuthMiddleware(BaseHTTPMiddleware):
+    """Проверяет наличие валидного Bearer-токена в заголовке Authorization."""
+
+    def __init__(self, app: Any, token: str):
+        super().__init__(app)
+        self.token = token
+
+    async def dispatch(self, request: Any, call_next: Any) -> Any:
+        auth_header = request.headers.get("Authorization", "")
+        if not auth_header.startswith("Bearer "):
+            return PlainTextResponse("Unauthorized", status_code=401)
+        provided_token = auth_header[7:].strip()
+        if not hmac.compare_digest(
+            provided_token.encode("utf-8"), self.token.encode("utf-8")
+        ):
+            return PlainTextResponse("Unauthorized", status_code=401)
+        return await call_next(request)
+
+
+def create_http_app(token: str, host: str = "127.0.0.1") -> Any:
+    """Создает Starlette-приложение Streamable HTTP с Bearer-авторизацией."""
+    app = server.streamable_http_app(host=host)
+    app.add_middleware(AuthMiddleware, token=token)
+    return app
+
+
 def main() -> None:
-    """Точка входа запуска MCP-сервера по транспорту stdio."""
-    server.run("stdio")
+    """Точка входа запуска MCP-сервера в режиме stdio или Streamable HTTP."""
+    parser = argparse.ArgumentParser(description="MCP-сервер статической проверки ТЗ")
+    parser.add_argument(
+        "--http",
+        action="store_true",
+        help="Запустить сервер в режиме Streamable HTTP (по умолчанию: stdio)",
+    )
+    parser.add_argument(
+        "--host",
+        default="127.0.0.1",
+        help="Хост для привязки сервера (по умолчанию: 127.0.0.1)",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=8765,
+        help="Порт HTTP-сервера (по умолчанию: 8765)",
+    )
+    args = parser.parse_args()
+
+    if not args.http:
+        # Стандартный режим stdio
+        server.run("stdio")
+        return
+
+    # Режим Streamable HTTP
+    token = os.environ.get("TZ_REVIEW_MCP_TOKEN", "").strip()
+    if not token or len(token) < 32:
+        sys.stderr.write(
+            "Ошибка: для запуска в режиме --http требуется переменная окружения TZ_REVIEW_MCP_TOKEN "
+            "длиной не менее 32 символов.\n"
+            "Пример: export TZ_REVIEW_MCP_TOKEN=\"$(openssl rand -hex 16)\"\n"
+        )
+        sys.exit(1)
+
+    docs_dir_env = os.environ.get("TZ_REVIEW_DOCS_DIR", "").strip()
+    if not docs_dir_env:
+        sys.stderr.write(
+            "Ошибка: для запуска в режиме --http требуется переменная окружения TZ_REVIEW_DOCS_DIR "
+            "с путем к разрешенному каталогу документов.\n"
+        )
+        sys.exit(1)
+
+    docs_dir = Path(docs_dir_env).expanduser().resolve()
+    if not docs_dir.is_dir():
+        sys.stderr.write(
+            f"Ошибка: каталог TZ_REVIEW_DOCS_DIR не существует: {docs_dir}\n"
+        )
+        sys.exit(1)
+
+    if args.host != "127.0.0.1":
+        logger.warning(
+            "ВНИМАНИЕ: Сервер запускается на внешнем адресе %s (не 127.0.0.1)! "
+            "Убедитесь в наличии сетевой защиты.",
+            args.host,
+        )
+
+    app = create_http_app(token=token, host=args.host)
+    import uvicorn
+
+    uvicorn.run(app, host=args.host, port=args.port, log_level="info")
 
 
 if __name__ == "__main__":

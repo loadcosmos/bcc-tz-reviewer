@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import sys
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -221,3 +222,136 @@ def test_prompt_registered():
     assert "Инструкция по проведению проверки" in text
     assert "review_tz" in text
     assert "answer_questions" in text
+
+
+@pytest.mark.anyio
+async def test_review_tz_async_wait_false(sample_doc: Path, mock_storage: Path, monkeypatch: pytest.MonkeyPatch):
+    sample_res = fake_result()
+    sample_res.passport.document = str(sample_doc)
+
+    def slow_review(path, **kwargs):
+        import time
+        time.sleep(0.2)
+        return sample_res
+
+    monkeypatch.setattr(api, "review", slow_review)
+
+    # 1. Запуск с wait=False немедленно возвращает status='running'
+    summary = await review_tz(str(sample_doc), wait=False)
+    assert summary.status == "running"
+    run_id = summary.review_id
+
+    # 2. Пока проверка идет, инструменты отдают {'status': 'running'}
+    assert get_findings(run_id) == {"status": "running"}
+    assert get_questions(run_id) == {"status": "running"}
+    assert get_report(run_id) == {"status": "running"}
+    assert get_block(run_id, "B001") == {"status": "running"}
+
+    # 3. Ждем завершения фоновой задачи
+    import time
+    for _ in range(20):
+        time.sleep(0.05)
+        status, _ = mcp_server.get_run_status(run_id)
+        if status != "running":
+            break
+
+    # 4. Проверка завершена, отдаются готовые результаты
+    findings = get_findings(run_id)
+    assert isinstance(findings, list) and len(findings) == 2
+    questions = get_questions(run_id)
+    assert isinstance(questions, list) and len(questions) == 2
+    report = get_report(run_id)
+    assert isinstance(report, str) and "Паспорт прогона" in report
+
+
+@pytest.mark.anyio
+async def test_review_tz_progress_reporter(sample_doc: Path, mock_storage: Path, monkeypatch: pytest.MonkeyPatch):
+    sample_res = fake_result()
+    sample_res.passport.document = str(sample_doc)
+    monkeypatch.setattr(api, "review", lambda p, **kwargs: sample_res)
+
+    ctx = MagicMock()
+    ctx.report_progress = AsyncMock()
+
+    summary = await review_tz(str(sample_doc), wait=True, ctx=ctx)
+    assert summary.status == "complete"
+
+
+def test_http_auth_and_routes(sample_doc: Path):
+    from starlette.testclient import TestClient
+
+    valid_token = "s" * 32
+    app = mcp_server.create_http_app(token=valid_token, host="127.0.0.1")
+
+    with TestClient(app, base_url="http://127.0.0.1:8765") as client:
+        # Без авторизации -> 401
+        r_no_auth = client.post("/mcp", json={})
+        assert r_no_auth.status_code == 401
+
+        # С неверным ключом -> 401
+        r_bad_auth = client.post(
+            "/mcp",
+            json={},
+            headers={"Authorization": "Bearer wrong_token_value_with_min_length_32_characters"},
+        )
+        assert r_bad_auth.status_code == 401
+
+        # С верным ключом -> 200 (JSON-RPC initialize)
+        init_payload = {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": "2024-11-05",
+                "capabilities": {},
+                "clientInfo": {"name": "test-client", "version": "1.0"},
+            },
+        }
+        r_ok = client.post(
+            "/mcp",
+            json=init_payload,
+            headers={"Authorization": f"Bearer {valid_token}"},
+        )
+        assert r_ok.status_code == 200
+
+
+def test_http_docs_dir_jail(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    allowed_dir = tmp_path / "allowed_docs"
+    allowed_dir.mkdir(parents=True)
+    outside_dir = tmp_path / "secret_docs"
+    outside_dir.mkdir(parents=True)
+
+    good_file = allowed_dir / "tz.md"
+    good_file.write_text("# ТЗ", encoding="utf-8")
+    bad_file = outside_dir / "secret.md"
+    bad_file.write_text("# Секрет", encoding="utf-8")
+
+    monkeypatch.setenv("TZ_REVIEW_DOCS_DIR", str(allowed_dir))
+
+    # Файл внутри разрешенного каталога -> проходит валидацию
+    assert validate_input_path(str(good_file)) == good_file.resolve()
+
+    # Файл вне разрешенного каталога -> PermissionError без раскрытия путей
+    with pytest.raises(PermissionError, match="Доступ запрещен: путь находится вне разрешенного каталога документов"):
+        validate_input_path(str(bad_file))
+
+
+def test_http_cli_startup_validation(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture):
+    # Тест запуска без токена
+    monkeypatch.delenv("TZ_REVIEW_MCP_TOKEN", raising=False)
+    monkeypatch.setattr(sys, "argv", ["tz-review-mcp", "--http"])
+
+    with pytest.raises(SystemExit) as exc_info:
+        mcp_server.main()
+    assert exc_info.value.code == 1
+    captured = capsys.readouterr()
+    assert "требуется переменная окружения TZ_REVIEW_MCP_TOKEN" in captured.err
+
+    # Тест запуска с коротким токеном (< 32 символов)
+    monkeypatch.setenv("TZ_REVIEW_MCP_TOKEN", "short_token")
+    with pytest.raises(SystemExit) as exc_info:
+        mcp_server.main()
+    assert exc_info.value.code == 1
+    captured = capsys.readouterr()
+    assert "длиной не менее 32 символов" in captured.err
+
