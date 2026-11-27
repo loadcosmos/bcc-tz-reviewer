@@ -87,7 +87,10 @@ def main():
     args=parser.parse_args()
     directory=Path(args.directory); directory.mkdir(parents=True,exist_ok=True)
     if not args.summarize_only:
+        os.environ['LLM_PROVIDER']='gemini'
         os.environ['GEMINI_MODEL']=args.model
+        os.environ['GEMINI_FALLBACK_MODELS']=''
+        os.environ['CRITIC_MODEL']=args.model
         selected=args.jobs.split(',') if args.jobs else [j[0] for j in JOBS]
         if not set(selected)<={j[0] for j in JOBS}: parser.error('Неизвестное имя прогона.')
         for label,name,baseline in JOBS:
