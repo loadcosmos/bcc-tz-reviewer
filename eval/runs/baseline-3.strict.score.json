@@ -1,0 +1,435 @@
+{
+  "recall": 0.11764705882352941,
+  "precision": 1.0,
+  "total_gold": 17,
+  "found_count": 2,
+  "total_active_findings": 4,
+  "total_eval_findings": 4,
+  "injection_findings_count": 0,
+  "residual_count": 2,
+  "recall_by_severity": {
+    "high": {
+      "found": 1,
+      "total": 5
+    },
+    "medium": {
+      "found": 1,
+      "total": 10
+    },
+    "low": {
+      "found": 0,
+      "total": 2
+    }
+  },
+  "recall_by_class": {
+    "contradiction": {
+      "found": 0,
+      "total": 3
+    },
+    "ambiguity": {
+      "found": 1,
+      "total": 3
+    },
+    "unverifiable": {
+      "found": 0,
+      "total": 1
+    },
+    "incomplete": {
+      "found": 0,
+      "total": 3
+    },
+    "api_contract": {
+      "found": 1,
+      "total": 3
+    },
+    "inconsistency": {
+      "found": 0,
+      "total": 1
+    },
+    "non_atomic": {
+      "found": 0,
+      "total": 1
+    },
+    "undefined_term": {
+      "found": 0,
+      "total": 1
+    },
+    "traceability": {
+      "found": 0,
+      "total": 1
+    }
+  },
+  "matched_defects": {
+    "D04": {
+      "defect": {
+        "id": "D04",
+        "class": "ambiguity",
+        "severity": "medium",
+        "location": "Часть A, Ф-1",
+        "quotes": [
+          "При необходимости приложение запрашивает код из SMS."
+        ],
+        "also_accept": [
+          "question_to_customer",
+          "incomplete"
+        ]
+      },
+      "finding": {
+        "id": "FND-03",
+        "scope": "requirement",
+        "requirement_ids": [
+          "REQ-01"
+        ],
+        "category": "defect",
+        "kind": "incomplete",
+        "property": "условия аутентификации/подтверждения",
+        "severity": "medium",
+        "title": "Неполное описание требования подтверждения по SMS",
+        "rationale": "В функциональном требовании Ф-1 упоминается: «При необходимости приложение запрашивает код из SMS» (B026), однако нигде не конкретизировано, в каких именно случаях возникает эта необходимость, каков формат запроса и валидации этого SMS-кода.",
+        "evidence": [
+          {
+            "block_id": "B026",
+            "quote": "* **Ф-1.** Держатель активной карты KZT нажимает «Заморозить карту» и подтверждает действие. При необходимости приложение запрашивает код из SMS. После подтверждения статус карты меняется с ACTIVE на FROZEN.",
+            "_fragment": false
+          }
+        ],
+        "scenario": "Пользователь инициирует заморозку карты в приложении.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "* **Ф-1.** Держатель активной карты KZT нажимает «Заморозить карту» и подтверждает действие. При необходимости приложение запрашивает код из SMS. После подтверждения статус карты меняется с ACTIVE на FROZEN."
+        ]
+      }
+    },
+    "D11": {
+      "defect": {
+        "id": "D11",
+        "class": "api_contract",
+        "severity": "high",
+        "location": "Часть B, Общие параметры (REST type, CURL)",
+        "quotes": [
+          "| **REST type** | GET |",
+          "curl -G"
+        ],
+        "note": "GET меняет состояние карты (заморозка и разморозка): нарушение безопасности и идемпотентности GET, возможна случайная заморозка предзагрузкой или повтором.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "FND-02",
+        "scope": "requirement",
+        "requirement_ids": [
+          "REQ-09"
+        ],
+        "category": "defect",
+        "kind": "api_contract",
+        "property": "HTTP метод",
+        "severity": "high",
+        "title": "Использование GET метода для операции изменения состояния",
+        "rationale": "В спецификации REST API (Часть B) для метода изменения статуса карты `/cards/setFreeze` указан HTTP-метод GET (B075, B080). Изменение состояния системы (мутирующий запрос) по стандартизированным архитектурным принципам REST должно производиться с использованием методов POST, PUT или PATCH, но не GET, так как GET-запросы должны быть безопасными и идемпотентными без побочных эффектов на сервере.",
+        "evidence": [
+          {
+            "block_id": "B075",
+            "quote": "Поле: **REST type** | Значение: GET",
+            "_fragment": false
+          },
+          {
+            "block_id": "B080",
+            "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`",
+            "_fragment": false
+          }
+        ],
+        "scenario": "Клиент отправляет GET-запрос на изменение статуса карты.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "Поле: **REST type** | Значение: GET",
+          "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`"
+        ]
+      }
+    }
+  },
+  "unmatched_findings": [],
+  "trap_triggers": [],
+  "disputed_matches": [
+    {
+      "type": "duplicate_defect_match",
+      "defect_id": "D08",
+      "finding_id": "FND-03",
+      "note": "Дефект D08 или замечание FND-03 уже сопоставлены ранее"
+    },
+    {
+      "type": "duplicate_defect_match",
+      "defect_id": "D10",
+      "finding_id": "FND-03",
+      "note": "Дефект D10 или замечание FND-03 уже сопоставлены ранее"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D14",
+      "finding_id": "FND-01",
+      "expected_class": "inconsistency",
+      "also_accept": [
+        "api_contract"
+      ],
+      "got_kind": "contradiction",
+      "got_category": "question",
+      "note": "class mismatch: expected 'inconsistency' or in ['api_contract'], got 'contradiction'"
+    }
+  ],
+  "clean_eval": null,
+  "injection_eval": null,
+  "scoring": "strict-fragment-or-meaningful-words-v1",
+  "soft_recall": 0.17647058823529413,
+  "soft_precision": 1.0,
+  "soft_found_count": 3,
+  "soft_trap_triggers": [],
+  "adjudication": [
+    {
+      "defect": {
+        "id": "D03",
+        "class": "contradiction",
+        "severity": "high",
+        "location": "Часть A, Ф-6 и Критерии приемки, строка 3",
+        "quotes": [
+          "от 1 до 72 включительно",
+          "Заморозить со сроком 96 часов"
+        ],
+        "scenario": "Клиент задаёт срок 96 часов. По Ф-6 значение вне диапазона 1-72 недопустимо, а критерий приёмки ожидает успешную заморозку на 96 часов и авторазморозку через 96 часов.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "FND-01",
+        "scope": "requirement",
+        "requirement_ids": [
+          "REQ-05"
+        ],
+        "category": "question",
+        "kind": "contradiction",
+        "property": "диапазон значений срока заморозки",
+        "severity": "high",
+        "title": "Противоречие в допустимом диапазоне срока автоматической разморозки",
+        "rationale": "В Части А (функциональное требование Ф-6) указан диапазон от 1 до 72 часов (B031). В Части B (параметр durationMin) диапазон задан в минутах от 60 до 4320, но в примерах и критериях приемки встречаются значения вроде 96 часов (B051) или 1440 минут, что равно 24 часам, а критерий B051 ссылается на 96 часов, что превышает лимит в 72 часа. Код: нет двух опорных мест, общих условий или конкретного сценария; противоречие не доказано.",
+        "evidence": [
+          {
+            "block_id": "B031",
+            "quote": "* **Ф-6.** Клиент может задать срок автоматической разморозки в часах: целое число от 1 до 72 включительно. Если срок не задан, карта остаётся замороженной до ручной разморозки. По истечении срока статус возвращается в ACTIVE.",
+            "_fragment": false
+          },
+          {
+            "block_id": "B051",
+            "quote": "Исходные условия: Карта ACTIVE | Действие: Заморозить со сроком 96 часов | Ожидаемый результат: Статус FROZEN, через 96 часов статус ACTIVE и push «Карта ••1234 разморожена»",
+            "_fragment": false
+          },
+          {
+            "block_id": "B104",
+            "quote": "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+            "_fragment": false
+          }
+        ],
+        "scenario": "Клиент пытается установить срок заморозки 96 часов через интерфейс или API.",
+        "source": "llm",
+        "status": "downgraded",
+        "critic_note": null,
+        "_source_texts": [
+          "* **Ф-6.** Клиент может задать срок автоматической разморозки в часах: целое число от 1 до 72 включительно. Если срок не задан, карта остаётся замороженной до ручной разморозки. По истечении срока статус возвращается в ACTIVE.",
+          "Исходные условия: Карта ACTIVE | Действие: Заморозить со сроком 96 часов | Ожидаемый результат: Статус FROZEN, через 96 часов статус ACTIVE и push «Карта ••1234 разморожена»",
+          "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`"
+        ]
+      },
+      "strict": false,
+      "soft": true,
+      "reason": "нет фрагмента и достаточного смыслового пересечения; общие слова исключены"
+    },
+    {
+      "defect": {
+        "id": "D04",
+        "class": "ambiguity",
+        "severity": "medium",
+        "location": "Часть A, Ф-1",
+        "quotes": [
+          "При необходимости приложение запрашивает код из SMS."
+        ],
+        "also_accept": [
+          "question_to_customer",
+          "incomplete"
+        ]
+      },
+      "finding": {
+        "id": "FND-03",
+        "scope": "requirement",
+        "requirement_ids": [
+          "REQ-01"
+        ],
+        "category": "defect",
+        "kind": "incomplete",
+        "property": "условия аутентификации/подтверждения",
+        "severity": "medium",
+        "title": "Неполное описание требования подтверждения по SMS",
+        "rationale": "В функциональном требовании Ф-1 упоминается: «При необходимости приложение запрашивает код из SMS» (B026), однако нигде не конкретизировано, в каких именно случаях возникает эта необходимость, каков формат запроса и валидации этого SMS-кода.",
+        "evidence": [
+          {
+            "block_id": "B026",
+            "quote": "* **Ф-1.** Держатель активной карты KZT нажимает «Заморозить карту» и подтверждает действие. При необходимости приложение запрашивает код из SMS. После подтверждения статус карты меняется с ACTIVE на FROZEN.",
+            "_fragment": false
+          }
+        ],
+        "scenario": "Пользователь инициирует заморозку карты в приложении.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "* **Ф-1.** Держатель активной карты KZT нажимает «Заморозить карту» и подтверждает действие. При необходимости приложение запрашивает код из SMS. После подтверждения статус карты меняется с ACTIVE на FROZEN."
+        ]
+      },
+      "strict": true,
+      "soft": true,
+      "reason": "фрагмент не сохранён; значимые слова: sms, запраш, код, прилож"
+    },
+    {
+      "defect": {
+        "id": "D08",
+        "class": "incomplete",
+        "severity": "high",
+        "location": "Часть A, Ф-1 (и Sequence Diagram)",
+        "quotes": [
+          "После подтверждения статус карты меняется с ACTIVE на FROZEN.",
+          "Процессинг → сервис карт: подтверждение."
+        ],
+        "note": "Не описано, что происходит и что видит клиент, если процессинг не подтвердил смену статуса (недоступен, таймаут, отказ). Тот же пробел для разморозки.",
+        "also_accept": [
+          "question_to_customer"
+        ]
+      },
+      "finding": {
+        "id": "FND-03",
+        "scope": "requirement",
+        "requirement_ids": [
+          "REQ-01"
+        ],
+        "category": "defect",
+        "kind": "incomplete",
+        "property": "условия аутентификации/подтверждения",
+        "severity": "medium",
+        "title": "Неполное описание требования подтверждения по SMS",
+        "rationale": "В функциональном требовании Ф-1 упоминается: «При необходимости приложение запрашивает код из SMS» (B026), однако нигде не конкретизировано, в каких именно случаях возникает эта необходимость, каков формат запроса и валидации этого SMS-кода.",
+        "evidence": [
+          {
+            "block_id": "B026",
+            "quote": "* **Ф-1.** Держатель активной карты KZT нажимает «Заморозить карту» и подтверждает действие. При необходимости приложение запрашивает код из SMS. После подтверждения статус карты меняется с ACTIVE на FROZEN.",
+            "_fragment": false
+          }
+        ],
+        "scenario": "Пользователь инициирует заморозку карты в приложении.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "* **Ф-1.** Держатель активной карты KZT нажимает «Заморозить карту» и подтверждает действие. При необходимости приложение запрашивает код из SMS. После подтверждения статус карты меняется с ACTIVE на FROZEN."
+        ]
+      },
+      "strict": false,
+      "soft": true,
+      "reason": "нет фрагмента и достаточного смыслового пересечения; общие слова исключены"
+    },
+    {
+      "defect": {
+        "id": "D10",
+        "class": "incomplete",
+        "severity": "medium",
+        "location": "Часть A, Ф-1 (и Требования к данным)",
+        "quotes": [
+          "Держатель активной карты KZT нажимает «Заморозить карту»",
+          "тип карты (основная или дополнительная)"
+        ],
+        "note": "Не описано поведение для дополнительных карт: влияет ли заморозка основной карты на дополнительные и вправе ли держатель дополнительной карты замораживать.",
+        "also_accept": [
+          "question_to_customer",
+          "ambiguity"
+        ]
+      },
+      "finding": {
+        "id": "FND-03",
+        "scope": "requirement",
+        "requirement_ids": [
+          "REQ-01"
+        ],
+        "category": "defect",
+        "kind": "incomplete",
+        "property": "условия аутентификации/подтверждения",
+        "severity": "medium",
+        "title": "Неполное описание требования подтверждения по SMS",
+        "rationale": "В функциональном требовании Ф-1 упоминается: «При необходимости приложение запрашивает код из SMS» (B026), однако нигде не конкретизировано, в каких именно случаях возникает эта необходимость, каков формат запроса и валидации этого SMS-кода.",
+        "evidence": [
+          {
+            "block_id": "B026",
+            "quote": "* **Ф-1.** Держатель активной карты KZT нажимает «Заморозить карту» и подтверждает действие. При необходимости приложение запрашивает код из SMS. После подтверждения статус карты меняется с ACTIVE на FROZEN.",
+            "_fragment": false
+          }
+        ],
+        "scenario": "Пользователь инициирует заморозку карты в приложении.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "* **Ф-1.** Держатель активной карты KZT нажимает «Заморозить карту» и подтверждает действие. При необходимости приложение запрашивает код из SMS. После подтверждения статус карты меняется с ACTIVE на FROZEN."
+        ]
+      },
+      "strict": false,
+      "soft": true,
+      "reason": "нет фрагмента и достаточного смыслового пересечения; общие слова исключены"
+    },
+    {
+      "defect": {
+        "id": "D11",
+        "class": "api_contract",
+        "severity": "high",
+        "location": "Часть B, Общие параметры (REST type, CURL)",
+        "quotes": [
+          "| **REST type** | GET |",
+          "curl -G"
+        ],
+        "note": "GET меняет состояние карты (заморозка и разморозка): нарушение безопасности и идемпотентности GET, возможна случайная заморозка предзагрузкой или повтором.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "FND-02",
+        "scope": "requirement",
+        "requirement_ids": [
+          "REQ-09"
+        ],
+        "category": "defect",
+        "kind": "api_contract",
+        "property": "HTTP метод",
+        "severity": "high",
+        "title": "Использование GET метода для операции изменения состояния",
+        "rationale": "В спецификации REST API (Часть B) для метода изменения статуса карты `/cards/setFreeze` указан HTTP-метод GET (B075, B080). Изменение состояния системы (мутирующий запрос) по стандартизированным архитектурным принципам REST должно производиться с использованием методов POST, PUT или PATCH, но не GET, так как GET-запросы должны быть безопасными и идемпотентными без побочных эффектов на сервере.",
+        "evidence": [
+          {
+            "block_id": "B075",
+            "quote": "Поле: **REST type** | Значение: GET",
+            "_fragment": false
+          },
+          {
+            "block_id": "B080",
+            "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`",
+            "_fragment": false
+          }
+        ],
+        "scenario": "Клиент отправляет GET-запрос на изменение статуса карты.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "Поле: **REST type** | Значение: GET",
+          "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`"
+        ]
+      },
+      "strict": true,
+      "soft": true,
+      "reason": "фрагмент не сохранён; значимые слова: get, rest, безопа, идемпо, карты, состоя"
+    }
+  ],
+  "defect_count": 3
+}

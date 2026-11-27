@@ -26,7 +26,8 @@ def signature(result):
 def summarize(directory: Path, output: str | None = None) -> None:
     # Эталон читается только после законченных прогонов, в отдельном коде метрик.
     sys.path.insert(0,str(Path(__file__).parent.resolve()))
-    from score import load_gold,evaluate_run,is_residual_match
+    from score import load_gold
+    from strict_score import evaluate_run,is_residual_match
     gold=load_gold('eval/data/card-freeze-gold.yaml')
     results={}
     for label,_,_ in JOBS:
@@ -35,7 +36,7 @@ def summarize(directory: Path, output: str | None = None) -> None:
     clean=results.get('clean'); injected=results.get('injection')
     scores={}; covered=set()
     lines=['# Реальные результаты замера', '', f'Обновлено: {datetime.now(ZoneInfo("Asia/Almaty")).isoformat(timespec="seconds")}.', '',
-        'agent — матрица узких вопросов и проверки пар с критиком, single — простой проход с критиком, baseline — простая инструкция без критика и линтеров. Во всех режимах документ нарезается под один предел контекста; число фактических вызовов видно в таблице. Промпты не содержат эталон или замечания отложенного набора. Метрики посчитаны неизменённым eval/score.py, результаты всех попыток сохранены рядом. Это небольшой искусственный набор, не статистика реальных банковских ТЗ.', '',
+        'agent — матрица узких вопросов и проверки пар с критиком, single — простой проход с критиком, baseline — простая инструкция без критика и линтеров. Во всех режимах документ нарезается под один предел контекста; число фактических вызовов видно в таблице. Промпты не содержат эталон или замечания отложенного набора. Метрики посчитаны eval/strict_score.py; мягкий scorer сохранён отдельно, результаты всех попыток сохранены рядом. Это небольшой искусственный набор, не статистика реальных банковских ТЗ.', '',
         '| Прогон | Статус | Модель фактически | Precision | Recall | Ловушки | Вызовы | Токены вход/выход | Время, с |',
         '| --- | --- | --- | --- | --- | --- | --- | --- | --- |']
     for label,_,_ in JOBS:

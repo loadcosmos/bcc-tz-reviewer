@@ -17,19 +17,20 @@ def fragment_review(provider,store,blocks,*,baseline=False):
     payload={'question':question,'blocks':[b.model_dump(exclude_none=True) for b in blocks]}
     if not baseline: payload['supporting_blocks']=support(store,[b.id for b in blocks])
     system=SECURITY+'''Ответ на русском по схеме. Ноль замечаний допустим. Не выдумывай правила.
-У проблемы: существующие block_ids, дословная quote, причина reason. Для contradiction
+У проблемы: существующие block_ids, дословная quote до 12 слов, причина reason. Для contradiction
 обязательны общие условия common_conditions и конкретный scenario несовместимости.
 Разные условия/единицы/допустимый дизайн сами по себе не дефект. Other — только если иной
 вид из схемы не подходит. Вердикт и цитаты окончательного отчёта считает код.'''
     response=provider.structured(system,frame(payload),SmallReview)
     findings=[]
     for issue in response.issues:
+        from tz_review.precision import short_fragment
         ids=list(dict.fromkeys(bid for bid in issue.block_ids if bid in store.by_id))
         if not ids: continue
         if not issue.quote or not any(issue.quote in store.by_id[bid].text for bid in ids): provider.repair('Исправлена цитата элемента: исходный текст подставлен кодом.')
         findings.append(FindingDraft(id=f'S-{len(findings)+1:02d}',scope='set',requirement_ids=[],category='defect',kind=issue.kind,
             property='качество спецификации — ISO/IEC/IEEE 29148 §5.2.5/5.2.6',severity=issue.severity,title=issue.reason[:140],rationale=issue.reason,
-            block_ids=ids,scenario=issue.scenario,common_conditions=issue.common_conditions))
+            block_ids=ids,scenario=issue.scenario,common_conditions=issue.common_conditions,fragments={bid:short_fragment(store.by_id[bid].text,issue.quote) for bid in ids}))
     return Analysis(requirements=[],findings=findings,questions=[],checklist=[])
 
 

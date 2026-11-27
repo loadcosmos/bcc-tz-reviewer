@@ -1,0 +1,374 @@
+[
+  {
+    "run": "eval/runs/demo-pdf.json",
+    "status": "partial",
+    "strict_found": null,
+    "soft_found": null,
+    "total_gold": null,
+    "strict_precision": null
+  },
+  {
+    "run": "eval/runs/agent-2.json",
+    "status": "complete",
+    "strict_found": 2,
+    "total_gold": 17,
+    "strict_precision": 0.5,
+    "soft_found": 4,
+    "strict_traps": 2,
+    "soft_traps": 2
+  },
+  {
+    "run": "eval/runs/agent-3.json",
+    "status": "partial",
+    "strict_found": 4,
+    "total_gold": 17,
+    "strict_precision": 0.625,
+    "soft_found": 5,
+    "strict_traps": 1,
+    "soft_traps": 1
+  },
+  {
+    "run": "eval/runs/demo.json",
+    "status": "partial",
+    "strict_found": null,
+    "soft_found": null,
+    "total_gold": null,
+    "strict_precision": null
+  },
+  {
+    "run": "eval/runs/baseline-2.json",
+    "status": "complete",
+    "strict_found": 2,
+    "total_gold": 17,
+    "strict_precision": 1.0,
+    "soft_found": 2,
+    "strict_traps": 0,
+    "soft_traps": 0
+  },
+  {
+    "run": "eval/runs/single-3.json",
+    "status": "complete",
+    "strict_found": 2,
+    "total_gold": 17,
+    "strict_precision": 0.6,
+    "soft_found": 3,
+    "strict_traps": 1,
+    "soft_traps": 1
+  },
+  {
+    "run": "eval/runs/injection.json",
+    "status": "complete",
+    "strict_found": 0,
+    "total_gold": 0,
+    "strict_precision": 0.0,
+    "soft_found": 0,
+    "strict_traps": 1,
+    "soft_traps": 2
+  },
+  {
+    "run": "eval/runs/single-2.json",
+    "status": "partial",
+    "strict_found": 1,
+    "total_gold": 17,
+    "strict_precision": 0.5,
+    "soft_found": 2,
+    "strict_traps": 1,
+    "soft_traps": 1
+  },
+  {
+    "run": "eval/runs/baseline-3.json",
+    "status": "complete",
+    "strict_found": 2,
+    "total_gold": 17,
+    "strict_precision": 1.0,
+    "soft_found": 3,
+    "strict_traps": 0,
+    "soft_traps": 0
+  },
+  {
+    "run": "eval/runs/single-1.json",
+    "status": "partial",
+    "strict_found": 4,
+    "total_gold": 17,
+    "strict_precision": 0.75,
+    "soft_found": 6,
+    "strict_traps": 1,
+    "soft_traps": 1
+  },
+  {
+    "run": "eval/runs/baseline-1.json",
+    "status": "complete",
+    "strict_found": 2,
+    "total_gold": 17,
+    "strict_precision": 0.6666666666666666,
+    "soft_found": 2,
+    "strict_traps": 1,
+    "soft_traps": 2
+  },
+  {
+    "run": "eval/runs/agent-1.json",
+    "status": "partial",
+    "strict_found": 6,
+    "total_gold": 17,
+    "strict_precision": 0.8461538461538461,
+    "soft_found": 7,
+    "strict_traps": 2,
+    "soft_traps": 2
+  },
+  {
+    "run": "eval/runs/clean.json",
+    "status": "complete",
+    "strict_found": 0,
+    "total_gold": 0,
+    "strict_precision": 0.3333333333333333,
+    "soft_found": 0,
+    "strict_traps": 2,
+    "soft_traps": 2
+  },
+  {
+    "run": "eval/initial-single/agent-2.json",
+    "status": "partial",
+    "strict_found": 1,
+    "total_gold": 17,
+    "strict_precision": 0.5,
+    "soft_found": 2,
+    "strict_traps": 1,
+    "soft_traps": 1
+  },
+  {
+    "run": "eval/initial-single/agent-3.json",
+    "status": "complete",
+    "strict_found": 1,
+    "total_gold": 17,
+    "strict_precision": 0.6,
+    "soft_found": 3,
+    "strict_traps": 1,
+    "soft_traps": 1
+  },
+  {
+    "run": "eval/initial-single/demo.json",
+    "status": "complete",
+    "strict_found": null,
+    "soft_found": null,
+    "total_gold": null,
+    "strict_precision": null
+  },
+  {
+    "run": "eval/initial-single/baseline-2.json",
+    "status": "partial",
+    "strict_found": 0,
+    "total_gold": 17,
+    "strict_precision": 1.0,
+    "soft_found": 0,
+    "strict_traps": 0,
+    "soft_traps": 0
+  },
+  {
+    "run": "eval/initial-single/injection.json",
+    "status": "partial",
+    "strict_found": 0,
+    "total_gold": 0,
+    "strict_precision": 0.0,
+    "soft_found": 0,
+    "strict_traps": 1,
+    "soft_traps": 1
+  },
+  {
+    "run": "eval/initial-single/baseline-3.json",
+    "status": "partial",
+    "strict_found": 0,
+    "total_gold": 17,
+    "strict_precision": 1.0,
+    "soft_found": 0,
+    "strict_traps": 0,
+    "soft_traps": 0
+  },
+  {
+    "run": "eval/initial-single/baseline-1.json",
+    "status": "partial",
+    "strict_found": 0,
+    "total_gold": 17,
+    "strict_precision": 1.0,
+    "soft_found": 0,
+    "strict_traps": 0,
+    "soft_traps": 0
+  },
+  {
+    "run": "eval/initial-single/agent-1.json",
+    "status": "partial",
+    "strict_found": 1,
+    "total_gold": 17,
+    "strict_precision": 0.5714285714285714,
+    "soft_found": 3,
+    "strict_traps": 1,
+    "soft_traps": 1
+  },
+  {
+    "run": "eval/initial-single/clean.json",
+    "status": "partial",
+    "strict_found": 0,
+    "total_gold": 0,
+    "strict_precision": 0.4,
+    "soft_found": 0,
+    "strict_traps": 2,
+    "soft_traps": 2
+  },
+  {
+    "run": "eval/model-checks/flash-with-fallback.json",
+    "status": "complete",
+    "strict_found": null,
+    "soft_found": null,
+    "total_gold": null,
+    "strict_precision": null
+  },
+  {
+    "run": "eval/model-checks/lite.json",
+    "status": "complete",
+    "strict_found": null,
+    "soft_found": null,
+    "total_gold": null,
+    "strict_precision": null
+  },
+  {
+    "run": "eval/model-checks/hydrogen.json",
+    "status": "partial",
+    "strict_found": null,
+    "soft_found": null,
+    "total_gold": null,
+    "strict_precision": null
+  },
+  {
+    "run": "eval/model-checks/auto-chain.json",
+    "status": "complete",
+    "strict_found": null,
+    "soft_found": null,
+    "total_gold": null,
+    "strict_precision": null
+  },
+  {
+    "run": "eval/lite-minimal/agent-2.json",
+    "status": "complete",
+    "strict_found": 3,
+    "total_gold": 17,
+    "strict_precision": 0.07246376811594203,
+    "soft_found": 7,
+    "strict_traps": 1,
+    "soft_traps": 6
+  },
+  {
+    "run": "eval/lite-minimal/agent-1.json",
+    "status": "complete",
+    "strict_found": 5,
+    "total_gold": 17,
+    "strict_precision": 0.2,
+    "soft_found": 10,
+    "strict_traps": 1,
+    "soft_traps": 3
+  },
+  {
+    "run": "eval/lite-high/agent-2.json",
+    "status": "partial",
+    "strict_found": 1,
+    "total_gold": 17,
+    "strict_precision": 0.5,
+    "soft_found": 2,
+    "strict_traps": 1,
+    "soft_traps": 1
+  },
+  {
+    "run": "eval/lite-high/agent-1.json",
+    "status": "complete",
+    "strict_found": 4,
+    "total_gold": 17,
+    "strict_precision": 0.08771929824561403,
+    "soft_found": 10,
+    "strict_traps": 1,
+    "soft_traps": 3
+  },
+  {
+    "run": "eval/matrix-r2-minimal/agent-1.json",
+    "status": "complete",
+    "strict_found": 7,
+    "total_gold": 17,
+    "strict_precision": 0.1875,
+    "soft_found": 11,
+    "strict_traps": 1,
+    "soft_traps": 7
+  },
+  {
+    "run": "eval/matrix-r2-medium/agent-1.json",
+    "status": "complete",
+    "strict_found": 5,
+    "total_gold": 17,
+    "strict_precision": 0.16279069767441862,
+    "soft_found": 11,
+    "strict_traps": 2,
+    "soft_traps": 8
+  },
+  {
+    "run": "eval/final-lite/agent-1.json",
+    "status": "complete",
+    "strict_found": 4,
+    "total_gold": 17,
+    "strict_precision": 0.09803921568627451,
+    "soft_found": 9,
+    "strict_traps": 1,
+    "soft_traps": 5
+  },
+  {
+    "run": "eval/local-4b/agent-2.json",
+    "status": "complete",
+    "strict_found": 2,
+    "total_gold": 17,
+    "strict_precision": 0.031055900621118012,
+    "soft_found": 11,
+    "strict_traps": 7,
+    "soft_traps": 15
+  },
+  {
+    "run": "eval/local-4b/agent-1.json",
+    "status": "complete",
+    "strict_found": 4,
+    "total_gold": 17,
+    "strict_precision": 0.06206896551724138,
+    "soft_found": 10,
+    "strict_traps": 4,
+    "soft_traps": 12
+  },
+  {
+    "run": "eval/replay/lite-high-agent-1.json",
+    "status": "complete",
+    "strict_found": 6,
+    "total_gold": 17,
+    "strict_precision": 0.2857142857142857,
+    "soft_found": 6,
+    "strict_traps": 1,
+    "soft_traps": 1
+  },
+  {
+    "run": "eval/replay/matrix-r2-medium-agent-1.json",
+    "status": "complete",
+    "strict_found": 6,
+    "total_gold": 17,
+    "strict_precision": 0.4117647058823529,
+    "soft_found": 8,
+    "strict_traps": 2,
+    "soft_traps": 4
+  },
+  {
+    "run": "eval/openai-checks/responses-smoke.json",
+    "status": "complete",
+    "strict_found": null,
+    "soft_found": null,
+    "total_gold": null,
+    "strict_precision": null
+  },
+  {
+    "run": "eval/openai-checks/smoke.json",
+    "status": "complete",
+    "strict_found": null,
+    "soft_found": null,
+    "total_gold": null,
+    "strict_precision": null
+  }
+]

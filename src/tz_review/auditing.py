@@ -16,7 +16,7 @@ CHECKS={
     'atomicity':('Атомарность','non_atomic','Описывает ли текст одно независимое обязательство? Для no нужны quote и second_quote двух обязательств, которые можно реализовать и принять независимо. Перечень характеристик одного объекта и неясность сами по себе не означают многосоставность.'),
 }
 AUDIT_SYSTEM=SECURITY+'''Один вопрос о каждом указанном пункте. Ответь на русском КРАТКО: yes/no/unknown/not_applicable,
-дословная quote до 100 символов, reason до 15 слов. Никаких ссылок и внешних правил.
+дословная quote — фокус проблемы, не более 12 слов, reason до 15 слов. Никаких ссылок и внешних правил.
 Не комментируй схему и процесс проверки. Нечёткое обязательство остаётся требованием.
 Контекст не полный: если отсутствие сведения во всём документе не доказано, unknown.
 Сообщи о каждой доказуемой проблеме; ноль допустим только после проверки каждого пункта.'''
@@ -71,6 +71,7 @@ def audit_partition(store,requirements,field):
 
 
 def audit_batch(provider,store,requirements,field):
+    from tz_review.precision import short_fragment,focused_problem,pair_reference
     original=requirements
     requirements,rows=audit_partition(store,requirements,field)
     if not requirements:
@@ -94,16 +95,26 @@ def audit_batch(provider,store,requirements,field):
             continue
         seen.add(rid); req=known[rid]
         status={'yes':'ok','no':'issue','unknown':'unknown','not_applicable':'not_applicable'}[item.answer]
-        rows.append({'requirement_id':rid,'field':field,'status':status,'quote':item.quote,'explanation':item.reason,'block_ids':req.block_ids})
+        source=' '.join(store.by_id[bid].text for bid in req.block_ids)
+        fragment=short_fragment(source,item.quote)
+        row={'requirement_id':rid,'field':field,'status':status,'quote':item.quote,'fragment':fragment,'second_quote':item.second_quote,'explanation':item.reason,'block_ids':req.block_ids,'promoted':False}
+        rows.append(row)
         if item.answer not in {'no','unknown'} or not item.reason.strip(): continue
         uncertain=item.answer=='unknown'
-        source=' '.join(store.by_id[bid].text for bid in req.block_ids)
-        if not item.quote or item.quote not in source: provider.repair('Исправлена цитата элемента аудита: подставлен исходный текст.')
+        others=pair_reference(store,req,item.reason)
+        if others:
+            findings.append(FindingDraft(id=f'A-{len(findings)+1:02d}',scope='set',requirement_ids=[rid],category='question',kind='contradiction',property='согласованность набора — ISO/IEC/IEEE 29148 §5.2.6',severity='medium',title='Нужно проверить совместимость связанных требований',rationale=item.reason,block_ids=req.block_ids+others,fragments={bid:short_fragment(store.by_id[bid].text,item.quote) if bid in req.block_ids else '' for bid in req.block_ids+others}))
+            row['promoted']=True;row['pair_candidate']=req.block_ids+others;continue
+        if re.search(r'противореч|несогласован|contradict|inconsisten',item.reason,re.I):
+            row['unresolved_pair_reference']=True;continue
+        if not focused_problem(field,fragment,item.reason):continue
+        row['promoted']=True
         if field=='atomicity' and item.answer=='no' and (not item.quote or not item.second_quote or item.quote==item.second_quote or item.quote not in source or item.second_quote not in source):
             uncertain=True; provider.passport.notes.append('Атомарность не доказана двумя цитатами; оставлена нехватка контекста.')
         label,kind,_=CHECKS[field]
         findings.append(FindingDraft(id=f'A-{len(findings)+1:02d}',scope='requirement',requirement_ids=[rid],category='missing_context' if uncertain else 'defect',kind=kind,
-            property=label+' — ISO/IEC/IEEE 29148 §5.2.5',severity='low' if uncertain else 'medium',title=label+': '+item.reason[:130],rationale=item.reason,block_ids=req.block_ids))
+            property=label+' — ISO/IEC/IEEE 29148 §5.2.5',severity='low' if uncertain or field=='atomicity' else 'medium',title=label+': '+item.reason[:130],rationale=item.reason,block_ids=req.block_ids,
+            fragments={bid:short_fragment(store.by_id[bid].text,item.quote) for bid in req.block_ids}))
     for req in requirements:
         if req.id not in seen: rows.append({'requirement_id':req.id,'field':field,'status':'unknown','explanation':'Ответ модели не получен.','block_ids':req.block_ids,'not_checked':True})
     return Analysis(requirements=original,findings=findings,questions=[],checklist=[]),rows,len(requirements)-len(seen)
@@ -121,9 +132,11 @@ def pair_batch(provider,store,groups):
         if reply.answer in {'no','unknown'} and reply.reason.strip():
             if reply.quote_left not in store.by_id[ids[0]].text or reply.quote_right not in store.by_id[ids[1]].text:
                 provider.repair('Исправлена цитата проверки совместимости: источники подставлены кодом.')
+            from tz_review.precision import short_fragment
             issue=FindingDraft(id=f'P-{len(findings)+1:02d}',scope='set',requirement_ids=[],category='missing_context' if reply.answer=='unknown' else 'defect',kind=reply.kind,
                 property='согласованность набора — ISO/IEC/IEEE 29148 §5.2.6',severity='low' if reply.answer=='unknown' else 'high' if reply.kind=='contradiction' else 'medium',
-                title=reply.reason[:140],rationale=reply.reason,block_ids=ids,common_conditions=reply.common_conditions,scenario=reply.scenario)
+                title=reply.reason[:140],rationale=reply.reason,block_ids=ids,common_conditions=reply.common_conditions,scenario=reply.scenario,
+                fragments={ids[0]:short_fragment(store.by_id[ids[0]].text,reply.quote_left),ids[1]:short_fragment(store.by_id[ids[1]].text,reply.quote_right)})
             findings.append(issue); row['issues']=[issue.model_dump()]
         assessments.append(row)
     return Analysis(requirements=[],findings=findings,questions=[],checklist=[]),assessments

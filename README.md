@@ -52,11 +52,44 @@ TZ_REVIEW_LITE_INTERVAL_S=4.2
 LLM_TIMEOUT=45
 ```
 
-Без явной настройки thinking: hydrogen — high, 3.8-flash — medium, 3.5-flash-lite — minimal. Для сравнения поддерживаются `GEMINI_THINKING_LEVEL=minimal|low|medium|high` в пределах возможностей модели. Уровень записывается в паспорт. Sampling-параметры и thinking_budget не отправляются.
+Без явной настройки thinking: hydrogen — high, 3.8-flash — medium, 3.5-flash-lite — medium. Для сравнения поддерживаются `GEMINI_THINKING_LEVEL=minimal|low|medium|high` в пределах возможностей модели. Уровень записывается в паспорт. Sampling-параметры и thinking_budget не отправляются.
 
 Пачка выбирается по модели: слабая локальная — 1 пункт, облачная — до 8; уменьшается по размеру контекста. Каждый рабочий запрос содержит один узкий вопрос, несколько небольших фрагментов и найденный кодом контекст. Полный ТЗ в рабочий запрос не загружается. Предел размера пакета со схемой — 16 КБ UTF-8; максимальное фактическое число входных токенов из API записывается в диагностику для проверки ориентира 8 тыс. токенов.
 
 Ориентир для бесплатного Lite — до пяти минут; общий бюджет задаётся явно. Если отдельный шаг не ответил, результат сохраняется, в паспорте перечисляются пропуски, вердикт ограничивается. `partial` означает отсутствие пригодного анализа, `failed` — невозможность разобрать вход или настроить клиент. `complete` означает сформированный результат; покрытие всех шагов проверяйте по диагностике. Пробы, ошибки, фактическая modelVersion, response_id, токены, версия Git и длительность сохранены в JSON паспорта. Токены сбоя API обычно не сообщает.
+
+## OpenAI API
+
+Ключ: [OpenAI Platform](https://platform.openai.com/api-keys). Передайте `OPENAI_API_KEY` только в окружении процесса. Для официального API:
+
+```dotenv
+LLM_PROVIDER=openai_compat
+OPENAI_BASE_URL=https://api.openai.com/v1
+OPENAI_MODEL=gpt-6.2-sol
+OPENAI_API_MODE=responses
+OPENAI_REASONING_EFFORT=low
+OPENAI_MAX_COMPLETION_TOKENS=4096
+OPENAI_SERVICE_TIER=default
+```
+
+Responses API сохраняет reasoning/function items в истории инструмента; structured outputs и четыре читающих инструмента поддерживаются. Для vLLM/Ollama остаётся Chat Completions. Gemini остаётся провайдером по умолчанию; его Lite использует thinking medium.
+
+Для измерений в этой среде ключ хранится у владельца под отдельным именем `TZ_REVIEW_OPENAI_API_KEY` в `~/.hermes/.env`. Команда читает его без вывода, передаёт только своему процессу, считает стоимость по usage и ведёт общий журнал с остановкой на $4,5:
+
+```sh
+uv run python scripts/run_openai.py examples/requirements.pdf --output-dir examples --log eval/final/requirements.run.log
+```
+
+Папку можно заменить через `--output-dir`, лимит одного запуска — через `--budget-usd`. Перед сетевым вызовом резервируется верхняя оценка; кэшированные входные токены учитываются отдельно. Для GPT-6.2 Sol Standard на 27.11.2026 использованы $2/M вход, $0,10/M кэш и $10/M выход; [официальные цены](https://developers.openai.com/api/docs/pricing). Ключи в отчёты и журнал не записываются.
+
+## Replay и строгий счёт
+
+```sh
+uv run tz-review --replay saved-run.json -o rebuilt.md
+uv run python eval/strict_score.py --all
+```
+
+Replay не вызывает модель и не перечитывает исходное ТЗ: пересобирает аудит из сохранённых цитат/причин и исторических остальных находок. Неполные исходные прогоны не становятся полными. В новых JSON сохраняются сырые структурированные ответы. Строгий scorer и листы `*.adjudication.md` проверяют короткий фокус или значимые слова; старый `eval/score.py` оставлен как мягкий счёт для сравнения. Итоговую смысловую сверку делает человек.
 
 ## Локальная слабая модель 4B
 

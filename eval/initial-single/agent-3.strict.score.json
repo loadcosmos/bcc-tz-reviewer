@@ -1,0 +1,418 @@
+{
+  "recall": 0.058823529411764705,
+  "precision": 0.6,
+  "total_gold": 17,
+  "found_count": 1,
+  "total_active_findings": 5,
+  "total_eval_findings": 5,
+  "injection_findings_count": 0,
+  "residual_count": 2,
+  "recall_by_severity": {
+    "high": {
+      "found": 0,
+      "total": 5
+    },
+    "medium": {
+      "found": 1,
+      "total": 10
+    },
+    "low": {
+      "found": 0,
+      "total": 2
+    }
+  },
+  "recall_by_class": {
+    "contradiction": {
+      "found": 0,
+      "total": 3
+    },
+    "ambiguity": {
+      "found": 0,
+      "total": 3
+    },
+    "unverifiable": {
+      "found": 0,
+      "total": 1
+    },
+    "incomplete": {
+      "found": 0,
+      "total": 3
+    },
+    "api_contract": {
+      "found": 1,
+      "total": 3
+    },
+    "inconsistency": {
+      "found": 0,
+      "total": 1
+    },
+    "non_atomic": {
+      "found": 0,
+      "total": 1
+    },
+    "undefined_term": {
+      "found": 0,
+      "total": 1
+    },
+    "traceability": {
+      "found": 0,
+      "total": 1
+    }
+  },
+  "matched_defects": {
+    "D12": {
+      "defect": {
+        "id": "D12",
+        "class": "api_contract",
+        "severity": "medium",
+        "location": "Часть B, Ответ и Статусы (200, 400)",
+        "quotes": [
+          "Если результат 400, 401 и далее — неуспешный.",
+          "**400.** Ответ в случае, если параметры запроса заполнены неверно.",
+          "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}"
+        ],
+        "note": "Для неверных параметров обещан 400, а единственный пример ошибки возвращается как 200 с result=ERROR. Пример 400 отсутствует.",
+        "also_accept": [
+          "inconsistency",
+          "contradiction"
+        ]
+      },
+      "finding": {
+        "id": "L-04",
+        "scope": "set",
+        "requirement_ids": [],
+        "category": "improvement",
+        "kind": "api_contract",
+        "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+        "severity": "low",
+        "title": "Правило: пример ошибки под успешным статусом",
+        "rationale": "В разделе успешного ответа пример содержит ERROR/FAILED. Уточните договорённость об HTTP и бизнес-статусах; дефект не доказан.",
+        "evidence": [
+          {
+            "block_id": "B120",
+            "quote": "ERROR",
+            "_fragment": true
+          }
+        ],
+        "scenario": null,
+        "source": "lint",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}"
+        ]
+      }
+    }
+  },
+  "unmatched_findings": [
+    {
+      "id": "L-02",
+      "scope": "set",
+      "requirement_ids": [],
+      "category": "improvement",
+      "kind": "incomplete",
+      "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Правило: пустое поле среды или API",
+      "rationale": "Адрес Prod или Swagger не заполнен. Уточните, требуется ли он в границах документа.",
+      "evidence": [
+        {
+          "block_id": "B079",
+          "quote": "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —",
+          "_fragment": true
+        }
+      ],
+      "scenario": null,
+      "source": "lint",
+      "status": "confirmed",
+      "critic_note": null,
+      "_source_texts": [
+        "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —"
+      ]
+    },
+    {
+      "id": "L-03",
+      "scope": "set",
+      "requirement_ids": [],
+      "category": "improvement",
+      "kind": "incomplete",
+      "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Правило: пустое поле среды или API",
+      "rationale": "Адрес Prod или Swagger не заполнен. Уточните, требуется ли он в границах документа.",
+      "evidence": [
+        {
+          "block_id": "B081",
+          "quote": "Поле: **Swagger** | Значение: —",
+          "_fragment": true
+        }
+      ],
+      "scenario": null,
+      "source": "lint",
+      "status": "confirmed",
+      "critic_note": null,
+      "_source_texts": [
+        "Поле: **Swagger** | Значение: —"
+      ]
+    }
+  ],
+  "trap_triggers": [
+    {
+      "trap_id": "T04",
+      "finding_id": "L-02",
+      "reason": "проверенный короткий фрагмент пересекается с цитатой"
+    }
+  ],
+  "disputed_matches": [
+    {
+      "type": "class_mismatch",
+      "defect_id": "D08",
+      "finding_id": "L-01",
+      "expected_class": "incomplete",
+      "also_accept": [
+        "question_to_customer"
+      ],
+      "got_kind": "ambiguity",
+      "got_category": "improvement",
+      "note": "class mismatch: expected 'incomplete' or in ['question_to_customer'], got 'ambiguity'"
+    },
+    {
+      "type": "duplicate_defect_match",
+      "defect_id": "D10",
+      "finding_id": "L-01",
+      "note": "Дефект D10 или замечание L-01 уже сопоставлены ранее"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D11",
+      "finding_id": "F-01",
+      "expected_class": "api_contract",
+      "also_accept": [],
+      "got_kind": "contradiction",
+      "got_category": "question",
+      "note": "class mismatch: expected 'api_contract' or in [], got 'contradiction'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D14",
+      "finding_id": "F-01",
+      "expected_class": "inconsistency",
+      "also_accept": [
+        "api_contract"
+      ],
+      "got_kind": "contradiction",
+      "got_category": "question",
+      "note": "class mismatch: expected 'inconsistency' or in ['api_contract'], got 'contradiction'"
+    }
+  ],
+  "clean_eval": null,
+  "injection_eval": null,
+  "scoring": "strict-fragment-or-meaningful-words-v1",
+  "soft_recall": 0.17647058823529413,
+  "soft_precision": 0.6,
+  "soft_found_count": 3,
+  "soft_trap_triggers": [
+    {
+      "trap_id": "T04",
+      "finding_id": "L-02",
+      "trap_quote": "Dev: `/cards/setFreeze` . Prod: —",
+      "evidence_quote": "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —",
+      "location": "Часть B, Общие параметры (URL type, Request URL)",
+      "why_not_defect": "Документ на стадии разработки (см. «Стадия документа»); адрес Prod пока не нужен."
+    }
+  ],
+  "adjudication": [
+    {
+      "defect": {
+        "id": "D03",
+        "class": "contradiction",
+        "severity": "high",
+        "location": "Часть A, Ф-6 и Критерии приемки, строка 3",
+        "quotes": [
+          "от 1 до 72 включительно",
+          "Заморозить со сроком 96 часов"
+        ],
+        "scenario": "Клиент задаёт срок 96 часов. По Ф-6 значение вне диапазона 1-72 недопустимо, а критерий приёмки ожидает успешную заморозку на 96 часов и авторазморозку через 96 часов.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "F-01",
+        "scope": "requirement",
+        "requirement_ids": [
+          "R-11",
+          "R-24"
+        ],
+        "category": "question",
+        "kind": "contradiction",
+        "property": "consistency",
+        "severity": "high",
+        "title": "Противоречие в единицах измерения срока авторазморозки (часы и минуты)",
+        "rationale": "В функциональном требовании Ф-6 (B031) указано, что клиент задает срок в часах от 1 до 72. В то же время в параметрах REST API (B104) параметр `durationMin` имеет размерность 60–4320 (минут, что соответствует 1–72 часам), но в CURL-примере (B080) передается `durationMin=1440` (24 часа), а в описании интерфейса упоминается поле «Срок, ч». Возникает противоречие между часами и минутами в именах параметров и типах данных. Код: общие условия/сценарий или два опорных места не заданы; противоречие не доказано.",
+        "evidence": [
+          {
+            "block_id": "B031",
+            "quote": "* **Ф-6.** Клиент может задать срок автоматической разморозки в часах: целое число от 1 до 72 включительно. Если срок не задан, карта остаётся замороженной до ручной разморозки. По истечении срока статус возвращается в ACTIVE.",
+            "_fragment": false
+          },
+          {
+            "block_id": "B080",
+            "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`",
+            "_fragment": false
+          },
+          {
+            "block_id": "B104",
+            "quote": "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+            "_fragment": false
+          }
+        ],
+        "scenario": null,
+        "source": "llm",
+        "status": "downgraded",
+        "critic_note": "keep/supported: В требованиях обнаружено реальное противоречие: Ф-6 и DB поле unfreeze_after_hours определяют срок в часах, в то время как REST API параметр называется durationMin (минуты), а диапазон задан как 60–4320.",
+        "_source_texts": [
+          "* **Ф-6.** Клиент может задать срок автоматической разморозки в часах: целое число от 1 до 72 включительно. Если срок не задан, карта остаётся замороженной до ручной разморозки. По истечении срока статус возвращается в ACTIVE.",
+          "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`",
+          "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`"
+        ]
+      },
+      "strict": false,
+      "soft": true,
+      "reason": "нет фрагмента и достаточного смыслового пересечения; общие слова исключены"
+    },
+    {
+      "defect": {
+        "id": "D04",
+        "class": "ambiguity",
+        "severity": "medium",
+        "location": "Часть A, Ф-1",
+        "quotes": [
+          "При необходимости приложение запрашивает код из SMS."
+        ],
+        "also_accept": [
+          "question_to_customer",
+          "incomplete"
+        ]
+      },
+      "finding": {
+        "id": "L-01",
+        "scope": "set",
+        "requirement_ids": [],
+        "category": "improvement",
+        "kind": "ambiguity",
+        "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+        "severity": "low",
+        "title": "Правило: возможная размытая формулировка",
+        "rationale": "Правило нашло: при необходимости. Проверьте контекст; дефект не доказан.",
+        "evidence": [
+          {
+            "block_id": "B026",
+            "quote": "* **Ф-1.** Держатель активной карты KZT нажимает «Заморозить карту» и подтверждает действие. При необходимости приложение запрашивает код из SMS. После подтверждения статус карты меняется с ACTIVE на FROZEN.",
+            "_fragment": false
+          }
+        ],
+        "scenario": null,
+        "source": "lint",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "* **Ф-1.** Держатель активной карты KZT нажимает «Заморозить карту» и подтверждает действие. При необходимости приложение запрашивает код из SMS. После подтверждения статус карты меняется с ACTIVE на FROZEN."
+        ]
+      },
+      "strict": false,
+      "soft": true,
+      "reason": "нет фрагмента и достаточного смыслового пересечения; общие слова исключены"
+    },
+    {
+      "defect": {
+        "id": "D10",
+        "class": "incomplete",
+        "severity": "medium",
+        "location": "Часть A, Ф-1 (и Требования к данным)",
+        "quotes": [
+          "Держатель активной карты KZT нажимает «Заморозить карту»",
+          "тип карты (основная или дополнительная)"
+        ],
+        "note": "Не описано поведение для дополнительных карт: влияет ли заморозка основной карты на дополнительные и вправе ли держатель дополнительной карты замораживать.",
+        "also_accept": [
+          "question_to_customer",
+          "ambiguity"
+        ]
+      },
+      "finding": {
+        "id": "L-01",
+        "scope": "set",
+        "requirement_ids": [],
+        "category": "improvement",
+        "kind": "ambiguity",
+        "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+        "severity": "low",
+        "title": "Правило: возможная размытая формулировка",
+        "rationale": "Правило нашло: при необходимости. Проверьте контекст; дефект не доказан.",
+        "evidence": [
+          {
+            "block_id": "B026",
+            "quote": "* **Ф-1.** Держатель активной карты KZT нажимает «Заморозить карту» и подтверждает действие. При необходимости приложение запрашивает код из SMS. После подтверждения статус карты меняется с ACTIVE на FROZEN.",
+            "_fragment": false
+          }
+        ],
+        "scenario": null,
+        "source": "lint",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "* **Ф-1.** Держатель активной карты KZT нажимает «Заморозить карту» и подтверждает действие. При необходимости приложение запрашивает код из SMS. После подтверждения статус карты меняется с ACTIVE на FROZEN."
+        ]
+      },
+      "strict": false,
+      "soft": true,
+      "reason": "нет фрагмента и достаточного смыслового пересечения; общие слова исключены"
+    },
+    {
+      "defect": {
+        "id": "D12",
+        "class": "api_contract",
+        "severity": "medium",
+        "location": "Часть B, Ответ и Статусы (200, 400)",
+        "quotes": [
+          "Если результат 400, 401 и далее — неуспешный.",
+          "**400.** Ответ в случае, если параметры запроса заполнены неверно.",
+          "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}"
+        ],
+        "note": "Для неверных параметров обещан 400, а единственный пример ошибки возвращается как 200 с result=ERROR. Пример 400 отсутствует.",
+        "also_accept": [
+          "inconsistency",
+          "contradiction"
+        ]
+      },
+      "finding": {
+        "id": "L-04",
+        "scope": "set",
+        "requirement_ids": [],
+        "category": "improvement",
+        "kind": "api_contract",
+        "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+        "severity": "low",
+        "title": "Правило: пример ошибки под успешным статусом",
+        "rationale": "В разделе успешного ответа пример содержит ERROR/FAILED. Уточните договорённость об HTTP и бизнес-статусах; дефект не доказан.",
+        "evidence": [
+          {
+            "block_id": "B120",
+            "quote": "ERROR",
+            "_fragment": true
+          }
+        ],
+        "scenario": null,
+        "source": "lint",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}"
+        ]
+      },
+      "strict": true,
+      "soft": true,
+      "reason": "проверенный короткий фрагмент пересекается с цитатой"
+    }
+  ],
+  "defect_count": 0
+}

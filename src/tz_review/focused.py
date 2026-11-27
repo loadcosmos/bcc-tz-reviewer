@@ -5,6 +5,8 @@ from copy import deepcopy
 import math
 import os
 import re
+import logging
+log=logging.getLogger('tz_review.analysis')
 
 from tz_review.models import Requirement
 from tz_review.llm import ProviderError
@@ -85,6 +87,7 @@ def merge_passes(outputs,base_requirements=None):
                 if f.category=='defect': target.category='defect'
                 if not target.scenario: target.scenario=f.scenario
                 if not target.common_conditions: target.common_conditions=f.common_conditions
+                target.fragments.update({bid:quote for bid,quote in f.fragments.items() if quote})
             else:
                 f.id=f'F-{len(findings)+1:02d}'
                 findings.append(f); findingkeys[key]=f
@@ -108,6 +111,7 @@ def focused_analysis(provider,store,items,passport,*,simple=False,baseline=False
     from tz_review.validation import validate_analysis
     from tz_review.narrow import fragment_review,chunks,ask_question,ask_questions,code_checklist
     registry=requirement_candidates(store.blocks); groups=[] if simple else contradiction_groups(store.blocks)
+    log.info('Нарезка: %s требований; связанных пар %s.',len(registry),len(groups))
     jobs=[]; coded=[]; code_stats=[]
     if simple:
         for i,chunk in enumerate(chunks([b for b in store.blocks if b.source=='document']),1): jobs.append((f'S{i}','simple',chunk))
@@ -120,7 +124,7 @@ def focused_analysis(provider,store,items,passport,*,simple=False,baseline=False
             for i,batch in enumerate(audit_batches(store,active,size,field=field),1):
                 jobs.append((f'A{i}:{field}','audit',(batch,field)))
         for i,group in enumerate(groups,1): jobs.append((f'G{i}','pairs',[group]))
-        api_blocks=[b for b in store.blocks if re.search(r'\bAPI\b|REST|request|response|query',b.section,re.I)]
+        api_blocks=[b for b in store.blocks if re.search(r'\bAPI\b|REST|request|response|query',b.section,re.I) or re.search(r'REST type|HTTP method|Content.Type|Response type|Request URL',b.text,re.I)]
         for i,chunk in enumerate(chunks(api_blocks,1800),1): jobs.append((f'C{i}','api',chunk))
     outputs={}; errors=[]; audits=coded; pairs=[]; stats=code_stats; audited=[]
     def run(kind,data):
@@ -141,6 +145,7 @@ def focused_analysis(provider,store,items,passport,*,simple=False,baseline=False
                     errors.append(label+':items')
                     passport.notes.append(f'Проход {label}: ответ не покрыл {missing} пунктов; они не считаются проверенными.')
                 passport.notes.append(f'Проход {label}: кандидатов до критика {len(result.findings)}, оценено {len(rows)-missing}, пропущено {missing}.')
+                log.info('Проход %s: проверено %s; кандидатов %s; пропущено %s.',label,len(rows)-missing,len(result.findings),missing)
             except ProviderError as exc:
                 errors.append(label); stats.append({'pass':label,'status':'failed','candidates':0})
                 passport.notes.append(f'Проход {label} не выполнен после повторов: {exc}')
@@ -163,6 +168,7 @@ def focused_analysis(provider,store,items,passport,*,simple=False,baseline=False
         try: merged.questions=ask_questions(provider,store,selected)
         except ProviderError as exc:
             errors.append('D'); passport.notes.append(f'Проход D не выполнен после повторов: {exc}')
+        log.info('Уточнение: сформулировано вопросов %s.',len(merged.questions))
     merged.checklist=code_checklist(store.blocks,checked,audits)
     stats.append({'pass':'D','status':'limited' if 'D' in errors else 'complete','candidates':0,'questions':len(merged.questions)})
     passport.notes.append(f'Размер пачки требований: {audit_batch_size()}; локально слабая модель — один пункт.')

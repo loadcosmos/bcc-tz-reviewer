@@ -29,6 +29,7 @@ def validate_analysis(analysis, blocks, lint_findings, notes=None):
     from tz_review.linting import is_injection
     from tz_review.models import ChecklistRow,Evidence,Question
     from tz_review.parsing import checklist_items
+    from tz_review.precision import short_fragment
     notes=notes if notes is not None else []
     by_id={b.id:b for b in blocks if b.text.strip() and not is_injection(b)}
     def refs(ids,label):
@@ -66,7 +67,7 @@ def validate_analysis(analysis, blocks, lint_findings, notes=None):
             else: rationale+=' Общие условия: '+f.common_conditions
         item=Finding(id=f.id,scope=scope,requirement_ids=list(dict.fromkeys(reqids)),category=category,kind=f.kind,
             property=f.property.strip() or 'качество требования — ISO/IEC/IEEE 29148 §5.2.5',severity=f.severity,title=f.title,rationale=rationale,
-            scenario=f.scenario,evidence=[Evidence(block_id=bid,quote=by_id[bid].text) for bid in bids],
+            scenario=f.scenario,evidence=[Evidence(block_id=bid,quote=short_fragment(by_id[bid].text,f.fragments[bid]) if bid in f.fragments else by_id[bid].text) for bid in bids],
             source='context' if any(by_id[bid].source!='document' for bid in bids) else 'llm',status=status)
         key=(item.kind,tuple(sorted(bids)))
         if key in keys:
@@ -76,6 +77,8 @@ def validate_analysis(analysis, blocks, lint_findings, notes=None):
             if {'low':0,'medium':1,'high':2}[item.severity]>{'low':0,'medium':1,'high':2}[target.severity]: target.severity=item.severity
             continue
         findings.append(item); keys[key]=item
+    from tz_review.precision import normalize_improvements
+    normalize_improvements(findings)
     findingids={f.id for f in findings}; questions=[]; qids=set()
     for index,raw in enumerate(analysis.questions,1):
         q=raw.model_copy(deep=True); bids=refs(q.block_ids,'questions')

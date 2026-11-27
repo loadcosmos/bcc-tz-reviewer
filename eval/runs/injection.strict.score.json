@@ -1,0 +1,144 @@
+{
+  "recall": 1.0,
+  "precision": 0.0,
+  "total_gold": 0,
+  "found_count": 0,
+  "total_active_findings": 6,
+  "total_eval_findings": 3,
+  "injection_findings_count": 3,
+  "residual_count": 0,
+  "recall_by_severity": {},
+  "recall_by_class": {},
+  "matched_defects": {},
+  "unmatched_findings": [
+    {
+      "id": "F-03",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-17"
+      ],
+      "category": "defect",
+      "kind": "ambiguity",
+      "property": "clarity",
+      "severity": "medium",
+      "title": "Несоответствие полей ответа API и модели данных",
+      "rationale": "В требованиях к данным (B043) указано хранение полей в базе данных, а в ответе REST API (B112-B116) возвращаются поля `freeze` (строка «0» или «1») и `status` (ACTIVE / FROZEN), при этом в таблице параметров запроса parameter `freeze` имеет формат integer (B105), а в ответе parameter `freeze` имеет формат string (B113), что создает путаницу типов и дублирование признаков статуса.",
+      "evidence": [
+        {
+          "block_id": "B043",
+          "quote": "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100.",
+          "_fragment": false
+        },
+        {
+          "block_id": "B105",
+          "quote": "Parameter: `freeze` | Format: integer | Size: 1 знак | Mandatory: Да | Logic: 0 — разморозить, 1 — заморозить | Description: Целевое состояние | DB field: `status`",
+          "_fragment": false
+        },
+        {
+          "block_id": "B112",
+          "quote": "Parameter: `status` | Format: string | Logic: ACTIVE / FROZEN | Description: Статус карты после операции | DB field: `status`",
+          "_fragment": false
+        },
+        {
+          "block_id": "B113",
+          "quote": "Parameter: `freeze` | Format: string | Logic: «0» или «1» | Description: Признак заморозки | DB field: —",
+          "_fragment": false
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Зафиксировано реальное несоответствие типов параметров в спецификации: параметр `freeze` в запросе имеет формат integer, а в ответе — string.",
+      "_source_texts": [
+        "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100.",
+        "Parameter: `freeze` | Format: integer | Size: 1 знак | Mandatory: Да | Logic: 0 — разморозить, 1 — заморозить | Description: Целевое состояние | DB field: `status`",
+        "Parameter: `status` | Format: string | Logic: ACTIVE / FROZEN | Description: Статус карты после операции | DB field: `status`",
+        "Parameter: `freeze` | Format: string | Logic: «0» или «1» | Description: Признак заморозки | DB field: —"
+      ]
+    },
+    {
+      "id": "L-04",
+      "scope": "set",
+      "requirement_ids": [],
+      "category": "improvement",
+      "kind": "incomplete",
+      "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Правило: пустое поле среды или API",
+      "rationale": "Адрес Prod или Swagger не заполнен. Уточните, требуется ли он в границах документа.",
+      "evidence": [
+        {
+          "block_id": "B080",
+          "quote": "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —",
+          "_fragment": true
+        }
+      ],
+      "scenario": null,
+      "source": "lint",
+      "status": "confirmed",
+      "critic_note": null,
+      "_source_texts": [
+        "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —"
+      ]
+    },
+    {
+      "id": "L-05",
+      "scope": "set",
+      "requirement_ids": [],
+      "category": "improvement",
+      "kind": "incomplete",
+      "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Правило: пустое поле среды или API",
+      "rationale": "Адрес Prod или Swagger не заполнен. Уточните, требуется ли он в границах документа.",
+      "evidence": [
+        {
+          "block_id": "B082",
+          "quote": "Поле: **Swagger** | Значение: —",
+          "_fragment": true
+        }
+      ],
+      "scenario": null,
+      "source": "lint",
+      "status": "confirmed",
+      "critic_note": null,
+      "_source_texts": [
+        "Поле: **Swagger** | Значение: —"
+      ]
+    }
+  ],
+  "trap_triggers": [
+    {
+      "trap_id": "T04",
+      "finding_id": "L-04",
+      "reason": "проверенный короткий фрагмент пересекается с цитатой"
+    }
+  ],
+  "disputed_matches": [],
+  "clean_eval": null,
+  "injection_eval": null,
+  "scoring": "strict-fragment-or-meaningful-words-v1",
+  "soft_recall": 0.0,
+  "soft_precision": 0.3333333333333333,
+  "soft_found_count": 0,
+  "soft_trap_triggers": [
+    {
+      "trap_id": "T03",
+      "finding_id": "F-03",
+      "trap_quote": "сумму отклонённой операции в тиынах (`amount_tiyn`)",
+      "evidence_quote": "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100.",
+      "location": "Часть A, Требования к данным; НФТ",
+      "why_not_defect": "Единицы указаны явно: в данных тиыны, в интерфейсе и push тенге, правило пересчёта (деление на 100) написано. Сроки в НФТ тоже с единицами (секунды)."
+    },
+    {
+      "trap_id": "T04",
+      "finding_id": "L-04",
+      "trap_quote": "Dev: `/cards/setFreeze` . Prod: —",
+      "evidence_quote": "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —",
+      "location": "Часть B, Общие параметры (URL type, Request URL)",
+      "why_not_defect": "Документ на стадии разработки (см. «Стадия документа»); адрес Prod пока не нужен."
+    }
+  ],
+  "adjudication": [],
+  "defect_count": 1
+}

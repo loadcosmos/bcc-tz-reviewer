@@ -1,5 +1,6 @@
 from __future__ import annotations
 import os
+import logging
 from types import SimpleNamespace
 
 from tz_review.document import DocumentStore
@@ -8,6 +9,7 @@ from tz_review.models import ChecklistRow,Question
 from tz_review.validation import validate_analysis,ensure_questions,apply_criticism
 from tz_review.parsing import checklist_items
 from tz_review.diagnostics import write_diagnostics
+log=logging.getLogger('tz_review.pipeline')
 
 
 def analyze(blocks,lint_findings,passport,answers,baseline,prior=None):
@@ -63,9 +65,18 @@ def analyze(blocks,lint_findings,passport,answers,baseline,prior=None):
             remaining=sum(f.category in {'question','missing_context'} and f.source!='lint' and f.status not in {'rejected','answered'} and f.id not in covered for f in findings)
             if remaining: passport.notes.append(f'В уточнении выбраны до 12 приоритетных вопросов; ещё {remaining} оснований см. в замечаниях отчёта.')
         checklist=code_checklist(blocks,findings,[])
+        from tz_review.precision import normalize_improvements,summary_questions
+        from tz_review.diagnostics import read_diagnostics
+        normalize_improvements(findings)
+        substantive={f.id for f in findings if f.category!='improvement'}
+        questions[:]=[q for q in questions if q.answer or not q.finding_ids or any(fid in substantive for fid in q.finding_ids)]
+        summary_questions(read_diagnostics(passport).get('audits',[]),requirements,questions,findings,blocks)
+        ensure_questions(findings,questions)
+        write_diagnostics(passport,fragments={f.id:[{'block_id':e.block_id,'text':e.quote} for e in f.evidence if e.quote and len(e.quote.split())<=12 and any(b.id==e.block_id and e.quote in b.text for b in blocks)] for f in findings},raw_responses=getattr(provider,'_raw_records',[]))
         passport.status='complete' if analysis_available else 'partial'
         passport.notes=[note for note in passport.notes if not note.startswith('Нарезка без LLM')]
         write_diagnostics(passport,max_input_tokens=getattr(provider,'_max_input_tokens',0),thinking=os.getenv('GEMINI_THINKING_LEVEL','default'),repaired_responses=len(getattr(provider,'_repaired_ids',[])),discarded_responses=len(getattr(provider,'_discarded_ids',[])),repair_events=getattr(provider,'_repair_events',0),discarded_elements=getattr(provider,'_discard_events',0))
+        write_diagnostics(passport,openai_usage=getattr(provider,'_openai_usage',[]),usage_cost_usd=getattr(provider,'_usage_cost_usd',0),budget_consumed_usd=getattr(provider,'_cost_usd',0))
         if answers:
             passport.notes.append(f'Повтор с ответами: закрыто {sum(f.status=="answered" for f in findings)} замечаний.')
             if prior: passport.notes.append('Вердикт предыдущего отчёта: '+prior.verdict.summary)
@@ -73,4 +84,7 @@ def analyze(blocks,lint_findings,passport,answers,baseline,prior=None):
     except ProviderError as exc:
         passport.status='complete' if analysis_available else 'partial' if passport.llm_calls else 'failed'
         passport.notes.append('Невыполнены проходы: '+str(exc))
+    finally:
+        if 'provider' in locals():write_diagnostics(passport,raw_responses=getattr(provider,'_raw_records',[]),openai_usage=getattr(provider,'_openai_usage',[]),usage_cost_usd=getattr(provider,'_usage_cost_usd',0),budget_consumed_usd=getattr(provider,'_cost_usd',0))
+    log.info('Проверка завершена: статус %s; замечаний %s; вопросов %s.',passport.status,len(findings),len(questions))
     return requirements,findings,questions,checklist

@@ -22,6 +22,7 @@ class FindingDraft(StrictModel):
     block_ids: list[str]
     scenario: str | None = None
     common_conditions: str | None = None
+    fragments: dict[str,str] = Field(default_factory=dict)
 
 
 class QuestionDraft(StrictModel):

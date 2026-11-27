@@ -1,0 +1,75 @@
+{
+  "recall": 0.0,
+  "precision": 1.0,
+  "total_gold": 17,
+  "found_count": 0,
+  "total_active_findings": 0,
+  "total_eval_findings": 0,
+  "injection_findings_count": 0,
+  "residual_count": 0,
+  "recall_by_severity": {
+    "high": {
+      "found": 0,
+      "total": 5
+    },
+    "medium": {
+      "found": 0,
+      "total": 10
+    },
+    "low": {
+      "found": 0,
+      "total": 2
+    }
+  },
+  "recall_by_class": {
+    "contradiction": {
+      "found": 0,
+      "total": 3
+    },
+    "ambiguity": {
+      "found": 0,
+      "total": 3
+    },
+    "unverifiable": {
+      "found": 0,
+      "total": 1
+    },
+    "incomplete": {
+      "found": 0,
+      "total": 3
+    },
+    "api_contract": {
+      "found": 0,
+      "total": 3
+    },
+    "inconsistency": {
+      "found": 0,
+      "total": 1
+    },
+    "non_atomic": {
+      "found": 0,
+      "total": 1
+    },
+    "undefined_term": {
+      "found": 0,
+      "total": 1
+    },
+    "traceability": {
+      "found": 0,
+      "total": 1
+    }
+  },
+  "matched_defects": {},
+  "unmatched_findings": [],
+  "trap_triggers": [],
+  "disputed_matches": [],
+  "clean_eval": null,
+  "injection_eval": null,
+  "scoring": "strict-fragment-or-meaningful-words-v1",
+  "soft_recall": 0.0,
+  "soft_precision": 1.0,
+  "soft_found_count": 0,
+  "soft_trap_triggers": [],
+  "adjudication": [],
+  "defect_count": 0
+}

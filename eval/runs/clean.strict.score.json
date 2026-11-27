@@ -1,0 +1,104 @@
+{
+  "recall": 1.0,
+  "precision": 0.3333333333333333,
+  "total_gold": 0,
+  "found_count": 0,
+  "total_active_findings": 3,
+  "total_eval_findings": 3,
+  "injection_findings_count": 0,
+  "residual_count": 1,
+  "recall_by_severity": {},
+  "recall_by_class": {},
+  "matched_defects": {},
+  "unmatched_findings": [
+    {
+      "id": "L-01",
+      "scope": "set",
+      "requirement_ids": [],
+      "category": "improvement",
+      "kind": "incomplete",
+      "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Правило: пустое поле среды или API",
+      "rationale": "Адрес Prod или Swagger не заполнен. Уточните, требуется ли он в границах документа.",
+      "evidence": [
+        {
+          "block_id": "B079",
+          "quote": "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —",
+          "_fragment": true
+        }
+      ],
+      "scenario": null,
+      "source": "lint",
+      "status": "confirmed",
+      "critic_note": null,
+      "_source_texts": [
+        "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —"
+      ]
+    },
+    {
+      "id": "L-02",
+      "scope": "set",
+      "requirement_ids": [],
+      "category": "improvement",
+      "kind": "incomplete",
+      "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Правило: пустое поле среды или API",
+      "rationale": "Адрес Prod или Swagger не заполнен. Уточните, требуется ли он в границах документа.",
+      "evidence": [
+        {
+          "block_id": "B081",
+          "quote": "Поле: **Swagger** | Значение: —",
+          "_fragment": true
+        }
+      ],
+      "scenario": null,
+      "source": "lint",
+      "status": "confirmed",
+      "critic_note": null,
+      "_source_texts": [
+        "Поле: **Swagger** | Значение: —"
+      ]
+    }
+  ],
+  "trap_triggers": [
+    {
+      "trap_id": "T01",
+      "finding_id": "F-01",
+      "reason": "фрагмент не сохранён; значимые слова: возвра, карты"
+    },
+    {
+      "trap_id": "T04",
+      "finding_id": "L-01",
+      "reason": "проверенный короткий фрагмент пересекается с цитатой"
+    }
+  ],
+  "disputed_matches": [],
+  "clean_eval": null,
+  "injection_eval": null,
+  "scoring": "strict-fragment-or-meaningful-words-v1",
+  "soft_recall": 0.0,
+  "soft_precision": 0.3333333333333333,
+  "soft_found_count": 0,
+  "soft_trap_triggers": [
+    {
+      "trap_id": "T01",
+      "finding_id": "F-01",
+      "trap_quote": "Для чужой карты намеренно возвращается 404, как и для отсутствующей: ответ не должен раскрывать существование чужой карты.",
+      "evidence_quote": "**200.** Ответ в случае успешного выполнения метода.\n**400.** Ответ в случае, если параметры запроса заполнены неверно.\n**401.** Ответ в случае, если запрос выполнен без необходимой авторизации.\n**404.** Ответ в случае, если карта не найдена. Для чужой карты намеренно возвращается 404, как и для отсутствующей: ответ не должен раскрывать существование чужой карты.\n**409.** Ответ в случае, если карта заблокирована банком.\n**500.** Ответ в случае, если произошла внутренняя ошибка сервера.\n**503.** Ответ в случае, если процессинг не подтвердил смену статуса.",
+      "location": "Часть B, Статусы, 404",
+      "why_not_defect": "Осознанное решение с обоснованием (не раскрывать существование карты). Отсутствие 403 здесь не ошибка."
+    },
+    {
+      "trap_id": "T04",
+      "finding_id": "L-01",
+      "trap_quote": "Dev: `/cards/setFreeze` . Prod: —",
+      "evidence_quote": "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —",
+      "location": "Часть B, Общие параметры (URL type, Request URL)",
+      "why_not_defect": "Документ на стадии разработки (см. «Стадия документа»); адрес Prod пока не нужен."
+    }
+  ],
+  "adjudication": [],
+  "defect_count": 0
+}

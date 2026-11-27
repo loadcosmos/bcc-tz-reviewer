@@ -79,13 +79,25 @@ def render_markdown(result: ReviewResult) -> str:
             values=[str(row.get(field,{}).get('status','unknown')) for field,_ in fields]
             lines.append('| '+cell(req.id)+' | '+' | '.join(cell(value) for value in values)+' |')
         lines += ['', '`ok` — проблема не выявлена; `issue` — кандидат замечания, решение критика см. ниже; `unknown` — данных или проверки недостаточно; `not_applicable` — вопрос неприменим.']
+        lines += ['', 'Ответы, требующие уточнения (сами по себе не являются дефектами):', '', '| Требование | Проверка | Ответ | Фрагмент | Обоснование |','| --- | --- | --- | --- | --- |']
+        for req in result.requirements:
+            for field,label in fields:
+                answer=audit_by_id.get(req.id,{}).get(field,{})
+                if answer.get('status') not in {'issue','unknown'}:continue
+                from tz_review.precision import short_fragment
+                source=' '.join(by_id[bid].text for bid in req.block_ids if bid in by_id)
+                fragment=answer.get('fragment') or short_fragment(source,answer.get('quote',''))
+                lines.append(f'| {cell(req.doc_id or req.id)} | {cell(label)} | {cell(answer.get("status"))} | {cell(fragment or "не подтверждён")} | {cell(answer.get("explanation","не проверено"))} |')
     lines += ['', '## Проверка набора целиком', '']
     set_findings = [f.id for f in active if f.scope == 'set']
     lines += [safe(', '.join(set_findings)) if set_findings else ('Замечаний к набору не выявлено.' if p.status == 'complete' else 'Полная проверка набора не завершена.')]
     lines += ['', '## Замечания и доказательства', '']
     if not result.findings:
         lines += ['Замечаний нет.']
-    for f in result.findings:
+    improvements=False
+    for f in sorted(result.findings,key=lambda f:f.category=='improvement'):
+        if f.category=='improvement' and not improvements:
+            lines+=['','## Улучшения',''];improvements=True
         lines += [f'### {safe(f.id)}. {safe(f.title)}', '',
                   f'Класс: {safe(labels[f.category])}. Вид: {safe(f.kind)}. Тяжесть: {safe(labels[f.severity])}. Источник: {safe(f.source)}. Статус: {safe(f.status)}.', '',
                   f'Свойство: {safe(f.property)}.', '',safe(f.rationale), '']
@@ -95,7 +107,9 @@ def render_markdown(result: ReviewResult) -> str:
             block = by_id.get(evidence.block_id)
             if block:
                 locator = f'страница {block.page}' if block.page else f'строка/элемент {block.line}'
-                lines += [f'**{safe(block.id)} — {safe(block.source)} — {safe(block.section)} — {safe(locator)}**', '', f'> {safe(block.text)}', '']
+                names=', '.join(r.doc_id or r.id for r in result.requirements if evidence.block_id in r.block_ids)
+                quote=evidence.quote if evidence.quote and len(evidence.quote.split())<=12 and evidence.quote in block.text else ''
+                lines += [f'**{safe(names or block.id)} — {safe(block.id)} — {safe(block.source)} — {safe(locator)}**', '', f'«{safe(quote)}»' if quote else 'Короткий фрагмент не сохранён; полный блок доступен в JSON.', '']
         if f.critic_note:
             lines += [f'Критик: {safe(f.critic_note)}', '']
     lines += ['', '## Вопросы автору', '']

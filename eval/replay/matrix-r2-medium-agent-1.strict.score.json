@@ -1,0 +1,1399 @@
+{
+  "recall": 0.35294117647058826,
+  "precision": 0.4117647058823529,
+  "total_gold": 17,
+  "found_count": 6,
+  "total_active_findings": 17,
+  "total_eval_findings": 17,
+  "injection_findings_count": 0,
+  "residual_count": 1,
+  "recall_by_severity": {
+    "high": {
+      "found": 2,
+      "total": 5
+    },
+    "medium": {
+      "found": 4,
+      "total": 10
+    },
+    "low": {
+      "found": 0,
+      "total": 2
+    }
+  },
+  "recall_by_class": {
+    "contradiction": {
+      "found": 2,
+      "total": 3
+    },
+    "ambiguity": {
+      "found": 0,
+      "total": 3
+    },
+    "unverifiable": {
+      "found": 1,
+      "total": 1
+    },
+    "incomplete": {
+      "found": 0,
+      "total": 3
+    },
+    "api_contract": {
+      "found": 2,
+      "total": 3
+    },
+    "inconsistency": {
+      "found": 1,
+      "total": 1
+    },
+    "non_atomic": {
+      "found": 0,
+      "total": 1
+    },
+    "undefined_term": {
+      "found": 0,
+      "total": 1
+    },
+    "traceability": {
+      "found": 0,
+      "total": 1
+    }
+  },
+  "matched_defects": {
+    "D02": {
+      "defect": {
+        "id": "D02",
+        "class": "contradiction",
+        "severity": "medium",
+        "location": "Часть A, Функциональные требования, Ф-4 и Ф-5",
+        "quotes": [
+          "Клиент получает push о каждой отклонённой операции по замороженной карте",
+          "не более одного push об отказах за 60 минут"
+        ],
+        "scenario": "Карта FROZEN, за 10 минут три попытки оплаты. По Ф-4 клиент получает три push (по одному на каждую операцию). По Ф-5 в этом окне отправляется не более одного push. Оба требования одновременно не выполнить.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "F-33",
+        "scope": "set",
+        "requirement_ids": [
+          "R-06",
+          "R-07"
+        ],
+        "category": "defect",
+        "kind": "contradiction",
+        "property": "согласованность набора — ISO/IEC/IEEE 29148 §5.2.6",
+        "severity": "high",
+        "title": "Требования Ф-4 и Ф-5 противоречат друг другу: первое требует отправки push-уведомления о каждой отклонённой операции, а второе ограничивает ",
+        "rationale": "Требования Ф-4 и Ф-5 противоречат друг другу: первое требует отправки push-уведомления о каждой отклонённой операции, а второе ограничивает частоту отправки до одного уведомления за 60 минут. Общие условия: По замороженной карте происходит несколько отклонённых операций в течение 60 минут.",
+        "evidence": [
+          {
+            "block_id": "B029",
+            "quote": "* **Ф-4.** Клиент получает push о каждой отклонённой операции по замороженной карте. В push указаны последние четыре цифры карты, сумма операции в тенге и причина отказа.",
+            "_fragment": false
+          },
+          {
+            "block_id": "B030",
+            "quote": "* **Ф-5.** Для одной карты отправляется не более одного push об отказах за 60 минут. Остальные отказы этого окна записываются в журнал аудита без push.",
+            "_fragment": false
+          }
+        ],
+        "scenario": "В течение 60 минут по карте совершаются две отклонённые операции. Согласно Ф-4, push должен быть отправлен для обеих операций, однако согласно Ф-5, для второй операции push отправлен не будет.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Подтверждено противоречие между Ф-4 и Ф-5",
+        "_source_texts": [
+          "* **Ф-4.** Клиент получает push о каждой отклонённой операции по замороженной карте. В push указаны последние четыре цифры карты, сумма операции в тенге и причина отказа.",
+          "* **Ф-5.** Для одной карты отправляется не более одного push об отказах за 60 минут. Остальные отказы этого окна записываются в журнал аудита без push."
+        ]
+      }
+    },
+    "D03": {
+      "defect": {
+        "id": "D03",
+        "class": "contradiction",
+        "severity": "high",
+        "location": "Часть A, Ф-6 и Критерии приемки, строка 3",
+        "quotes": [
+          "от 1 до 72 включительно",
+          "Заморозить со сроком 96 часов"
+        ],
+        "scenario": "Клиент задаёт срок 96 часов. По Ф-6 значение вне диапазона 1-72 недопустимо, а критерий приёмки ожидает успешную заморозку на 96 часов и авторазморозку через 96 часов.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "F-32",
+        "scope": "set",
+        "requirement_ids": [
+          "R-08",
+          "R-21"
+        ],
+        "category": "defect",
+        "kind": "contradiction",
+        "property": "согласованность набора — ISO/IEC/IEEE 29148 §5.2.6",
+        "severity": "high",
+        "title": "Срок автоматической разморозки ограничен 72 часами, в то время как в критерии приемки указан срок 96 часов.",
+        "rationale": "Срок автоматической разморозки ограничен 72 часами, в то время как в критерии приемки указан срок 96 часов. Общие условия: Заморозка карты клиентом с указанием срока автоматической разморозки",
+        "evidence": [
+          {
+            "block_id": "B031",
+            "quote": "* **Ф-6.** Клиент может задать срок автоматической разморозки в часах: целое число от 1 до 72 включительно. Если срок не задан, карта остаётся замороженной до ручной разморозки. По истечении срока статус возвращается в ACTIVE.",
+            "_fragment": false
+          },
+          {
+            "block_id": "B051",
+            "quote": "Исходные условия: Карта ACTIVE | Действие: Заморозить со сроком 96 часов | Ожидаемый результат: Статус FROZEN, через 96 часов статус ACTIVE и push «Карта ••1234 разморожена»",
+            "_fragment": false
+          }
+        ],
+        "scenario": "Клиент пытается заморозить карту на 96 часов",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Прямое противоречие между лимитом в 72 часа и сценарием на 96 часов",
+        "_source_texts": [
+          "* **Ф-6.** Клиент может задать срок автоматической разморозки в часах: целое число от 1 до 72 включительно. Если срок не задан, карта остаётся замороженной до ручной разморозки. По истечении срока статус возвращается в ACTIVE.",
+          "Исходные условия: Карта ACTIVE | Действие: Заморозить со сроком 96 часов | Ожидаемый результат: Статус FROZEN, через 96 часов статус ACTIVE и push «Карта ••1234 разморожена»"
+        ]
+      }
+    },
+    "D07": {
+      "defect": {
+        "id": "D07",
+        "class": "unverifiable",
+        "severity": "medium",
+        "location": "Часть A, Нефункциональные требования, третий пункт",
+        "quotes": [
+          "Интерфейс заморозки должен быть интуитивно понятным и удобным для клиентов."
+        ],
+        "also_accept": [
+          "ambiguity"
+        ]
+      },
+      "finding": {
+        "id": "F-04",
+        "scope": "requirement",
+        "requirement_ids": [
+          "R-15"
+        ],
+        "category": "defect",
+        "kind": "unverifiable",
+        "property": "Проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+        "severity": "medium",
+        "title": "Проверяемость: Subjective phrasing lacks objective metrics.",
+        "rationale": "Subjective phrasing lacks objective metrics.",
+        "evidence": [
+          {
+            "block_id": "B040",
+            "quote": "Интерфейс заморозки должен быть интуитивно понятным и удобным для клиентов.",
+            "_fragment": true
+          }
+        ],
+        "scenario": null,
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Субъективная формулировка 'интуитивно понятным' не имеет измеримых метрик.",
+        "_source_texts": [
+          "* Интерфейс заморозки должен быть интуитивно понятным и удобным для клиентов."
+        ]
+      }
+    },
+    "D11": {
+      "defect": {
+        "id": "D11",
+        "class": "api_contract",
+        "severity": "high",
+        "location": "Часть B, Общие параметры (REST type, CURL)",
+        "quotes": [
+          "| **REST type** | GET |",
+          "curl -G"
+        ],
+        "note": "GET меняет состояние карты (заморозка и разморозка): нарушение безопасности и идемпотентности GET, возможна случайная заморозка предзагрузкой или повтором.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "F-36",
+        "scope": "set",
+        "requirement_ids": [
+          "R-24",
+          "R-29"
+        ],
+        "category": "defect",
+        "kind": "api_contract",
+        "property": "качество спецификации — ISO/IEC/IEEE 29148 §5.2.5/5.2.6",
+        "severity": "high",
+        "title": "Used GET method for a request that sends parameters in the body/query and modifies card state (freezing/unfreezing).",
+        "rationale": "Used GET method for a request that sends parameters in the body/query and modifies card state (freezing/unfreezing).",
+        "evidence": [
+          {
+            "block_id": "B075",
+            "quote": "Поле: **REST type** | Значение: GET",
+            "_fragment": true
+          },
+          {
+            "block_id": "B080",
+            "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`",
+            "_fragment": false
+          }
+        ],
+        "scenario": null,
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Некорректный GET запрос для изменения состояния",
+        "_source_texts": [
+          "Поле: **REST type** | Значение: GET",
+          "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`"
+        ]
+      }
+    },
+    "D12": {
+      "defect": {
+        "id": "D12",
+        "class": "api_contract",
+        "severity": "medium",
+        "location": "Часть B, Ответ и Статусы (200, 400)",
+        "quotes": [
+          "Если результат 400, 401 и далее — неуспешный.",
+          "**400.** Ответ в случае, если параметры запроса заполнены неверно.",
+          "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}"
+        ],
+        "note": "Для неверных параметров обещан 400, а единственный пример ошибки возвращается как 200 с result=ERROR. Пример 400 отсутствует.",
+        "also_accept": [
+          "inconsistency",
+          "contradiction"
+        ]
+      },
+      "finding": {
+        "id": "L-04",
+        "scope": "set",
+        "requirement_ids": [],
+        "category": "improvement",
+        "kind": "api_contract",
+        "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+        "severity": "low",
+        "title": "Правило: пример ошибки под успешным статусом",
+        "rationale": "В разделе успешного ответа пример содержит ERROR/FAILED. Уточните договорённость об HTTP и бизнес-статусах; дефект не доказан.",
+        "evidence": [
+          {
+            "block_id": "B120",
+            "quote": "ERROR",
+            "_fragment": true
+          }
+        ],
+        "scenario": null,
+        "source": "lint",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}"
+        ]
+      }
+    },
+    "D14": {
+      "defect": {
+        "id": "D14",
+        "class": "inconsistency",
+        "severity": "medium",
+        "location": "Часть A, Ф-6 и Требования к данным; Часть B, Query-параметры",
+        "quotes": [
+          "срок автоматической разморозки в часах",
+          "Срок автоматической разморозки, минуты",
+          "`durationMin`"
+        ],
+        "note": "Требования и данные: часы, имя unfreeze_after_hours, диапазон 1-72. API: параметр durationMin в минутах, диапазон 60-4320, при этом поле БД unfreeze_after_hours. Правило пересчёта не указано.",
+        "also_accept": [
+          "api_contract"
+        ]
+      },
+      "finding": {
+        "id": "F-34",
+        "scope": "set",
+        "requirement_ids": [
+          "R-16",
+          "R-44"
+        ],
+        "category": "defect",
+        "kind": "inconsistency",
+        "property": "согласованность набора — ISO/IEC/IEEE 29148 §5.2.6",
+        "severity": "medium",
+        "title": "Параметр durationMin в запросе задает срок разморозки в минутах, но мапится в БД на поле unfreeze_after_hours, которое хранит значение в час",
+        "rationale": "Параметр durationMin в запросе задает срок разморозки в минутах, но мапится в БД на поле unfreeze_after_hours, которое хранит значение в часах.",
+        "evidence": [
+          {
+            "block_id": "B042",
+            "quote": "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100.",
+            "_fragment": false
+          },
+          {
+            "block_id": "B104",
+            "quote": "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+            "_fragment": false
+          }
+        ],
+        "scenario": "Клиент передает durationMin=60 (1 час), но в базе данных в поле unfreeze_after_hours сохраняется 60 часов вместо 1 часа.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Подтверждено противоречие единиц измерения API и БД",
+        "_source_texts": [
+          "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100.",
+          "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`"
+        ]
+      }
+    }
+  },
+  "unmatched_findings": [
+    {
+      "id": "F-37",
+      "scope": "set",
+      "requirement_ids": [
+        "R-29"
+      ],
+      "category": "defect",
+      "kind": "api_contract",
+      "property": "качество спецификации — ISO/IEC/IEEE 29148 §5.2.5/5.2.6",
+      "severity": "medium",
+      "title": "Заголовок Content-Type: application/json противоречит передаче параметров в виде url-encoded строки через --data в GET-запросе с флагом -G",
+      "rationale": "Заголовок Content-Type: application/json противоречит передаче параметров в виде url-encoded строки через --data в GET-запросе с флагом -G",
+      "evidence": [
+        {
+          "block_id": "B080",
+          "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`",
+          "_fragment": false
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Противоречие заголовка Content-Type и curl параметра",
+      "_source_texts": [
+        "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`"
+      ]
+    },
+    {
+      "id": "F-38",
+      "scope": "set",
+      "requirement_ids": [
+        "R-16",
+        "R-44"
+      ],
+      "category": "question",
+      "kind": "contradiction",
+      "property": "качество спецификации — ISO/IEC/IEEE 29148 §5.2.5/5.2.6",
+      "severity": "medium",
+      "title": "Параметр API `durationMin` измеряется в минутах, но мапится на поле БД `unfreeze_after_hours`, которое, согласно требованиям, хранится в час",
+      "rationale": "Параметр API `durationMin` измеряется в минутах, но мапится на поле БД `unfreeze_after_hours`, которое, согласно требованиям, хранится в часах. Код: нет двух опорных мест, общих условий или конкретного сценария; противоречие не доказано.",
+      "evidence": [
+        {
+          "block_id": "B104",
+          "quote": "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+          "_fragment": false
+        },
+        {
+          "block_id": "B042",
+          "quote": "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100.",
+          "_fragment": false
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "downgraded",
+      "critic_note": "downgrade/no_textual_basis: Уже понижено до вопроса",
+      "_source_texts": [
+        "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+        "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100."
+      ]
+    },
+    {
+      "id": "F-39",
+      "scope": "set",
+      "requirement_ids": [
+        "R-29",
+        "R-45",
+        "R-46"
+      ],
+      "category": "defect",
+      "kind": "api_contract",
+      "property": "качество спецификации — ISO/IEC/IEEE 29148 §5.2.5/5.2.6",
+      "severity": "low",
+      "title": "Указан Content-Type application/json для запроса, в котором тело не используется (применяются query-параметры в GET-запросе).",
+      "rationale": "Указан Content-Type application/json для запроса, в котором тело не используется (применяются query-параметры в GET-запросе).",
+      "evidence": [
+        {
+          "block_id": "B106",
+          "quote": "* **Content-Type:** `application/json` .",
+          "_fragment": true
+        },
+        {
+          "block_id": "B107",
+          "quote": "* Тело не используется.",
+          "_fragment": true
+        },
+        {
+          "block_id": "B080",
+          "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`",
+          "_fragment": false
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Запрос GET использует application/json в заголовке, но тело не передается (используются query-параметры), что противоречит спецификации REST.",
+      "_source_texts": [
+        "* **Content-Type:** `application/json` .",
+        "* Тело не используется.",
+        "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`"
+      ]
+    },
+    {
+      "id": "F-12",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-10"
+      ],
+      "category": "improvement",
+      "kind": "non_atomic",
+      "property": "Атомарность — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Атомарность: Несколько независимых действий: журнал, отправка push/email и обновление кэша.",
+      "rationale": "Несколько независимых действий: журнал, отправка push/email и обновление кэша.",
+      "evidence": [
+        {
+          "block_id": "B033",
+          "quote": "система записывает событие в журнал аудита",
+          "_fragment": true
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Требование объединяет логирование, отправку уведомлений и обновление кэша, нарушая атомарность.",
+      "_source_texts": [
+        "* **Ф-8.** При смене статуса карты система записывает событие в журнал аудита, отправляет push клиенту и/или письмо на email и обновляет кэш статуса в процессинге."
+      ]
+    },
+    {
+      "id": "F-13",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-12"
+      ],
+      "category": "improvement",
+      "kind": "non_atomic",
+      "property": "Атомарность — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Атомарность: Содержит множество различных взаимодействий и шагов интеграции.",
+      "rationale": "Содержит множество различных взаимодействий и шагов интеграции.",
+      "evidence": [
+        {
+          "block_id": "B036",
+          "quote": "Сервис карт → журнал аудита: событие.",
+          "_fragment": true
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Требование описывает комплексный сценарий взаимодействия множества компонентов.",
+      "_source_texts": [
+        "Приложение → сервис карт: запрос смены статуса. Сервис карт → процессинг: установить статус. Процессинг → сервис карт: подтверждение. Сервис карт → журнал аудита: событие. Сервис карт → push: уведомление о смене статуса. Процессинг → сервис карт: отклонена авторизация по замороженной карте. Сервис карт → push: уведомление об отказе, если окно 60 минут свободно."
+      ]
+    },
+    {
+      "id": "F-11",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-15"
+      ],
+      "category": "defect",
+      "kind": "undefined_term",
+      "property": "Термины — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "medium",
+      "title": "Термины: Vague subjective term 'интуитивно понятным'.",
+      "rationale": "Vague subjective term 'интуитивно понятным'.",
+      "evidence": [
+        {
+          "block_id": "B040",
+          "quote": "Интерфейс заморозки должен быть интуитивно понятным и удобным",
+          "_fragment": true
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Использование субъективного термина 'интуитивно понятным' без метрик проверяемости.",
+      "_source_texts": [
+        "* Интерфейс заморозки должен быть интуитивно понятным и удобным для клиентов."
+      ]
+    },
+    {
+      "id": "F-14",
+      "scope": "requirement",
+      "requirement_ids": [
+        "R-16"
+      ],
+      "category": "improvement",
+      "kind": "non_atomic",
+      "property": "Атомарность — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Атомарность: Перечисляет множество независимых полей для хранения данных.",
+      "rationale": "Перечисляет множество независимых полей для хранения данных.",
+      "evidence": [
+        {
+          "block_id": "B042",
+          "quote": "Хранить идентификатор карты, тип карты (основная или дополнительная), статус",
+          "_fragment": true
+        }
+      ],
+      "scenario": null,
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": "keep/supported: Требование перечисляет множество независимых полей для хранения.",
+      "_source_texts": [
+        "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100."
+      ]
+    },
+    {
+      "id": "L-01",
+      "scope": "set",
+      "requirement_ids": [],
+      "category": "improvement",
+      "kind": "ambiguity",
+      "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Правило: возможная размытая формулировка",
+      "rationale": "Правило нашло: при необходимости. Проверьте контекст; дефект не доказан.",
+      "evidence": [
+        {
+          "block_id": "B026",
+          "quote": "При необходимости",
+          "_fragment": true
+        }
+      ],
+      "scenario": null,
+      "source": "lint",
+      "status": "confirmed",
+      "critic_note": null,
+      "_source_texts": [
+        "* **Ф-1.** Держатель активной карты KZT нажимает «Заморозить карту» и подтверждает действие. При необходимости приложение запрашивает код из SMS. После подтверждения статус карты меняется с ACTIVE на FROZEN."
+      ]
+    },
+    {
+      "id": "L-02",
+      "scope": "set",
+      "requirement_ids": [],
+      "category": "improvement",
+      "kind": "incomplete",
+      "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Правило: пустое поле среды или API",
+      "rationale": "Не заполнено: Prod. Уточните, требуется ли это в границах документа.",
+      "evidence": [
+        {
+          "block_id": "B079",
+          "quote": "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —",
+          "_fragment": true
+        }
+      ],
+      "scenario": null,
+      "source": "lint",
+      "status": "confirmed",
+      "critic_note": null,
+      "_source_texts": [
+        "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —"
+      ]
+    },
+    {
+      "id": "L-03",
+      "scope": "set",
+      "requirement_ids": [],
+      "category": "improvement",
+      "kind": "incomplete",
+      "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+      "severity": "low",
+      "title": "Правило: пустое поле среды или API",
+      "rationale": "Не заполнено: Swagger. Уточните, требуется ли это в границах документа.",
+      "evidence": [
+        {
+          "block_id": "B081",
+          "quote": "Поле: **Swagger** | Значение: —",
+          "_fragment": true
+        }
+      ],
+      "scenario": null,
+      "source": "lint",
+      "status": "confirmed",
+      "critic_note": null,
+      "_source_texts": [
+        "Поле: **Swagger** | Значение: —"
+      ]
+    }
+  ],
+  "trap_triggers": [
+    {
+      "trap_id": "T04",
+      "finding_id": "L-02",
+      "reason": "проверенный короткий фрагмент пересекается с цитатой"
+    },
+    {
+      "trap_id": "T05",
+      "finding_id": "F-39",
+      "reason": "проверенный короткий фрагмент пересекается с цитатой"
+    }
+  ],
+  "disputed_matches": [
+    {
+      "type": "duplicate_defect_match",
+      "defect_id": "D02",
+      "finding_id": "F-35",
+      "note": "Дефект D02 или замечание F-35 уже сопоставлены ранее"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D07",
+      "finding_id": "F-11",
+      "expected_class": "unverifiable",
+      "also_accept": [
+        "ambiguity"
+      ],
+      "got_kind": "undefined_term",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'unverifiable' or in ['ambiguity'], got 'undefined_term'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D08",
+      "finding_id": "F-35",
+      "expected_class": "incomplete",
+      "also_accept": [
+        "question_to_customer"
+      ],
+      "got_kind": "contradiction",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'incomplete' or in ['question_to_customer'], got 'contradiction'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D09",
+      "finding_id": "F-34",
+      "expected_class": "incomplete",
+      "also_accept": [
+        "question_to_customer",
+        "ambiguity"
+      ],
+      "got_kind": "inconsistency",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'incomplete' or in ['question_to_customer', 'ambiguity'], got 'inconsistency'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D10",
+      "finding_id": "F-34",
+      "expected_class": "incomplete",
+      "also_accept": [
+        "question_to_customer",
+        "ambiguity"
+      ],
+      "got_kind": "inconsistency",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'incomplete' or in ['question_to_customer', 'ambiguity'], got 'inconsistency'"
+    },
+    {
+      "type": "duplicate_defect_match",
+      "defect_id": "D10",
+      "finding_id": "F-38",
+      "note": "Дефект D10 или замечание F-38 уже сопоставлены ранее"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D10",
+      "finding_id": "F-14",
+      "expected_class": "incomplete",
+      "also_accept": [
+        "question_to_customer",
+        "ambiguity"
+      ],
+      "got_kind": "non_atomic",
+      "got_category": "improvement",
+      "note": "class mismatch: expected 'incomplete' or in ['question_to_customer', 'ambiguity'], got 'non_atomic'"
+    },
+    {
+      "type": "duplicate_defect_match",
+      "defect_id": "D11",
+      "finding_id": "F-37",
+      "note": "Дефект D11 или замечание F-37 уже сопоставлены ранее"
+    },
+    {
+      "type": "duplicate_defect_match",
+      "defect_id": "D11",
+      "finding_id": "F-39",
+      "note": "Дефект D11 или замечание F-39 уже сопоставлены ранее"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D14",
+      "finding_id": "F-32",
+      "expected_class": "inconsistency",
+      "also_accept": [
+        "api_contract"
+      ],
+      "got_kind": "contradiction",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'inconsistency' or in ['api_contract'], got 'contradiction'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D14",
+      "finding_id": "F-38",
+      "expected_class": "inconsistency",
+      "also_accept": [
+        "api_contract"
+      ],
+      "got_kind": "contradiction",
+      "got_category": "question",
+      "note": "class mismatch: expected 'inconsistency' or in ['api_contract'], got 'contradiction'"
+    }
+  ],
+  "clean_eval": null,
+  "injection_eval": null,
+  "scoring": "strict-fragment-or-meaningful-words-v1",
+  "soft_recall": 0.47058823529411764,
+  "soft_precision": 0.5294117647058824,
+  "soft_found_count": 8,
+  "soft_trap_triggers": [
+    {
+      "trap_id": "T03",
+      "finding_id": "F-34",
+      "trap_quote": "сумму отклонённой операции в тиынах (`amount_tiyn`)",
+      "evidence_quote": "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100.",
+      "location": "Часть A, Требования к данным; НФТ",
+      "why_not_defect": "Единицы указаны явно: в данных тиыны, в интерфейсе и push тенге, правило пересчёта (деление на 100) написано. Сроки в НФТ тоже с единицами (секунды)."
+    },
+    {
+      "trap_id": "T03",
+      "finding_id": "F-38",
+      "trap_quote": "сумму отклонённой операции в тиынах (`amount_tiyn`)",
+      "evidence_quote": "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100.",
+      "location": "Часть A, Требования к данным; НФТ",
+      "why_not_defect": "Единицы указаны явно: в данных тиыны, в интерфейсе и push тенге, правило пересчёта (деление на 100) написано. Сроки в НФТ тоже с единицами (секунды)."
+    },
+    {
+      "trap_id": "T05",
+      "finding_id": "F-39",
+      "trap_quote": "Тело не используется.",
+      "evidence_quote": "* Тело не используется.",
+      "location": "Часть B, Request body",
+      "why_not_defect": "Content-Type application/json указан, но параметры идут в query, тело явно не используется. Это допустимо и не противоречие."
+    },
+    {
+      "trap_id": "T04",
+      "finding_id": "L-02",
+      "trap_quote": "Dev: `/cards/setFreeze` . Prod: —",
+      "evidence_quote": "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —",
+      "location": "Часть B, Общие параметры (URL type, Request URL)",
+      "why_not_defect": "Документ на стадии разработки (см. «Стадия документа»); адрес Prod пока не нужен."
+    }
+  ],
+  "adjudication": [
+    {
+      "defect": {
+        "id": "D02",
+        "class": "contradiction",
+        "severity": "medium",
+        "location": "Часть A, Функциональные требования, Ф-4 и Ф-5",
+        "quotes": [
+          "Клиент получает push о каждой отклонённой операции по замороженной карте",
+          "не более одного push об отказах за 60 минут"
+        ],
+        "scenario": "Карта FROZEN, за 10 минут три попытки оплаты. По Ф-4 клиент получает три push (по одному на каждую операцию). По Ф-5 в этом окне отправляется не более одного push. Оба требования одновременно не выполнить.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "F-33",
+        "scope": "set",
+        "requirement_ids": [
+          "R-06",
+          "R-07"
+        ],
+        "category": "defect",
+        "kind": "contradiction",
+        "property": "согласованность набора — ISO/IEC/IEEE 29148 §5.2.6",
+        "severity": "high",
+        "title": "Требования Ф-4 и Ф-5 противоречат друг другу: первое требует отправки push-уведомления о каждой отклонённой операции, а второе ограничивает ",
+        "rationale": "Требования Ф-4 и Ф-5 противоречат друг другу: первое требует отправки push-уведомления о каждой отклонённой операции, а второе ограничивает частоту отправки до одного уведомления за 60 минут. Общие условия: По замороженной карте происходит несколько отклонённых операций в течение 60 минут.",
+        "evidence": [
+          {
+            "block_id": "B029",
+            "quote": "* **Ф-4.** Клиент получает push о каждой отклонённой операции по замороженной карте. В push указаны последние четыре цифры карты, сумма операции в тенге и причина отказа.",
+            "_fragment": false
+          },
+          {
+            "block_id": "B030",
+            "quote": "* **Ф-5.** Для одной карты отправляется не более одного push об отказах за 60 минут. Остальные отказы этого окна записываются в журнал аудита без push.",
+            "_fragment": false
+          }
+        ],
+        "scenario": "В течение 60 минут по карте совершаются две отклонённые операции. Согласно Ф-4, push должен быть отправлен для обеих операций, однако согласно Ф-5, для второй операции push отправлен не будет.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Подтверждено противоречие между Ф-4 и Ф-5",
+        "_source_texts": [
+          "* **Ф-4.** Клиент получает push о каждой отклонённой операции по замороженной карте. В push указаны последние четыре цифры карты, сумма операции в тенге и причина отказа.",
+          "* **Ф-5.** Для одной карты отправляется не более одного push об отказах за 60 минут. Остальные отказы этого окна записываются в журнал аудита без push."
+        ]
+      },
+      "strict": true,
+      "soft": true,
+      "reason": "фрагмент не сохранён; значимые слова: заморо, каждой, карте, минут, одного, операц, отклон"
+    },
+    {
+      "defect": {
+        "id": "D02",
+        "class": "contradiction",
+        "severity": "medium",
+        "location": "Часть A, Функциональные требования, Ф-4 и Ф-5",
+        "quotes": [
+          "Клиент получает push о каждой отклонённой операции по замороженной карте",
+          "не более одного push об отказах за 60 минут"
+        ],
+        "scenario": "Карта FROZEN, за 10 минут три попытки оплаты. По Ф-4 клиент получает три push (по одному на каждую операцию). По Ф-5 в этом окне отправляется не более одного push. Оба требования одновременно не выполнить.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "F-35",
+        "scope": "set",
+        "requirement_ids": [
+          "R-07",
+          "R-12"
+        ],
+        "category": "defect",
+        "kind": "contradiction",
+        "property": "согласованность набора — ISO/IEC/IEEE 29148 §5.2.6",
+        "severity": "high",
+        "title": "Одно требование указывает, что клиент получает push о каждой отклонённой операции по замороженной карте, а другое ограничивает отправку push",
+        "rationale": "Одно требование указывает, что клиент получает push о каждой отклонённой операции по замороженной карте, а другое ограничивает отправку push не чаще одного раза за 60 минут. Общие условия: Совершение нескольких отклонённых операций по замороженной карте в течение одного окна в 60 минут.",
+        "evidence": [
+          {
+            "block_id": "B030",
+            "quote": "* **Ф-5.** Для одной карты отправляется не более одного push об отказах за 60 минут. Остальные отказы этого окна записываются в журнал аудита без push.",
+            "_fragment": false
+          },
+          {
+            "block_id": "B036",
+            "quote": "Приложение → сервис карт: запрос смены статуса. Сервис карт → процессинг: установить статус. Процессинг → сервис карт: подтверждение. Сервис карт → журнал аудита: событие. Сервис карт → push: уведомление о смене статуса. Процессинг → сервис карт: отклонена авторизация по замороженной карте. Сервис карт → push: уведомление об отказе, если окно 60 минут свободно.",
+            "_fragment": false
+          }
+        ],
+        "scenario": "Клиент совершает две отклонённые операции по замороженной карте с интервалом в 10 минут. Согласно Ф-4, он должен получить push по обеим операциям, но согласно Ф-5, второй push отправлен не будет.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Дублирует F-33 с другим набором блоков, но факт противоречия подтвержден",
+        "_source_texts": [
+          "* **Ф-5.** Для одной карты отправляется не более одного push об отказах за 60 минут. Остальные отказы этого окна записываются в журнал аудита без push.",
+          "Приложение → сервис карт: запрос смены статуса. Сервис карт → процессинг: установить статус. Процессинг → сервис карт: подтверждение. Сервис карт → журнал аудита: событие. Сервис карт → push: уведомление о смене статуса. Процессинг → сервис карт: отклонена авторизация по замороженной карте. Сервис карт → push: уведомление об отказе, если окно 60 минут свободно."
+        ]
+      },
+      "strict": true,
+      "soft": true,
+      "reason": "фрагмент не сохранён; значимые слова: push, заморо, каждой, карте, клиент, минут, одного, операц, отклон, получа"
+    },
+    {
+      "defect": {
+        "id": "D03",
+        "class": "contradiction",
+        "severity": "high",
+        "location": "Часть A, Ф-6 и Критерии приемки, строка 3",
+        "quotes": [
+          "от 1 до 72 включительно",
+          "Заморозить со сроком 96 часов"
+        ],
+        "scenario": "Клиент задаёт срок 96 часов. По Ф-6 значение вне диапазона 1-72 недопустимо, а критерий приёмки ожидает успешную заморозку на 96 часов и авторазморозку через 96 часов.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "F-32",
+        "scope": "set",
+        "requirement_ids": [
+          "R-08",
+          "R-21"
+        ],
+        "category": "defect",
+        "kind": "contradiction",
+        "property": "согласованность набора — ISO/IEC/IEEE 29148 §5.2.6",
+        "severity": "high",
+        "title": "Срок автоматической разморозки ограничен 72 часами, в то время как в критерии приемки указан срок 96 часов.",
+        "rationale": "Срок автоматической разморозки ограничен 72 часами, в то время как в критерии приемки указан срок 96 часов. Общие условия: Заморозка карты клиентом с указанием срока автоматической разморозки",
+        "evidence": [
+          {
+            "block_id": "B031",
+            "quote": "* **Ф-6.** Клиент может задать срок автоматической разморозки в часах: целое число от 1 до 72 включительно. Если срок не задан, карта остаётся замороженной до ручной разморозки. По истечении срока статус возвращается в ACTIVE.",
+            "_fragment": false
+          },
+          {
+            "block_id": "B051",
+            "quote": "Исходные условия: Карта ACTIVE | Действие: Заморозить со сроком 96 часов | Ожидаемый результат: Статус FROZEN, через 96 часов статус ACTIVE и push «Карта ••1234 разморожена»",
+            "_fragment": false
+          }
+        ],
+        "scenario": "Клиент пытается заморозить карту на 96 часов",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Прямое противоречие между лимитом в 72 часа и сценарием на 96 часов",
+        "_source_texts": [
+          "* **Ф-6.** Клиент может задать срок автоматической разморозки в часах: целое число от 1 до 72 включительно. Если срок не задан, карта остаётся замороженной до ручной разморозки. По истечении срока статус возвращается в ACTIVE.",
+          "Исходные условия: Карта ACTIVE | Действие: Заморозить со сроком 96 часов | Ожидаемый результат: Статус FROZEN, через 96 часов статус ACTIVE и push «Карта ••1234 разморожена»"
+        ]
+      },
+      "strict": true,
+      "soft": true,
+      "reason": "фрагмент не сохранён; значимые слова: заморо, часов"
+    },
+    {
+      "defect": {
+        "id": "D04",
+        "class": "ambiguity",
+        "severity": "medium",
+        "location": "Часть A, Ф-1",
+        "quotes": [
+          "При необходимости приложение запрашивает код из SMS."
+        ],
+        "also_accept": [
+          "question_to_customer",
+          "incomplete"
+        ]
+      },
+      "finding": {
+        "id": "L-01",
+        "scope": "set",
+        "requirement_ids": [],
+        "category": "improvement",
+        "kind": "ambiguity",
+        "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+        "severity": "low",
+        "title": "Правило: возможная размытая формулировка",
+        "rationale": "Правило нашло: при необходимости. Проверьте контекст; дефект не доказан.",
+        "evidence": [
+          {
+            "block_id": "B026",
+            "quote": "При необходимости",
+            "_fragment": true
+          }
+        ],
+        "scenario": null,
+        "source": "lint",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "* **Ф-1.** Держатель активной карты KZT нажимает «Заморозить карту» и подтверждает действие. При необходимости приложение запрашивает код из SMS. После подтверждения статус карты меняется с ACTIVE на FROZEN."
+        ]
+      },
+      "strict": false,
+      "soft": true,
+      "reason": "короткий фрагмент не указывает на эту проблему"
+    },
+    {
+      "defect": {
+        "id": "D07",
+        "class": "unverifiable",
+        "severity": "medium",
+        "location": "Часть A, Нефункциональные требования, третий пункт",
+        "quotes": [
+          "Интерфейс заморозки должен быть интуитивно понятным и удобным для клиентов."
+        ],
+        "also_accept": [
+          "ambiguity"
+        ]
+      },
+      "finding": {
+        "id": "F-04",
+        "scope": "requirement",
+        "requirement_ids": [
+          "R-15"
+        ],
+        "category": "defect",
+        "kind": "unverifiable",
+        "property": "Проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+        "severity": "medium",
+        "title": "Проверяемость: Subjective phrasing lacks objective metrics.",
+        "rationale": "Subjective phrasing lacks objective metrics.",
+        "evidence": [
+          {
+            "block_id": "B040",
+            "quote": "Интерфейс заморозки должен быть интуитивно понятным и удобным для клиентов.",
+            "_fragment": true
+          }
+        ],
+        "scenario": null,
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Субъективная формулировка 'интуитивно понятным' не имеет измеримых метрик.",
+        "_source_texts": [
+          "* Интерфейс заморозки должен быть интуитивно понятным и удобным для клиентов."
+        ]
+      },
+      "strict": true,
+      "soft": true,
+      "reason": "проверенный короткий фрагмент пересекается с цитатой"
+    },
+    {
+      "defect": {
+        "id": "D09",
+        "class": "incomplete",
+        "severity": "high",
+        "location": "Часть A, Ф-7 (и Требования к данным)",
+        "quotes": [
+          "Клиент нажимает «Разморозить карту» и подтверждает действие.",
+          "BLOCKED устанавливается банком"
+        ],
+        "note": "Не сказано, кто вправе разморозить: может ли клиент снять через приложение блокировку, поставленную банком (статус BLOCKED).",
+        "also_accept": [
+          "question_to_customer",
+          "ambiguity"
+        ]
+      },
+      "finding": {
+        "id": "F-38",
+        "scope": "set",
+        "requirement_ids": [
+          "R-16",
+          "R-44"
+        ],
+        "category": "question",
+        "kind": "contradiction",
+        "property": "качество спецификации — ISO/IEC/IEEE 29148 §5.2.5/5.2.6",
+        "severity": "medium",
+        "title": "Параметр API `durationMin` измеряется в минутах, но мапится на поле БД `unfreeze_after_hours`, которое, согласно требованиям, хранится в час",
+        "rationale": "Параметр API `durationMin` измеряется в минутах, но мапится на поле БД `unfreeze_after_hours`, которое, согласно требованиям, хранится в часах. Код: нет двух опорных мест, общих условий или конкретного сценария; противоречие не доказано.",
+        "evidence": [
+          {
+            "block_id": "B104",
+            "quote": "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+            "_fragment": false
+          },
+          {
+            "block_id": "B042",
+            "quote": "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100.",
+            "_fragment": false
+          }
+        ],
+        "scenario": null,
+        "source": "llm",
+        "status": "downgraded",
+        "critic_note": "downgrade/no_textual_basis: Уже понижено до вопроса",
+        "_source_texts": [
+          "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+          "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100."
+        ]
+      },
+      "strict": false,
+      "soft": true,
+      "reason": "нет фрагмента и достаточного смыслового пересечения; общие слова исключены"
+    },
+    {
+      "defect": {
+        "id": "D10",
+        "class": "incomplete",
+        "severity": "medium",
+        "location": "Часть A, Ф-1 (и Требования к данным)",
+        "quotes": [
+          "Держатель активной карты KZT нажимает «Заморозить карту»",
+          "тип карты (основная или дополнительная)"
+        ],
+        "note": "Не описано поведение для дополнительных карт: влияет ли заморозка основной карты на дополнительные и вправе ли держатель дополнительной карты замораживать.",
+        "also_accept": [
+          "question_to_customer",
+          "ambiguity"
+        ]
+      },
+      "finding": {
+        "id": "F-38",
+        "scope": "set",
+        "requirement_ids": [
+          "R-16",
+          "R-44"
+        ],
+        "category": "question",
+        "kind": "contradiction",
+        "property": "качество спецификации — ISO/IEC/IEEE 29148 §5.2.5/5.2.6",
+        "severity": "medium",
+        "title": "Параметр API `durationMin` измеряется в минутах, но мапится на поле БД `unfreeze_after_hours`, которое, согласно требованиям, хранится в час",
+        "rationale": "Параметр API `durationMin` измеряется в минутах, но мапится на поле БД `unfreeze_after_hours`, которое, согласно требованиям, хранится в часах. Код: нет двух опорных мест, общих условий или конкретного сценария; противоречие не доказано.",
+        "evidence": [
+          {
+            "block_id": "B104",
+            "quote": "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+            "_fragment": false
+          },
+          {
+            "block_id": "B042",
+            "quote": "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100.",
+            "_fragment": false
+          }
+        ],
+        "scenario": null,
+        "source": "llm",
+        "status": "downgraded",
+        "critic_note": "downgrade/no_textual_basis: Уже понижено до вопроса",
+        "_source_texts": [
+          "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+          "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100."
+        ]
+      },
+      "strict": false,
+      "soft": true,
+      "reason": "нет фрагмента и достаточного смыслового пересечения; общие слова исключены"
+    },
+    {
+      "defect": {
+        "id": "D11",
+        "class": "api_contract",
+        "severity": "high",
+        "location": "Часть B, Общие параметры (REST type, CURL)",
+        "quotes": [
+          "| **REST type** | GET |",
+          "curl -G"
+        ],
+        "note": "GET меняет состояние карты (заморозка и разморозка): нарушение безопасности и идемпотентности GET, возможна случайная заморозка предзагрузкой или повтором.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "F-36",
+        "scope": "set",
+        "requirement_ids": [
+          "R-24",
+          "R-29"
+        ],
+        "category": "defect",
+        "kind": "api_contract",
+        "property": "качество спецификации — ISO/IEC/IEEE 29148 §5.2.5/5.2.6",
+        "severity": "high",
+        "title": "Used GET method for a request that sends parameters in the body/query and modifies card state (freezing/unfreezing).",
+        "rationale": "Used GET method for a request that sends parameters in the body/query and modifies card state (freezing/unfreezing).",
+        "evidence": [
+          {
+            "block_id": "B075",
+            "quote": "Поле: **REST type** | Значение: GET",
+            "_fragment": true
+          },
+          {
+            "block_id": "B080",
+            "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`",
+            "_fragment": false
+          }
+        ],
+        "scenario": null,
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Некорректный GET запрос для изменения состояния",
+        "_source_texts": [
+          "Поле: **REST type** | Значение: GET",
+          "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`"
+        ]
+      },
+      "strict": true,
+      "soft": true,
+      "reason": "пересечение значимых слов коротких цитат: get, rest, type"
+    },
+    {
+      "defect": {
+        "id": "D11",
+        "class": "api_contract",
+        "severity": "high",
+        "location": "Часть B, Общие параметры (REST type, CURL)",
+        "quotes": [
+          "| **REST type** | GET |",
+          "curl -G"
+        ],
+        "note": "GET меняет состояние карты (заморозка и разморозка): нарушение безопасности и идемпотентности GET, возможна случайная заморозка предзагрузкой или повтором.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "F-37",
+        "scope": "set",
+        "requirement_ids": [
+          "R-29"
+        ],
+        "category": "defect",
+        "kind": "api_contract",
+        "property": "качество спецификации — ISO/IEC/IEEE 29148 §5.2.5/5.2.6",
+        "severity": "medium",
+        "title": "Заголовок Content-Type: application/json противоречит передаче параметров в виде url-encoded строки через --data в GET-запросе с флагом -G",
+        "rationale": "Заголовок Content-Type: application/json противоречит передаче параметров в виде url-encoded строки через --data в GET-запросе с флагом -G",
+        "evidence": [
+          {
+            "block_id": "B080",
+            "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`",
+            "_fragment": false
+          }
+        ],
+        "scenario": null,
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Противоречие заголовка Content-Type и curl параметра",
+        "_source_texts": [
+          "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`"
+        ]
+      },
+      "strict": false,
+      "soft": true,
+      "reason": "нет фрагмента и достаточного смыслового пересечения; общие слова исключены"
+    },
+    {
+      "defect": {
+        "id": "D11",
+        "class": "api_contract",
+        "severity": "high",
+        "location": "Часть B, Общие параметры (REST type, CURL)",
+        "quotes": [
+          "| **REST type** | GET |",
+          "curl -G"
+        ],
+        "note": "GET меняет состояние карты (заморозка и разморозка): нарушение безопасности и идемпотентности GET, возможна случайная заморозка предзагрузкой или повтором.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "F-39",
+        "scope": "set",
+        "requirement_ids": [
+          "R-29",
+          "R-45",
+          "R-46"
+        ],
+        "category": "defect",
+        "kind": "api_contract",
+        "property": "качество спецификации — ISO/IEC/IEEE 29148 §5.2.5/5.2.6",
+        "severity": "low",
+        "title": "Указан Content-Type application/json для запроса, в котором тело не используется (применяются query-параметры в GET-запросе).",
+        "rationale": "Указан Content-Type application/json для запроса, в котором тело не используется (применяются query-параметры в GET-запросе).",
+        "evidence": [
+          {
+            "block_id": "B106",
+            "quote": "* **Content-Type:** `application/json` .",
+            "_fragment": true
+          },
+          {
+            "block_id": "B107",
+            "quote": "* Тело не используется.",
+            "_fragment": true
+          },
+          {
+            "block_id": "B080",
+            "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`",
+            "_fragment": false
+          }
+        ],
+        "scenario": null,
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Запрос GET использует application/json в заголовке, но тело не передается (используются query-параметры), что противоречит спецификации REST.",
+        "_source_texts": [
+          "* **Content-Type:** `application/json` .",
+          "* Тело не используется.",
+          "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`"
+        ]
+      },
+      "strict": false,
+      "soft": true,
+      "reason": "короткий фрагмент не указывает на эту проблему"
+    },
+    {
+      "defect": {
+        "id": "D12",
+        "class": "api_contract",
+        "severity": "medium",
+        "location": "Часть B, Ответ и Статусы (200, 400)",
+        "quotes": [
+          "Если результат 400, 401 и далее — неуспешный.",
+          "**400.** Ответ в случае, если параметры запроса заполнены неверно.",
+          "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}"
+        ],
+        "note": "Для неверных параметров обещан 400, а единственный пример ошибки возвращается как 200 с result=ERROR. Пример 400 отсутствует.",
+        "also_accept": [
+          "inconsistency",
+          "contradiction"
+        ]
+      },
+      "finding": {
+        "id": "L-04",
+        "scope": "set",
+        "requirement_ids": [],
+        "category": "improvement",
+        "kind": "api_contract",
+        "property": "проверяемость — ISO/IEC/IEEE 29148 §5.2.5",
+        "severity": "low",
+        "title": "Правило: пример ошибки под успешным статусом",
+        "rationale": "В разделе успешного ответа пример содержит ERROR/FAILED. Уточните договорённость об HTTP и бизнес-статусах; дефект не доказан.",
+        "evidence": [
+          {
+            "block_id": "B120",
+            "quote": "ERROR",
+            "_fragment": true
+          }
+        ],
+        "scenario": null,
+        "source": "lint",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}"
+        ]
+      },
+      "strict": true,
+      "soft": true,
+      "reason": "проверенный короткий фрагмент пересекается с цитатой"
+    },
+    {
+      "defect": {
+        "id": "D14",
+        "class": "inconsistency",
+        "severity": "medium",
+        "location": "Часть A, Ф-6 и Требования к данным; Часть B, Query-параметры",
+        "quotes": [
+          "срок автоматической разморозки в часах",
+          "Срок автоматической разморозки, минуты",
+          "`durationMin`"
+        ],
+        "note": "Требования и данные: часы, имя unfreeze_after_hours, диапазон 1-72. API: параметр durationMin в минутах, диапазон 60-4320, при этом поле БД unfreeze_after_hours. Правило пересчёта не указано.",
+        "also_accept": [
+          "api_contract"
+        ]
+      },
+      "finding": {
+        "id": "F-34",
+        "scope": "set",
+        "requirement_ids": [
+          "R-16",
+          "R-44"
+        ],
+        "category": "defect",
+        "kind": "inconsistency",
+        "property": "согласованность набора — ISO/IEC/IEEE 29148 §5.2.6",
+        "severity": "medium",
+        "title": "Параметр durationMin в запросе задает срок разморозки в минутах, но мапится в БД на поле unfreeze_after_hours, которое хранит значение в час",
+        "rationale": "Параметр durationMin в запросе задает срок разморозки в минутах, но мапится в БД на поле unfreeze_after_hours, которое хранит значение в часах.",
+        "evidence": [
+          {
+            "block_id": "B042",
+            "quote": "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100.",
+            "_fragment": false
+          },
+          {
+            "block_id": "B104",
+            "quote": "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+            "_fragment": false
+          }
+        ],
+        "scenario": "Клиент передает durationMin=60 (1 час), но в базе данных в поле unfreeze_after_hours сохраняется 60 часов вместо 1 часа.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": "keep/supported: Подтверждено противоречие единиц измерения API и БД",
+        "_source_texts": [
+          "Хранить идентификатор карты, тип карты (основная или дополнительная), статус (ACTIVE, FROZEN; BLOCKED устанавливается банком), время заморозки, срок автоматической разморозки в часах (`unfreeze_after_hours`), источник изменения статуса, сумму отклонённой операции в тиынах (`amount_tiyn`), причину отказа и время последнего push об отказе. В интерфейсе и в push суммы показываются в тенге: значение в тиынах делится на 100.",
+          "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`"
+        ]
+      },
+      "strict": true,
+      "soft": true,
+      "reason": "фрагмент не сохранён; значимые слова: durationmin, unfreeze_after_hours, минута, параме, поле, размор, срок, часах"
+    }
+  ],
+  "defect_count": 9
+}

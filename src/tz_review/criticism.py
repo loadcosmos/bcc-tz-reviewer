@@ -1,6 +1,8 @@
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor,as_completed
 import os
+import logging
+log=logging.getLogger('tz_review.critic')
 from tz_review.document import DocumentStore
 from tz_review.focused import parallelism,audit_batch_size
 from tz_review.llm import ProviderError,ToolLimitError,ToolsUnsupportedError
@@ -25,7 +27,7 @@ def run_critics(provider,findings,questions,store,passport,answers):
     def payload(batch):
         ids={e.block_id for f in batch for e in f.evidence}
         extra=supporting_blocks(store.blocks,ids,limit=2)
-        return {'findings':[f.model_dump() for f in batch],'answers':answers,'supporting_blocks':[b.model_dump(exclude_none=True) for b in extra]}
+        return {'findings':[f.model_dump() for f in batch],'answers':answers,'primary_blocks':[store.by_id[bid].model_dump(exclude_none=True) for bid in sorted(ids)],'supporting_blocks':[b.model_dump(exclude_none=True) for b in extra]}
     batches=groups_that_fit(findings,audit_batch_size(),payload,CRITIC_SMALL,Criticism)
     def run(batch):
         local=DocumentStore(store.blocks); data=payload(batch)
@@ -58,11 +60,13 @@ def run_critics(provider,findings,questions,store,passport,answers):
                 d.counter_block_ids=[]; d.block_ids=[e.block_id for e in f.evidence]
         return reply.decisions,local.read_ids
     decisions=[]
+    log.info('Критик: %s кандидатов; пачек %s.',len(findings),len(batches))
     with ThreadPoolExecutor(max_workers=parallelism()) as pool:
         futures=[pool.submit(run,batch) for batch in batches]
         for future in as_completed(futures):
             try:
                 rows,ids=future.result(); decisions.extend(rows); store.read_ids.update(ids)
+                log.info('Критик проверил пачку: решений %s.',len(rows))
             except ProviderError as exc: passport.notes.append('Невыполнены проходы: критик. '+str(exc))
     write_diagnostics(passport,critic_decisions=[d.model_dump() for d in decisions],critic_batch_sizes=[len(batch) for batch in batches])
     for d in decisions: passport.notes.append(f'Критик: {d.finding_id} → {d.decision}/{d.reason}; {d.note}')

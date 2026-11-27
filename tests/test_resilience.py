@@ -42,10 +42,10 @@ def test_twelve_open_questions_keep_blocker_and_answer_history():
     assert [q.id for q in questions]==ids
 
 
-def test_document_author_is_context_but_http_method_is_requirement():
+def test_api_passport_fields_are_context_for_api_pass_not_checklist_requirements():
     blocks=[Block(id='B001',section='Общие параметры',kind='table_row',text='Поле: **Author** | Значение: Автор примера'),
         Block(id='B002',section='Общие параметры',kind='table_row',text='Поле: **REST type** | Значение: POST')]
-    assert [r.block_ids for r in requirement_candidates(blocks)]==[['B002']]
+    assert requirement_candidates(blocks)==[]
     assert requirement_candidates(blocks[:1])==[]
 
 

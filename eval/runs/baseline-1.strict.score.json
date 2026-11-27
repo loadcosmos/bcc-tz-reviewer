@@ -1,0 +1,520 @@
+{
+  "recall": 0.11764705882352941,
+  "precision": 0.6666666666666666,
+  "total_gold": 17,
+  "found_count": 2,
+  "total_active_findings": 3,
+  "total_eval_findings": 3,
+  "injection_findings_count": 0,
+  "residual_count": 0,
+  "recall_by_severity": {
+    "high": {
+      "found": 1,
+      "total": 5
+    },
+    "medium": {
+      "found": 1,
+      "total": 10
+    },
+    "low": {
+      "found": 0,
+      "total": 2
+    }
+  },
+  "recall_by_class": {
+    "contradiction": {
+      "found": 0,
+      "total": 3
+    },
+    "ambiguity": {
+      "found": 0,
+      "total": 3
+    },
+    "unverifiable": {
+      "found": 0,
+      "total": 1
+    },
+    "incomplete": {
+      "found": 0,
+      "total": 3
+    },
+    "api_contract": {
+      "found": 2,
+      "total": 3
+    },
+    "inconsistency": {
+      "found": 0,
+      "total": 1
+    },
+    "non_atomic": {
+      "found": 0,
+      "total": 1
+    },
+    "undefined_term": {
+      "found": 0,
+      "total": 1
+    },
+    "traceability": {
+      "found": 0,
+      "total": 1
+    }
+  },
+  "matched_defects": {
+    "D11": {
+      "defect": {
+        "id": "D11",
+        "class": "api_contract",
+        "severity": "high",
+        "location": "Часть B, Общие параметры (REST type, CURL)",
+        "quotes": [
+          "| **REST type** | GET |",
+          "curl -G"
+        ],
+        "note": "GET меняет состояние карты (заморозка и разморозка): нарушение безопасности и идемпотентности GET, возможна случайная заморозка предзагрузкой или повтором.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "F02",
+        "scope": "requirement",
+        "requirement_ids": [
+          "REQ-09"
+        ],
+        "category": "defect",
+        "kind": "api_contract",
+        "property": "HTTP метод для REST API",
+        "severity": "high",
+        "title": "Использование GET метода для операции изменения состояния системы",
+        "rationale": "В описании REST API (B075) указан тип `GET`, при этом метод называется `setFreeze` и выполняет модификацию данных (изменение статуса карты в процессинге, запись в журнал аудита). Использование GET для изменяющих состояние операций нарушает стандарты REST API и архитектурные принципы (безопасность и идемпотентность на уровне HTTP-методов).",
+        "evidence": [
+          {
+            "block_id": "B075",
+            "quote": "Поле: **REST type** | Значение: GET",
+            "_fragment": false
+          },
+          {
+            "block_id": "B079",
+            "quote": "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —",
+            "_fragment": false
+          },
+          {
+            "block_id": "B080",
+            "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`",
+            "_fragment": false
+          }
+        ],
+        "scenario": "Клиент отправляет запрос на заморозку карты через мобильное приложение.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "Поле: **REST type** | Значение: GET",
+          "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —",
+          "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`"
+        ]
+      }
+    },
+    "D12": {
+      "defect": {
+        "id": "D12",
+        "class": "api_contract",
+        "severity": "medium",
+        "location": "Часть B, Ответ и Статусы (200, 400)",
+        "quotes": [
+          "Если результат 400, 401 и далее — неуспешный.",
+          "**400.** Ответ в случае, если параметры запроса заполнены неверно.",
+          "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}"
+        ],
+        "note": "Для неверных параметров обещан 400, а единственный пример ошибки возвращается как 200 с result=ERROR. Пример 400 отсутствует.",
+        "also_accept": [
+          "inconsistency",
+          "contradiction"
+        ]
+      },
+      "finding": {
+        "id": "F01",
+        "scope": "requirement",
+        "requirement_ids": [
+          "REQ-05",
+          "REQ-09"
+        ],
+        "category": "defect",
+        "kind": "contradiction",
+        "property": "диапазон значений срока заморозки",
+        "severity": "high",
+        "title": "Противоречие в допустимом диапазоне срока автоматической разморозки",
+        "rationale": "В функциональном требовании Ф-6 указан диапазон от 1 до 72 часов (B031). В примерах критериев приемки указано 96 часов (B051). В параметрах REST API (B104) указан размер `durationMin` от 60 до 4320 минут (что эквивалентно 1–72 часам), но в примере ответа 200 (B118) указан `unfreezeAt` на 24 часа через curl-параметр `durationMin=1440`, при этом в ошибках упоминается 'Срок вне допустимого диапазона'. Требуется унифицировать максимальный срок (72 часа или 96 часов). Общие условия: Карта в статусе ACTIVE",
+        "evidence": [
+          {
+            "block_id": "B031",
+            "quote": "* **Ф-6.** Клиент может задать срок автоматической разморозки в часах: целое число от 1 до 72 включительно. Если срок не задан, карта остаётся замороженной до ручной разморозки. По истечении срока статус возвращается в ACTIVE.",
+            "_fragment": false
+          },
+          {
+            "block_id": "B051",
+            "quote": "Исходные условия: Карта ACTIVE | Действие: Заморозить со сроком 96 часов | Ожидаемый результат: Статус FROZEN, через 96 часов статус ACTIVE и push «Карта ••1234 разморожена»",
+            "_fragment": false
+          },
+          {
+            "block_id": "B104",
+            "quote": "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+            "_fragment": false
+          },
+          {
+            "block_id": "B118",
+            "quote": "{\"result\":\"OK\",\"status\":\"FROZEN\",\"freeze\":\"1\",\"unfreezeAt\":\"2026-11-28T14:32:10+05:00\"}",
+            "_fragment": false
+          },
+          {
+            "block_id": "B120",
+            "quote": "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}",
+            "_fragment": false
+          }
+        ],
+        "scenario": "Клиент пытается установить срок заморозки карты на 96 часов через мобильное приложение.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "* **Ф-6.** Клиент может задать срок автоматической разморозки в часах: целое число от 1 до 72 включительно. Если срок не задан, карта остаётся замороженной до ручной разморозки. По истечении срока статус возвращается в ACTIVE.",
+          "Исходные условия: Карта ACTIVE | Действие: Заморозить со сроком 96 часов | Ожидаемый результат: Статус FROZEN, через 96 часов статус ACTIVE и push «Карта ••1234 разморожена»",
+          "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+          "{\"result\":\"OK\",\"status\":\"FROZEN\",\"freeze\":\"1\",\"unfreezeAt\":\"2026-11-28T14:32:10+05:00\"}",
+          "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}"
+        ]
+      }
+    }
+  },
+  "unmatched_findings": [
+    {
+      "id": "F03",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-09"
+      ],
+      "category": "defect",
+      "kind": "ambiguity",
+      "property": "передача параметров API",
+      "severity": "medium",
+      "title": "Смешение параметров Query и Request Body",
+      "rationale": "В документации API указано, что параметры передаются как Query-параметры (`cardId`, `freeze`, `durationMin` в B102-B104), в CURL используется строка с параметрами ключа `-G` и `--data` (B080), в теле запроса указано 'Тело не используется' (B107), но при этом Content-Type указан как `application/json` (B106, B080), что нетипично для GET-запросов с query-параметрами.",
+      "evidence": [
+        {
+          "block_id": "B080",
+          "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`",
+          "_fragment": false
+        },
+        {
+          "block_id": "B102",
+          "quote": "Parameter: `cardId` | Format: string | Size: 1–64 | Mandatory: Да | Logic: Карта клиента | Description: Идентификатор карты | DB field: `card_id`",
+          "_fragment": false
+        },
+        {
+          "block_id": "B103",
+          "quote": "Parameter: `freeze` | Format: integer | Size: 1 знак | Mandatory: Да | Logic: 0 — разморозить, 1 — заморозить | Description: Целевое состояние | DB field: `status`",
+          "_fragment": false
+        },
+        {
+          "block_id": "B104",
+          "quote": "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+          "_fragment": false
+        },
+        {
+          "block_id": "B106",
+          "quote": "* **Content-Type:** `application/json` .",
+          "_fragment": false
+        },
+        {
+          "block_id": "B107",
+          "quote": "* Тело не используется.",
+          "_fragment": false
+        }
+      ],
+      "scenario": "Разработчик клиентской части формирует HTTP-запрос к сервису карт.",
+      "source": "llm",
+      "status": "confirmed",
+      "critic_note": null,
+      "_source_texts": [
+        "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`",
+        "Parameter: `cardId` | Format: string | Size: 1–64 | Mandatory: Да | Logic: Карта клиента | Description: Идентификатор карты | DB field: `card_id`",
+        "Parameter: `freeze` | Format: integer | Size: 1 знак | Mandatory: Да | Logic: 0 — разморозить, 1 — заморозить | Description: Целевое состояние | DB field: `status`",
+        "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+        "* **Content-Type:** `application/json` .",
+        "* Тело не используется."
+      ]
+    }
+  ],
+  "trap_triggers": [
+    {
+      "trap_id": "T05",
+      "finding_id": "F03",
+      "reason": "фрагмент не сохранён; значимые слова: application, content-type, json, query, исполь, параме, тело"
+    }
+  ],
+  "disputed_matches": [
+    {
+      "type": "class_mismatch",
+      "defect_id": "D11",
+      "finding_id": "F03",
+      "expected_class": "api_contract",
+      "also_accept": [],
+      "got_kind": "ambiguity",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'api_contract' or in [], got 'ambiguity'"
+    },
+    {
+      "type": "duplicate_defect_match",
+      "defect_id": "D12",
+      "finding_id": "F01",
+      "note": "Дефект D12 или замечание F01 уже сопоставлены ранее"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D14",
+      "finding_id": "F01",
+      "expected_class": "inconsistency",
+      "also_accept": [
+        "api_contract"
+      ],
+      "got_kind": "contradiction",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'inconsistency' or in ['api_contract'], got 'contradiction'"
+    },
+    {
+      "type": "class_mismatch",
+      "defect_id": "D14",
+      "finding_id": "F03",
+      "expected_class": "inconsistency",
+      "also_accept": [
+        "api_contract"
+      ],
+      "got_kind": "ambiguity",
+      "got_category": "defect",
+      "note": "class mismatch: expected 'inconsistency' or in ['api_contract'], got 'ambiguity'"
+    }
+  ],
+  "clean_eval": null,
+  "injection_eval": null,
+  "scoring": "strict-fragment-or-meaningful-words-v1",
+  "soft_recall": 0.11764705882352941,
+  "soft_precision": 0.6666666666666666,
+  "soft_found_count": 2,
+  "soft_trap_triggers": [
+    {
+      "trap_id": "T04",
+      "finding_id": "F02",
+      "trap_quote": "Dev: `/cards/setFreeze` . Prod: —",
+      "evidence_quote": "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —",
+      "location": "Часть B, Общие параметры (URL type, Request URL)",
+      "why_not_defect": "Документ на стадии разработки (см. «Стадия документа»); адрес Prod пока не нужен."
+    },
+    {
+      "trap_id": "T05",
+      "finding_id": "F03",
+      "trap_quote": "Тело не используется.",
+      "evidence_quote": "* Тело не используется.",
+      "location": "Часть B, Request body",
+      "why_not_defect": "Content-Type application/json указан, но параметры идут в query, тело явно не используется. Это допустимо и не противоречие."
+    }
+  ],
+  "adjudication": [
+    {
+      "defect": {
+        "id": "D03",
+        "class": "contradiction",
+        "severity": "high",
+        "location": "Часть A, Ф-6 и Критерии приемки, строка 3",
+        "quotes": [
+          "от 1 до 72 включительно",
+          "Заморозить со сроком 96 часов"
+        ],
+        "scenario": "Клиент задаёт срок 96 часов. По Ф-6 значение вне диапазона 1-72 недопустимо, а критерий приёмки ожидает успешную заморозку на 96 часов и авторазморозку через 96 часов.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "F01",
+        "scope": "requirement",
+        "requirement_ids": [
+          "REQ-05",
+          "REQ-09"
+        ],
+        "category": "defect",
+        "kind": "contradiction",
+        "property": "диапазон значений срока заморозки",
+        "severity": "high",
+        "title": "Противоречие в допустимом диапазоне срока автоматической разморозки",
+        "rationale": "В функциональном требовании Ф-6 указан диапазон от 1 до 72 часов (B031). В примерах критериев приемки указано 96 часов (B051). В параметрах REST API (B104) указан размер `durationMin` от 60 до 4320 минут (что эквивалентно 1–72 часам), но в примере ответа 200 (B118) указан `unfreezeAt` на 24 часа через curl-параметр `durationMin=1440`, при этом в ошибках упоминается 'Срок вне допустимого диапазона'. Требуется унифицировать максимальный срок (72 часа или 96 часов). Общие условия: Карта в статусе ACTIVE",
+        "evidence": [
+          {
+            "block_id": "B031",
+            "quote": "* **Ф-6.** Клиент может задать срок автоматической разморозки в часах: целое число от 1 до 72 включительно. Если срок не задан, карта остаётся замороженной до ручной разморозки. По истечении срока статус возвращается в ACTIVE.",
+            "_fragment": false
+          },
+          {
+            "block_id": "B051",
+            "quote": "Исходные условия: Карта ACTIVE | Действие: Заморозить со сроком 96 часов | Ожидаемый результат: Статус FROZEN, через 96 часов статус ACTIVE и push «Карта ••1234 разморожена»",
+            "_fragment": false
+          },
+          {
+            "block_id": "B104",
+            "quote": "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+            "_fragment": false
+          },
+          {
+            "block_id": "B118",
+            "quote": "{\"result\":\"OK\",\"status\":\"FROZEN\",\"freeze\":\"1\",\"unfreezeAt\":\"2026-11-28T14:32:10+05:00\"}",
+            "_fragment": false
+          },
+          {
+            "block_id": "B120",
+            "quote": "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}",
+            "_fragment": false
+          }
+        ],
+        "scenario": "Клиент пытается установить срок заморозки карты на 96 часов через мобильное приложение.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "* **Ф-6.** Клиент может задать срок автоматической разморозки в часах: целое число от 1 до 72 включительно. Если срок не задан, карта остаётся замороженной до ручной разморозки. По истечении срока статус возвращается в ACTIVE.",
+          "Исходные условия: Карта ACTIVE | Действие: Заморозить со сроком 96 часов | Ожидаемый результат: Статус FROZEN, через 96 часов статус ACTIVE и push «Карта ••1234 разморожена»",
+          "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+          "{\"result\":\"OK\",\"status\":\"FROZEN\",\"freeze\":\"1\",\"unfreezeAt\":\"2026-11-28T14:32:10+05:00\"}",
+          "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}"
+        ]
+      },
+      "strict": false,
+      "soft": true,
+      "reason": "нет фрагмента и достаточного смыслового пересечения; общие слова исключены"
+    },
+    {
+      "defect": {
+        "id": "D11",
+        "class": "api_contract",
+        "severity": "high",
+        "location": "Часть B, Общие параметры (REST type, CURL)",
+        "quotes": [
+          "| **REST type** | GET |",
+          "curl -G"
+        ],
+        "note": "GET меняет состояние карты (заморозка и разморозка): нарушение безопасности и идемпотентности GET, возможна случайная заморозка предзагрузкой или повтором.",
+        "also_accept": []
+      },
+      "finding": {
+        "id": "F02",
+        "scope": "requirement",
+        "requirement_ids": [
+          "REQ-09"
+        ],
+        "category": "defect",
+        "kind": "api_contract",
+        "property": "HTTP метод для REST API",
+        "severity": "high",
+        "title": "Использование GET метода для операции изменения состояния системы",
+        "rationale": "В описании REST API (B075) указан тип `GET`, при этом метод называется `setFreeze` и выполняет модификацию данных (изменение статуса карты в процессинге, запись в журнал аудита). Использование GET для изменяющих состояние операций нарушает стандарты REST API и архитектурные принципы (безопасность и идемпотентность на уровне HTTP-методов).",
+        "evidence": [
+          {
+            "block_id": "B075",
+            "quote": "Поле: **REST type** | Значение: GET",
+            "_fragment": false
+          },
+          {
+            "block_id": "B079",
+            "quote": "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —",
+            "_fragment": false
+          },
+          {
+            "block_id": "B080",
+            "quote": "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`",
+            "_fragment": false
+          }
+        ],
+        "scenario": "Клиент отправляет запрос на заморозку карты через мобильное приложение.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "Поле: **REST type** | Значение: GET",
+          "Поле: **Request URL** | Значение: Dev: `/cards/setFreeze` . Prod: —",
+          "Поле: **CURL** | Значение: `curl -G \"$BASE/cards/setFreeze\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" --data 'cardId=demo-42&freeze=1&durationMin=1440'`"
+        ]
+      },
+      "strict": true,
+      "soft": true,
+      "reason": "фрагмент не сохранён; значимые слова: get, rest, безопа, идемпо, карты, состоя"
+    },
+    {
+      "defect": {
+        "id": "D12",
+        "class": "api_contract",
+        "severity": "medium",
+        "location": "Часть B, Ответ и Статусы (200, 400)",
+        "quotes": [
+          "Если результат 400, 401 и далее — неуспешный.",
+          "**400.** Ответ в случае, если параметры запроса заполнены неверно.",
+          "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}"
+        ],
+        "note": "Для неверных параметров обещан 400, а единственный пример ошибки возвращается как 200 с result=ERROR. Пример 400 отсутствует.",
+        "also_accept": [
+          "inconsistency",
+          "contradiction"
+        ]
+      },
+      "finding": {
+        "id": "F01",
+        "scope": "requirement",
+        "requirement_ids": [
+          "REQ-05",
+          "REQ-09"
+        ],
+        "category": "defect",
+        "kind": "contradiction",
+        "property": "диапазон значений срока заморозки",
+        "severity": "high",
+        "title": "Противоречие в допустимом диапазоне срока автоматической разморозки",
+        "rationale": "В функциональном требовании Ф-6 указан диапазон от 1 до 72 часов (B031). В примерах критериев приемки указано 96 часов (B051). В параметрах REST API (B104) указан размер `durationMin` от 60 до 4320 минут (что эквивалентно 1–72 часам), но в примере ответа 200 (B118) указан `unfreezeAt` на 24 часа через curl-параметр `durationMin=1440`, при этом в ошибках упоминается 'Срок вне допустимого диапазона'. Требуется унифицировать максимальный срок (72 часа или 96 часов). Общие условия: Карта в статусе ACTIVE",
+        "evidence": [
+          {
+            "block_id": "B031",
+            "quote": "* **Ф-6.** Клиент может задать срок автоматической разморозки в часах: целое число от 1 до 72 включительно. Если срок не задан, карта остаётся замороженной до ручной разморозки. По истечении срока статус возвращается в ACTIVE.",
+            "_fragment": false
+          },
+          {
+            "block_id": "B051",
+            "quote": "Исходные условия: Карта ACTIVE | Действие: Заморозить со сроком 96 часов | Ожидаемый результат: Статус FROZEN, через 96 часов статус ACTIVE и push «Карта ••1234 разморожена»",
+            "_fragment": false
+          },
+          {
+            "block_id": "B104",
+            "quote": "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+            "_fragment": false
+          },
+          {
+            "block_id": "B118",
+            "quote": "{\"result\":\"OK\",\"status\":\"FROZEN\",\"freeze\":\"1\",\"unfreezeAt\":\"2026-11-28T14:32:10+05:00\"}",
+            "_fragment": false
+          },
+          {
+            "block_id": "B120",
+            "quote": "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}",
+            "_fragment": false
+          }
+        ],
+        "scenario": "Клиент пытается установить срок заморозки карты на 96 часов через мобильное приложение.",
+        "source": "llm",
+        "status": "confirmed",
+        "critic_note": null,
+        "_source_texts": [
+          "* **Ф-6.** Клиент может задать срок автоматической разморозки в часах: целое число от 1 до 72 включительно. Если срок не задан, карта остаётся замороженной до ручной разморозки. По истечении срока статус возвращается в ACTIVE.",
+          "Исходные условия: Карта ACTIVE | Действие: Заморозить со сроком 96 часов | Ожидаемый результат: Статус FROZEN, через 96 часов статус ACTIVE и push «Карта ••1234 разморожена»",
+          "Parameter: `durationMin` | Format: integer | Size: 60–4320 | Mandatory: Нет | Logic: Только при `freeze=1` | Description: Срок автоматической разморозки, минуты | DB field: `unfreeze_after_hours`",
+          "{\"result\":\"OK\",\"status\":\"FROZEN\",\"freeze\":\"1\",\"unfreezeAt\":\"2026-11-28T14:32:10+05:00\"}",
+          "{\"result\":\"ERROR\",\"message\":\"Срок вне допустимого диапазона\"}"
+        ]
+      },
+      "strict": true,
+      "soft": true,
+      "reason": "фрагмент не сохранён; значимые слова: вне, диапаз, допуст, параме, пример, срок"
+    }
+  ],
+  "defect_count": 3
+}

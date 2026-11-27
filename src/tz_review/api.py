@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import time
+import logging
 from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
@@ -49,8 +50,10 @@ def review(path: str, *, context_dir: str | None = None, answers: dict[str,str] 
     blocks: list[Block] = []
     findings, questions, requirements, checklist = [], [], [], []
     try:
+        logging.getLogger('tz_review.api').info('Разбор документа %s.',Path(path).name)
         passport.sha256 = hashlib.sha256(Path(path).read_bytes()).hexdigest()
         blocks = parse_document(path, notes=passport.notes)
+        logging.getLogger('tz_review.api').info('Разбор завершён: %s блоков.',len(blocks))
         if context_dir:
             context = Path(context_dir)
             if not context.is_dir():

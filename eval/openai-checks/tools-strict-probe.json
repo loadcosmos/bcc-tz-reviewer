@@ -1,0 +1,7 @@
+{
+  "status": "error",
+  "status_code": 400,
+  "code": "unsupported_value",
+  "param": "reasoning_effort",
+  "message": "Unsupported value: 'reasoning_effort' does not support 'none' with this model. Supported values are: 'low', 'medium', 'high', and 'xhigh'."
+}

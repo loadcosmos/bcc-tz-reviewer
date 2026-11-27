@@ -100,6 +100,9 @@ class Provider:
         if hasattr(self,'_lock'): return
         self._lock=threading.RLock(); self._condition=threading.Condition(self._lock)
         self._local=threading.local(); self._selected_models={}; self._unavailable=set(); self._failures={}; self._inflight={}
+        self._raw_records=[]
+        self._cost_usd=0.;self._usage_cost_usd=0.;self._cost_reserved=0.;self._openai_usage=[]
+        self._cost_cap=float(os.getenv('TZ_REVIEW_MAX_COST_USD','inf'))
         self._tools_left=TOOL_LIMIT; self._pause_by_model={}; self._next_start={}; self._serialized=False; self._settings_seen=set(); self._repaired_ids=set(); self._discarded_ids=set(); self._repair_events=0; self._discard_events=0
         self._lite_interval=max(0,float(os.getenv('TZ_REVIEW_LITE_INTERVAL_S','4.2')))
         try: elapsed=max(0,(datetime.now(timezone.utc)-datetime.fromisoformat(self.passport.started_at)).total_seconds())
@@ -122,11 +125,15 @@ class Provider:
             return True
 
     def _invoke(self,model,call,retry,request_timeout):
+        price_in=float(os.getenv('OPENAI_PRICE_INPUT','0'));price_out=float(os.getenv('OPENAI_PRICE_OUTPUT','0'))
+        reserve=((int(os.getenv('TZ_REVIEW_MAX_REQUEST_BYTES','16000'))+8192)*price_in+int(os.getenv('OPENAI_MAX_COMPLETION_TOKENS','4096'))*price_out)/1e6
         with self._condition:
             while ((self._serialized and sum(self._inflight.values())>0) or self._failures.get(model,0)+self._inflight.get(model,0)>=2) and model not in self._unavailable:
                 if self.remaining()<=.1: raise ProviderError('Исчерпан общий бюджет ожидания модели.')
                 self._condition.wait(timeout=self.remaining())
             if model in self._unavailable: raise ModelUnavailable('Модель уже исключена до конца прогона.')
+            if self._cost_usd+self._cost_reserved+reserve>self._cost_cap:raise ProviderError('Достигнут денежный бюджет API; следующий вызов не выполнен.')
+            self._cost_reserved+=reserve
             self._inflight[model]=self._inflight.get(model,0)+1
             interval=self._lite_interval if 'flash-lite' in model else 0
             ready=max(time.monotonic(),self._pause_by_model.get(model,0),self._next_start.get(model,0))
@@ -144,11 +151,13 @@ class Provider:
                 ready=updated
             if self.remaining()<=.1: raise ProviderError('Исчерпан общий бюджет времени прогона.')
             self._local.timeout=min(request_timeout or self.call_timeout,self.remaining())
+            self._local.model=model
             with self._lock: self.passport.llm_calls+=1
             log.info('Модель %s: попытка %s',model,retry+1)
             try: response=call(model)
             except ProviderError: raise
             except Exception as exc:
+                with self._lock:self._cost_usd+=reserve
                 code=getattr(exc,'code',None) or getattr(exc,'status_code',None)
                 try: code=int(code)
                 except (TypeError,ValueError): code=None
@@ -178,6 +187,7 @@ class Provider:
             return response
         finally:
             with self._condition:
+                self._cost_reserved-=reserve
                 self._inflight[model]-=1; self._condition.notify_all()
 
     def _request(self,models: list[str],call: Callable,*,request_timeout: float | None=None):
@@ -275,6 +285,8 @@ class Provider:
                     if key in payload: payload.pop(key)
                 data=frame(payload)
             except (ValueError,IndexError): pass
+        self._local.last_input=data
+        if getattr(self._local,'language_retry',False): data='Ответь только по-русски во всех пояснениях. Сохрани ID, код и дословные цитаты.\n'+data
         size=len((system+data+json.dumps(compact_schema(schema),ensure_ascii=False)).encode())
         self.passport.notes.append(f'Размер малого запроса: {size} байт UTF-8 (со схемой).')
         if size>int(os.getenv('TZ_REVIEW_MAX_REQUEST_BYTES','16000')):
@@ -283,11 +295,32 @@ class Provider:
 
     def _typed(self,models,call,schema,text):
         self._ensure_state()
+        from tz_review.precision import non_russian
+        self._local.language_retry=False
+        def parse(response):
+            raw=text(response)
+            with self._lock:
+                self._raw_records.append({'schema':schema.__name__,'input':getattr(self._local,'last_input',''),'raw':raw,'model':getattr(self._local,'model',None),'response_id':getattr(response,'response_id',None) or getattr(response,'id',None)})
+            return self._parse(raw,schema)
         for attempt in range(2):
             self._local.repair_attempt=attempt
             response=self._request(models,call)
             self._local.last_response_id=getattr(response,'response_id',None) or getattr(response,'id',None)
-            try: return self._parse(text(response),schema)
+            try:
+                parsed=parse(response)
+                if non_russian(parsed):
+                    self.passport.notes.append('Язык ответа модели не русский; одна короткая повторная просьба.')
+                    self._local.language_retry=True;self._local.repair_attempt=1
+                    try:
+                        again=self._request(models,call)
+                        self._local.last_response_id=getattr(again,'response_id',None) or getattr(again,'id',None)
+                        parsed=parse(again)
+                    except ProviderError:
+                        self.passport.notes.append('Повтор на русском не дал пригодного ответа; сохранён первоначальный ответ с пометкой.')
+                    finally:self._local.language_retry=False
+                    if non_russian(parsed):self.passport.notes.append('Внимание: часть текста модели не на русском языке; требуется проверка человеком.')
+                self._local.repair_attempt=0
+                return parsed
             except ProviderError:
                 if attempt: raise
                 self.passport.notes.append('Ответ этапа не прошёл схему целиком; одна повторная попытка.')
@@ -337,7 +370,7 @@ class GeminiProvider(Provider):
 
     def _config(self,model,**kwargs):
         self._ensure_state()
-        level=os.getenv('GEMINI_THINKING_LEVEL','').strip() or ('minimal' if '3.5-flash-lite' in model else 'medium' if '3.8-flash' in model else 'high')
+        level=os.getenv('GEMINI_THINKING_LEVEL','').strip() or ('medium' if 'flash' in model else 'high')
         supported={'minimal','low','medium','high'} if 'flash-lite' in model else {'low','medium','high'} if '3.8-flash' in model else {'low','medium','high','xhigh'}
         if level not in supported: raise ProviderError('Уровень мышления несовместим с выбранной моделью.')
         with self._lock:
@@ -402,9 +435,16 @@ class OpenAICompatProvider(Provider):
         self.passport.model_version = response.model
         usage = response.usage
         if usage:
-            self.passport.tokens_in += usage.prompt_tokens or 0
-            self._max_input_tokens=max(getattr(self,'_max_input_tokens',0),usage.prompt_tokens or 0)
-            self.passport.tokens_out += usage.completion_tokens or 0
+            incoming=getattr(usage,'prompt_tokens',getattr(usage,'input_tokens',0)) or 0
+            outgoing=getattr(usage,'completion_tokens',getattr(usage,'output_tokens',0)) or 0
+            self.passport.tokens_in += incoming
+            self._max_input_tokens=max(getattr(self,'_max_input_tokens',0),incoming)
+            self.passport.tokens_out += outgoing
+            cached=getattr(getattr(usage,'prompt_tokens_details',getattr(usage,'input_tokens_details',None)),'cached_tokens',0) or 0
+            price_in=float(os.getenv('OPENAI_PRICE_INPUT','0'));price_cached=float(os.getenv('OPENAI_PRICE_CACHED',str(price_in)));price_out=float(os.getenv('OPENAI_PRICE_OUTPUT','0'))
+            cost=((incoming-cached)*price_in+cached*price_cached+outgoing*price_out)/1e6
+            self._usage_cost_usd+=cost;self._cost_usd+=cost
+            self._openai_usage.append({'response_id':response.id,'model':response.model,'input':incoming,'cached_input':cached,'output_including_reasoning':outgoing,'cost_usd':cost,'service_tier':getattr(response,'service_tier',None),'usage':usage.model_dump() if hasattr(usage,'model_dump') else None})
         self.passport.notes.append(f'API ответ: requested={model}; modelVersion={response.model}; response_id={response.id}.')
 
     def _json(self,system,history,schema,model):
@@ -417,6 +457,7 @@ class OpenAICompatProvider(Provider):
             options={}
             if 'localhost:11434' in str(getattr(self.client,'base_url','')):
                 options['max_tokens']=1024 if schema.__name__ in {'PairBatch','SmallReview'} else 512
+            else:options.update(self._remote_options())
             effective_system=system
             if getattr(self,'_no_structured',False):
                 effective_system+=' Ответь только JSON по схеме: '+json.dumps(compact_schema(schema),ensure_ascii=False)
@@ -429,9 +470,19 @@ class OpenAICompatProvider(Provider):
             return self._typed([model],call,schema,lambda r:r.choices[0].message.content)
 
     def structured(self, system: str, data: str, schema: type[T], *, model: str | None = None) -> T:
+        if os.getenv('OPENAI_API_MODE')=='responses':return self._responses_json(system,[{'role':'user','content':data}],schema,model or self.model)
         return self._json(system,[{'role':'user','content':data}],schema,model or self.model)
 
+    def _remote_options(self,*,tools=False):
+        values={}
+        if os.getenv('OPENAI_MAX_COMPLETION_TOKENS'):values['max_completion_tokens']=int(os.environ['OPENAI_MAX_COMPLETION_TOKENS'])
+        if os.getenv('OPENAI_REASONING_EFFORT'):values['reasoning_effort']=os.environ['OPENAI_REASONING_EFFORT']
+        if tools and os.getenv('OPENAI_TOOL_REASONING_EFFORT'):values['reasoning_effort']=os.environ['OPENAI_TOOL_REASONING_EFFORT']
+        if os.getenv('OPENAI_SERVICE_TIER'):values['service_tier']=os.environ['OPENAI_SERVICE_TIER']
+        return values
+
     def critic(self, system: str, data: str, schema: type[T], execute: Callable) -> T:
+        if os.getenv('OPENAI_API_MODE')=='responses':return self._responses_critic(system,data,schema,execute)
         self._ensure_state()
         data=self._input(system,data,schema)
         history = [{'role':'user','content':data}]
@@ -439,7 +490,7 @@ class OpenAICompatProvider(Provider):
         used = 0
         while used < 1 and self.remaining() > .1 and self._tools_left > 0:
             response = self._request([model],lambda name:self.client.chat.completions.create(timeout=self._timeout(),model=name,messages=[{'role':'system','content':system},*history],
-                tools=[{'type':'function','function':tool} for tool in TOOLS],tool_choice='required' if used == 0 else 'auto'))
+                tools=[{'type':'function','function':tool} for tool in TOOLS],tool_choice='required' if used == 0 else 'auto',**self._remote_options(tools=True)))
             message = response.choices[0].message
             history.append(message.model_dump(exclude_none=True))
             if not message.tool_calls:
@@ -461,6 +512,42 @@ class OpenAICompatProvider(Provider):
         self.passport.notes.append(f'Критик: {used} вызовов читающих инструментов (лимит {TOOL_LIMIT}).')
         history.append({'role':'user','content':'Заверши: решение по каждому замечанию по JSON-схеме.'})
         return self._json(system,history,schema,model)
+
+
+    def _responses_options(self):
+        options={'store':False,'include':['reasoning.encrypted_content']}
+        if os.getenv('OPENAI_MAX_COMPLETION_TOKENS'):options['max_output_tokens']=int(os.environ['OPENAI_MAX_COMPLETION_TOKENS'])
+        if os.getenv('OPENAI_REASONING_EFFORT'):options['reasoning']={'effort':os.environ['OPENAI_REASONING_EFFORT']}
+        if os.getenv('OPENAI_SERVICE_TIER'):options['service_tier']=os.environ['OPENAI_SERVICE_TIER']
+        return options
+
+    def _responses_json(self,system,history,schema,model):
+        def call(name):
+            messages=[{**m,'content':self._input(system,m['content'],schema)} if isinstance(m,dict) and m.get('role')=='user' and isinstance(m.get('content'),str) else m for m in history]
+            return self.client.responses.create(model=name,input=messages,instructions=system,timeout=self._timeout(),text={'format':{'type':'json_schema','name':schema.__name__,'schema':compact_schema(schema,strict=True),'strict':True}},**self._responses_options())
+        return self._typed([model],call,schema,lambda r:r.output_text)
+
+    def _responses_critic(self,system,data,schema,execute):
+        self._ensure_state()
+        history=[{'role':'user','content':self._input(system,data,schema)}];model=os.getenv('CRITIC_MODEL') or self.model
+        tools=[{'type':'function',**tool,'parameters':{**tool['parameters'],'additionalProperties':False},'strict':True} for tool in TOOLS]
+        if self._tools_left<=0:raise ToolLimitError('Общий лимит инструментов исчерпан.')
+        response=self._request([model],lambda name:self.client.responses.create(model=name,input=history,instructions=system,timeout=self._timeout(),tools=tools,tool_choice='required',**self._responses_options()))
+        history.extend(response.output);calls=[item for item in response.output if item.type=='function_call'];used=0
+        for call in calls:
+            if used<1 and self._consume_tool():
+                used+=1
+                try:args=json.loads(call.arguments)
+                except ValueError:args=None
+                answer=execute(call.name,args)
+            else:answer={'error':'Лимит чтений исчерпан.'}
+            history.append({'type':'function_call_output','call_id':call.call_id,'output':frame(answer)})
+        if not used:
+            if self._tools_left<=0:raise ToolLimitError('Общий лимит инструментов исчерпан.')
+            raise ToolsUnsupportedError('Модель не использовала читающие инструменты.')
+        self.passport.notes.append(f'Критик: {used} чтений через Responses API.')
+        history.append({'role':'user','content':'Заверши проверку: структурированное решение по каждому кандидату, без новых инструментов.'})
+        return self._responses_json(system,history,schema,model)
 
 
 def get_provider(passport: Passport) -> Provider:

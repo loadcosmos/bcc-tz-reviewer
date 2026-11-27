@@ -27,6 +27,8 @@ def requirement_candidates(blocks):
     content=[b for b in blocks if b.source=='document' and b.kind!='heading' and 'ревью требований' not in b.section.casefold()]
     candidates=[]; metadata_ids=set()
     for b in content:
+        if re.match(r'\s*(?:Поле|Field)\s*:',re.sub(r'[*`]', '', b.text),re.I) and re.search(r'\|\s*(?:Значение|Value)\s*:',b.text,re.I):
+            metadata_ids.add(b.id); continue
         section=b.section.rsplit(' / ',1)[-1]
         named=bool(re.search(r'(?<!\w)[А-ЯA-Z]{1,6}[-‑]\d+',b.text))
         normative=bool(re.search(r'долж|обяза|запре|допуска|возвращ|сохраня|обрабатыва|созда|переда|хран|исключ|включ|провер|\bпри\s|\bесли\s',b.text,re.I))
