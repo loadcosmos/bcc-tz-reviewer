@@ -351,6 +351,7 @@ class GeminiProvider(Provider):
 
     def critic(self, system: str, data: str, schema: type[T], execute: Callable) -> T:
         self._ensure_state()
+        if self.remaining()<=.1: raise ProviderError('Исчерпан общий бюджет времени прогона; критик не запускался.')
         t = self.types
         data=self._input(system,data,schema)
         history = [t.Content(role='user',parts=[t.Part.from_text(text=data)])]
@@ -379,6 +380,7 @@ class GeminiProvider(Provider):
                 parts.append(t.Part(function_response=t.FunctionResponse(name=call.name,id=call.id,response={'data':frame(answer)})))
             history.append(t.Content(role='user',parts=parts))
         if not used:
+            if self.remaining()<=.1: raise ProviderError('Исчерпан общий бюджет времени прогона; критик не завершён.')
             if self._tools_left<=0: raise ToolLimitError('Критик: общий лимит инструментов исчерпан.')
             raise ToolsUnsupportedError('Модель не использовала читающие инструменты при обязательном tool_choice.')
         self.passport.notes.append(f'Критик: {used} вызовов читающих инструментов (лимит {TOOL_LIMIT}).')

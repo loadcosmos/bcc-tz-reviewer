@@ -157,3 +157,12 @@ def test_cloud_batches_pack_actual_questions_after_code_na(monkeypatch):
     assert available and len(calls)==10
     assert all(count<=8 for _,count in calls)
     assert sorted((field,count) for field,count in calls if field in {'failure','trigger'})==[('failure',4),('trigger',4)]
+
+
+def test_expired_critic_budget_is_not_misreported_as_missing_tool_support():
+    import pytest,time
+    from tz_review.llm import GeminiProvider,ProviderError,ToolsUnsupportedError
+    p=GeminiProvider.__new__(GeminiProvider);p.passport=passport();p._ensure_state();p._deadline=time.monotonic()-1
+    with pytest.raises(ProviderError,match='бюджет') as error:
+        p.critic('Проверка','данные',BinaryBatch,lambda *args:None)
+    assert not isinstance(error.value,ToolsUnsupportedError)
