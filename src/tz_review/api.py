@@ -1,22 +1,90 @@
 from __future__ import annotations
 
-from tz_review.models import ReviewResult
+import hashlib
+import os
+import re
+import subprocess
+import time
+from datetime import datetime
+from pathlib import Path
+from uuid import uuid4
+from zoneinfo import ZoneInfo
+
+from dotenv import load_dotenv
+
+from tz_review.linting import is_injection, lint
+from tz_review.models import Block, ChecklistRow, Passport, Requirement, ReviewResult, Verdict
+from tz_review.parsing import ParseError, checklist_items, parse_document
+from tz_review.reporting import render_markdown
 
 
-def review(
-    path: str,
-    *,
-    context_dir: str | None = None,
-    answers: dict[str, str] | None = None,
-    baseline: bool = False,
-) -> ReviewResult:
-    raise NotImplementedError("ядро в разработке")
+def _now() -> str:
+    return datetime.now(ZoneInfo('Asia/Almaty')).isoformat(timespec='seconds')
 
 
-def render_markdown(result: ReviewResult) -> str:
-    raise NotImplementedError("ядро в разработке")
+def _version() -> str:
+    try:
+        return subprocess.check_output(['git','describe','--always','--dirty'], cwd=Path(__file__).parent, stderr=subprocess.DEVNULL, text=True, timeout=3).strip()
+    except (OSError, subprocess.SubprocessError):
+        from tz_review import __version__
+        return __version__
+
+
+def provisional_requirements(blocks: list[Block]) -> list[Requirement]:
+    result = []
+    for b in blocks:
+        if b.source != 'document' or b.kind in {'heading', 'code'} or is_injection(b) or 'ревью требований' in b.section.lower():
+            continue
+        m = re.search(r'(?<!\w)([А-ЯA-Z]{1,6}[-‑]\d+)\b', b.text)
+        result.append(Requirement(id=f'R-{len(result)+1:02d}', doc_id=m[1] if m else None, summary=b.text[:240], block_ids=[b.id]))
+    return result
+
+
+def review(path: str, *, context_dir: str | None = None, answers: dict[str,str] | None = None, baseline: bool = False) -> ReviewResult:
+    load_dotenv(Path.cwd() / '.env', override=False)
+    started, clock = _now(), time.monotonic()
+    passport = Passport(document=str(path), sha256='', started_at=started, finished_at=started,
+        model_requested=os.getenv('OPENAI_MODEL','') if os.getenv('LLM_PROVIDER') == 'openai_compat' else os.getenv('GEMINI_MODEL','gemini-4-hydrogen'),
+        agent_version=_version(), status='failed')
+    blocks: list[Block] = []
+    findings, questions, requirements, checklist = [], [], [], []
+    try:
+        passport.sha256 = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        blocks = parse_document(path)
+        if context_dir:
+            context = Path(context_dir)
+            if not context.is_dir():
+                raise ParseError('Папка контекста не найдена.')
+            for file in sorted(context.rglob('*')):
+                if file.is_file() and not file.is_symlink() and file.suffix.lower() in {'.md','.markdown','.pdf','.docx','.txt','.yaml','.yml'}:
+                    blocks += parse_document(file, source=file.relative_to(context).as_posix(), start=len(blocks)+1)
+        findings = lint(blocks) if not baseline else [f for f in lint(blocks) if f.kind == 'injection']
+        requirements = provisional_requirements(blocks)
+        checklist = [ChecklistRow(item=item,status='unknown',note='Семантическая проверка не выполнена.') for item in checklist_items(blocks)]
+        passport.status = 'partial'
+        passport.notes.append('Нарезка без LLM предварительная: один содержательный блок — кандидат в требование.')
+        if os.getenv('TZ_REVIEW_OFFLINE') == '1':
+            passport.notes.append('Режим без LLM: только разбор и правила. Семантика и критик не запускались.')
+        else:
+            from tz_review.pipeline import analyze
+            requirements, findings, questions, checklist = analyze(blocks, findings, passport, answers or {}, baseline)
+    except (ParseError, OSError) as exc:
+        passport.status = 'failed'
+        passport.notes.append(str(exc) if isinstance(exc, ParseError) else 'Не удалось прочитать входной файл.')
+    from tz_review.validation import make_verdict
+    verdict = make_verdict(passport.status, findings, questions)
+    passport.finished_at, passport.duration_s = _now(), round(time.monotonic()-clock,3)
+    return ReviewResult(review_id='rev-'+uuid4().hex[:12], passport=passport, blocks=blocks, requirements=requirements,
+        findings=findings, questions=questions, checklist=checklist, verdict=verdict)
 
 
 def save(result: ReviewResult, out_md: str) -> None:
     """Пишет отчёт .md и рядом .json (ReviewResult целиком)."""
-    raise NotImplementedError("ядро в разработке")
+    target = Path(out_md)
+    if target.suffix.lower() not in {'.md','.markdown'}:
+        raise ValueError('Путь отчёта должен оканчиваться на .md или .markdown.')
+    if Path(result.passport.document).resolve() in {target.resolve(),target.with_suffix('.json').resolve()}:
+        raise ValueError('Отчёт не может перезаписывать исходный документ.')
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(render_markdown(result), encoding='utf-8')
+    target.with_suffix('.json').write_text(result.model_dump_json(indent=2), encoding='utf-8')

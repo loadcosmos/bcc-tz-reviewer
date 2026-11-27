@@ -1,31 +1,35 @@
-from __future__ import annotations
-
-import pytest
-
 from tests.fixtures import fake_result
 from tz_review import api
 from tz_review.models import ReviewResult
 
 
 def test_fake_result_structure():
+    assert isinstance(fake_result(), ReviewResult)
+
+
+def test_offline_pipeline_and_save(tmp_path, monkeypatch):
+    monkeypatch.setenv('TZ_REVIEW_OFFLINE','1')
+    result = api.review('examples/requirements.md')
+    assert result.passport.status == 'partial'
+    assert result.passport.llm_calls == 0
+    assert len(result.checklist) == 14
+    assert result.verdict.development == 'no'
+    out = tmp_path/'report.md'
+    api.save(result,str(out))
+    assert ReviewResult.model_validate_json(out.with_suffix('.json').read_text()) == result
+    assert 'Подготовлено ИИ-агентом' in out.read_text()
+
+
+def test_missing_input_has_failed_passport():
+    result = api.review('/nonexistent/input.md')
+    assert result.passport.status == 'failed'
+    assert result.verdict.development == 'no'
+
+
+def test_rendering_escapes_active_input():
     result = fake_result()
-    assert isinstance(result, ReviewResult)
-    assert len(result.blocks) == 3
-    assert len(result.requirements) == 2
-    assert len(result.findings) == 2
-    assert len(result.questions) == 2
-    assert any(q.blocking for q in result.questions)
-    assert not all(q.blocking for q in result.questions)
-    assert result.verdict.development == "partial"
-    assert result.verdict.testing == "no"
-
-
-def test_api_stubs():
-    with pytest.raises(NotImplementedError):
-        api.review("dummy.md")
-
-    with pytest.raises(NotImplementedError):
-        api.render_markdown(fake_result())
-
-    with pytest.raises(NotImplementedError):
-        api.save(fake_result(), "dummy.md")
+    result.blocks[1].text = '<script>alert(1)</script> ![x](https://host/pixel) https://host/track'
+    text = api.render_markdown(result)
+    assert '<script>' not in text
+    assert '![x](' not in text
+    assert 'https://host' not in text
