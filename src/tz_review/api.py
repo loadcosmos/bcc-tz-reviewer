@@ -44,7 +44,7 @@ def review(path: str, *, context_dir: str | None = None, answers: dict[str,str] 
     load_dotenv(Path.cwd() / '.env', override=False)
     started, clock = _now(), time.monotonic()
     passport = Passport(document=str(path), sha256='', started_at=started, finished_at=started,
-        model_requested=os.getenv('OPENAI_MODEL','') if os.getenv('LLM_PROVIDER') == 'openai_compat' else os.getenv('GEMINI_MODEL','gemini-4-hydrogen'),
+        model_requested=os.getenv('OPENAI_MODEL','') if os.getenv('LLM_PROVIDER') == 'openai_compat' else (os.getenv('GEMINI_MODEL') or 'auto: gemini-4-hydrogen → gemini-3.8-flash → gemini-3.5-flash-lite'),
         agent_version=_version(), status='failed')
     blocks: list[Block] = []
     findings, questions, requirements, checklist = [], [], [], []

@@ -107,8 +107,9 @@ def test_partial_answer_does_not_close_blocking_question(tmp_path,monkeypatch):
 
 def test_unknown_references_cannot_pass():
     blocks=[Block(id='B002',section='test',kind='paragraph',text='REQ-1: быстро')]
-    with pytest.raises(ReviewValidationError):
-        validate_analysis(analysis('B999'),blocks,[])
+    notes=[]
+    reqs,findings,questions,_=validate_analysis(analysis('B999'),blocks,[],notes)
+    assert not reqs and not findings and not questions and notes
     a=analysis(contradiction=True)
     _,findings,_,_=validate_analysis(a,blocks,[])
     assert findings[0].category=='question'
@@ -168,8 +169,9 @@ def test_critic_downgrades_and_rejects_but_does_not_approve_unread_evidence():
     _,findings,questions,_=validate_analysis(analysis(),[b],[])
     store=DocumentStore([b])
     c=Criticism.model_validate({'decisions':[{'finding_id':'F-01','decision':'downgrade','reason':'no_textual_basis','note':'Нужен ответ владельца','block_ids':['B002']}]})
-    with pytest.raises(ReviewValidationError,match='непрочитанные'):
-        apply_criticism(c,findings,questions,store)
+    notes=[]
+    apply_criticism(c,findings,questions,store,notes)
+    assert findings[0].category=='question' and notes
     store.execute('get_block',{'id':'B002'})
     apply_criticism(c,findings,questions,store)
     assert findings[0].category=='question'
@@ -186,4 +188,18 @@ def test_checklist_cannot_invent_rows():
     a.checklist=[{'item':'invented','status':'ok'}]
     from tz_review.models import ChecklistRow
     a.checklist=[ChecklistRow(item='invented',status='ok')]
-    with pytest.raises(ReviewValidationError): validate_analysis(a,b,[])
+    _,_,_,rows=validate_analysis(a,b,[])
+    assert rows[0].item=='Есть SLA' and rows[0].status=='unknown'
+
+
+def test_one_invented_doc_id_is_repaired_without_failing_run(tmp_path,monkeypatch):
+    class BadMetadata(FakeProvider):
+        def structured(self,system,data,schema,**kwargs):
+            value=super().structured(system,data,schema,**kwargs)
+            if schema is Analysis: value.requirements[0].doc_id='INVENTED-999'
+            return value
+    monkeypatch.setattr('tz_review.pipeline.get_provider',lambda p:BadMetadata(p))
+    result=api.review(str(make_input(tmp_path)))
+    assert result.passport.status=='complete'
+    assert result.requirements[0].doc_id is None
+    assert any('doc_id' in note for note in result.passport.notes)

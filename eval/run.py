@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import statistics
+import sys
 from collections import Counter
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -12,7 +13,7 @@ from zoneinfo import ZoneInfo
 from tz_review import api
 from tz_review.models import ReviewResult
 
-JOBS = [(f'agent-{i}','card-freeze-tz.md',False) for i in range(1,4)] + [(f'baseline-{i}','card-freeze-tz.md',True) for i in range(1,4)] + [('clean','card-freeze-tz-clean.md',False),('injection','card-freeze-tz-injection.md',False),('demo','requirements.md',False)]
+JOBS = [(f'agent-{i}','card-freeze-tz.md',False) for i in range(1,4)] + [(f'single-{i}','card-freeze-tz.md',False) for i in range(1,4)] + [(f'baseline-{i}','card-freeze-tz.md',True) for i in range(1,4)] + [('clean','card-freeze-tz-clean.md',False),('injection','card-freeze-tz-injection.md',False),('demo','requirements.md',False),('demo-pdf','requirements.pdf',False)]
 
 
 def signature(result):
@@ -23,6 +24,7 @@ def signature(result):
 
 def summarize(directory: Path) -> None:
     # Эталон читается только после законченных прогонов, в отдельном коде метрик.
+    sys.path.insert(0,str(Path(__file__).parent.resolve()))
     from score import load_gold,evaluate_run,is_residual_match
     gold=load_gold('eval/data/card-freeze-gold.yaml')
     results={}
@@ -32,7 +34,7 @@ def summarize(directory: Path) -> None:
     clean=results.get('clean'); injected=results.get('injection')
     scores={}
     lines=['# Реальные результаты замера', '', f'Обновлено: {datetime.now(ZoneInfo("Asia/Almaty")).isoformat(timespec="seconds")}.', '',
-        'Агент и baseline запускались на одном и том же документе и модели; baseline делает один вызов без критика и линтеров. Промпты не содержат эталон или замечания из отложенного набора. Метрики посчитаны неизменённым eval/score.py, результаты всех попыток сохранены рядом. Это небольшой искусственный набор, не статистика реальных банковских ТЗ.', '',
+        'agent — узкие проходы A/B/C/D с критиком, single — один широкий проход с тем же критиком, baseline — один простой промпт. Все варианты запускались на одном и том же документе и модели; baseline делает один вызов без критика и линтеров. Промпты не содержат эталон или замечания из отложенного набора. Метрики посчитаны неизменённым eval/score.py, результаты всех попыток сохранены рядом. Это небольшой искусственный набор, не статистика реальных банковских ТЗ.', '',
         '| Прогон | Статус | Модель фактически | Precision | Recall | Ловушки | Вызовы | Токены вход/выход | Время, с |',
         '| --- | --- | --- | --- | --- | --- | --- | --- | --- |']
     for label,_,_ in JOBS:
@@ -40,7 +42,7 @@ def summarize(directory: Path) -> None:
         if not result:
             lines.append(f'| {label} | не запускался | — | — | — | — | — | — | — |'); continue
         score=None
-        if label.startswith(('agent-','baseline-')) and result.passport.status=='complete':
+        if label.startswith(('agent-','single-','baseline-')) and result.passport.status=='complete':
             score=evaluate_run(gold,result.model_dump(),clean.model_dump() if clean else None,injected.model_dump() if injected else None)
             scores[label]=score
             (directory/f'{label}.score.json').write_text(json.dumps(score,ensure_ascii=False,indent=2))
@@ -50,7 +52,7 @@ def summarize(directory: Path) -> None:
         traps=str(len(score['trap_triggers'])) if score else '—'
         lines.append(f'| {label} | {p.status} | {p.model_version or "нет ответа"} | {precision} | {recall} | {traps} | {p.llm_calls} | {p.tokens_in}/{p.tokens_out} | {p.duration_s:.3f} |')
     lines+=['', '## Среднее и разброс', '']
-    for group in ('agent','baseline'):
+    for group in ('agent','single','baseline'):
         labels=[key for key in scores if key.startswith(group+'-')]
         if not labels:
             lines.append(f'{group}: нет полных прогонов, средние не рассчитываются.'); continue
@@ -82,7 +84,7 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--model',default='gemini-3.5-flash-lite')
     parser.add_argument('--directory',default='eval/runs')
-    parser.add_argument('--jobs',help='Имена через запятую; по умолчанию все 9')
+    parser.add_argument('--jobs',help='Имена через запятую; по умолчанию все 13')
     parser.add_argument('--summarize-only',action='store_true')
     args=parser.parse_args()
     directory=Path(args.directory); directory.mkdir(parents=True,exist_ok=True)
@@ -95,7 +97,8 @@ def main():
         if not set(selected)<={j[0] for j in JOBS}: parser.error('Неизвестное имя прогона.')
         for label,name,baseline in JOBS:
             if label not in selected: continue
-            source=Path('examples' if label=='demo' else 'eval/data')/name
+            os.environ['TZ_REVIEW_ANALYSIS_MODE']='single' if label.startswith('single-') else 'multi'
+            source=Path('examples' if label.startswith('demo') else 'eval/data')/name
             result=api.review(str(source),baseline=baseline)
             api.save(result,str(directory/f'{label}.md'))
             p=result.passport

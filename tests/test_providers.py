@@ -27,10 +27,10 @@ def test_503_retries_then_falls_back_and_counts(monkeypatch):
         if model=='primary': raise APIError(503)
         return response()
     provider._request(['primary','fallback'],call)
-    assert calls==['primary']*4+['fallback']
-    assert sleeps==[1,2,4]
+    assert calls==['primary']*2+['fallback']
+    assert sleeps==[1]
     assert provider.passport.fallbacks_used==['fallback']
-    assert provider.passport.llm_calls==5
+    assert provider.passport.llm_calls==3
     assert provider.passport.tokens_in==10
     assert provider.passport.tokens_out==7
     assert provider.passport.model_version=='actual-version'
@@ -128,5 +128,17 @@ def test_fallback_is_retained_for_later_turns(monkeypatch):
         return response()
     p._request(['primary','working'],call)
     p._request(['primary','working'],call)
-    assert calls==['primary']*4+['working','working']
+    assert calls==['primary']*2+['working','working']
     assert p.passport.fallbacks_used==['working']
+
+
+def test_one_invalid_json_item_does_not_discard_valid_items():
+    from tz_review.schemas import Analysis
+    p=GeminiProvider.__new__(GeminiProvider); p.passport=passport(); p._ensure_state()
+    value=analysis().model_dump()
+    bad=dict(value['findings'][0]); bad['severity']='not-valid'
+    value['findings'].append(bad)
+    import json
+    parsed=p._parse(json.dumps(value),Analysis)
+    assert len(parsed.findings)==1
+    assert any('findings №2' in note for note in p.passport.notes)

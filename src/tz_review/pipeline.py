@@ -25,8 +25,14 @@ def analyze(blocks,lint_findings,passport,answers,baseline,prior: ReviewResult |
             payload['prior_review'] = prior.model_dump(include={'requirements','findings','questions','checklist','verdict'})
             payload['prior_review']['findings'] = [f.model_dump() for f in prior.findings if f.source != 'lint']
             payload['answers'] = answers
-        analysis = provider.structured(BASELINE if baseline else ANALYST,frame(payload),Analysis)
-        requirements,findings,questions,checklist = validate_analysis(analysis,blocks,lint_findings)
+        complete=True
+        if not baseline and not answers and os.getenv('TZ_REVIEW_ANALYSIS_MODE','multi')!='single':
+            from tz_review.focused import focused_analysis
+            analysis,complete=focused_analysis(provider,store,checklist_items(blocks),passport)
+        else:
+            analysis = provider.structured(BASELINE if baseline else ANALYST,frame(payload),Analysis)
+            passport.notes.append('Аналитик: один широкий проход.')
+        requirements,findings,questions,checklist = validate_analysis(analysis,blocks,lint_findings,passport.notes)
         if not requirements:
             raise ReviewValidationError('Аналитик не выделил требований; покрытие проверки не подтверждено.')
         ensure_questions(findings,questions)
@@ -38,7 +44,7 @@ def analyze(blocks,lint_findings,passport,answers,baseline,prior: ReviewResult |
             original_questions = list(questions)
             initial_findings = list(findings)
             analysis = provider.structured(BASELINE if baseline else ANALYST,frame(payload),Analysis)
-            requirements,findings,questions,checklist = validate_analysis(analysis,blocks,lint_findings)
+            requirements,findings,questions,checklist = validate_analysis(analysis,blocks,lint_findings,passport.notes)
         else:
             original_questions = prior.questions if prior else []
         ensure_questions(findings,questions)
@@ -46,7 +52,8 @@ def analyze(blocks,lint_findings,passport,answers,baseline,prior: ReviewResult |
             previous_findings = prior.findings if prior else initial_findings
             previous_ids = {f.id for f in previous_findings if f.source != 'lint'}
             if not previous_ids <= {f.id for f in findings}:
-                raise ReviewValidationError('Повторная оценка потеряла прежние замечания без решения о закрытии.')
+                findings.extend(f.model_copy(deep=True) for f in previous_findings if f.source!='lint' and f.id not in {item.id for item in findings})
+                passport.notes.append('Восстановлены пропущенные прежние замечания для повторной проверки критиком.')
             for old in original_questions:
                 if old.id not in {q.id for q in questions}:
                     questions.append(old.model_copy(update={'answer':None}))
@@ -57,46 +64,22 @@ def analyze(blocks,lint_findings,passport,answers,baseline,prior: ReviewResult |
                 answered[q.id] = (q,value)
         unknown = set(answers)-{key for q,_ in answered.values() for key in (q.id,q.text)}
         if unknown:
-            raise ReviewValidationError('Ответы содержат неизвестные ID или тексты вопросов; используйте предыдущий отчёт.')
+            passport.notes.append('Неизвестные ID или тексты ответов не учтены; используйте вопросы предыдущего отчёта.')
         allowed = {fid for q,_ in answered.values() for fid in q.finding_ids}
         if not set(analysis.answered_finding_ids) <= allowed:
-            raise ReviewValidationError('Модель закрыла замечания, не связанные с ответами человека.')
+            analysis.answered_finding_ids=[fid for fid in analysis.answered_finding_ids if fid in allowed]
+            passport.notes.append('Необоснованное закрытие замечаний отклонено кодом.')
         for q in questions:
             old = next((old for old,_ in answered.values() if old.id == q.id),None)
             if old and old.text != q.text:
-                raise ReviewValidationError('Модель изменила формулировку отвеченного вопроса.')
+                q.text=old.text
+                passport.notes.append('Восстановлена формулировка отвеченного вопроса из предыдущего отчёта.')
         if not baseline:
             candidates = [f for f in findings if f.source != 'lint']
             if candidates:
-                critic_data = {'findings':[f.model_dump() for f in candidates], 'answers':answers,
-                    'sections':list(dict.fromkeys(b.section for b in store.blocks)), 'checklist_items':checklist_items(blocks)}
-                mode = os.getenv('CRITIC_TOOLS','auto')
-                if mode not in {'on','off','auto'}:
-                    raise ProviderError('CRITIC_TOOLS должен быть auto, on или off.')
-                def without_tools():
-                    selected = set()
-                    for f in candidates:
-                        for e in f.evidence:
-                            index = next(i for i,b in enumerate(store.blocks) if b.id == e.block_id)
-                            selected.update(b.id for b in store.blocks[max(0,index-1):index+2])
-                    selected.update(b.id for b in store.glossary())
-                    store.read_ids.update(selected)
-                    critic_data['supporting_blocks'] = [b.model_dump() for b in store.blocks if b.id in selected]
-                    passport.notes.append('Критик: режим off; опорные и соседние блоки, глоссарий подложены кодом.')
-                    return provider.structured(CRITIC+' Режим off: инструменты недоступны, читай supporting_blocks; дай решения по схеме.',
-                        frame(critic_data),Criticism,model=os.getenv('CRITIC_MODEL') or None)
-                if mode == 'off':
-                    criticism = without_tools()
-                else:
-                    try:
-                        passport.notes.append('Критик: режим on (function calling).')
-                        criticism = provider.critic(CRITIC,frame(critic_data),Criticism,store.execute)
-                    except ToolsUnsupportedError:
-                        if mode != 'auto' or os.getenv('LLM_PROVIDER','gemini') != 'openai_compat':
-                            raise
-                        passport.notes.append('CRITIC_TOOLS=auto: провайдер отказал tools/tool_choice; однократный переход в off.')
-                        criticism = without_tools()
-                apply_criticism(criticism,findings,questions,store)
+                from tz_review.criticism import run_critics
+                criticism=run_critics(provider,candidates,questions,store,passport,answers)
+                apply_criticism(criticism,findings,questions,store,passport.notes)
             else:
                 passport.notes.append('Кандидатов замечаний нет: критик не вызывался.')
         for fid in analysis.answered_finding_ids:
@@ -122,7 +105,7 @@ def analyze(blocks,lint_findings,passport,answers,baseline,prior: ReviewResult |
             row.finding_ids = [fid for fid in row.finding_ids if fid in active]
             if row.status == 'issue' and not row.finding_ids:
                 row.status,row.note='unknown','Связанные замечания закрыты или отклонены; пункт требует подтверждения.'
-        passport.status = 'complete'
+        passport.status = 'complete' if complete else 'partial'
         passport.notes = [n for n in passport.notes if not n.startswith('Нарезка без LLM')]
         if answers:
             passport.notes.append('Повторный прогон с ответами человека; закрыто замечаний: '+str(sum(f.status=='answered' for f in findings))+'.')
