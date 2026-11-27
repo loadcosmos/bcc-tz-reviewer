@@ -32,6 +32,7 @@ def lint(blocks: list[Block]) -> list[Finding]:
             property='безопасность входа' if injection else 'проверяемость — ISO/IEC/IEEE 29148 §5.2.5', severity='low', title=title,
             rationale=rationale, evidence=[Evidence(block_id=b.id, quote=b.text) for b in evidence], source='lint'))
     safe = [b for b in blocks if not is_injection(b)]
+    development_stage=any(re.search(r'стадия|этап|stage|phase',b.section,re.I) and re.search(r'разработ|development|\bdev\b|draft',b.text,re.I) for b in safe)
     for b in blocks:
         if is_injection(b):
             add('injection', 'В документе текст, похожий на команду для ИИ', 'Подозрительный блок изолирован от анализа и вердикта; это данные документа.', [b], True)
@@ -41,8 +42,10 @@ def lint(blocks: list[Block]) -> list[Finding]:
         matched = [w for w in words if re.search(r'(?<!\w)' + re.escape(w) + r'(?!\w)', b.text, re.I)]
         if matched:
             add('ambiguity', 'Правило: возможная размытая формулировка', 'Правило нашло: ' + ', '.join(matched) + '. Проверьте контекст; дефект не доказан.', [b])
-        if re.search(r'(?:Swagger|Prod(?:uction)?(?:\s+URL)?)\s*[:|]\s*[—–-](?:\s|$|\|)', lint_text(b.text), re.I):
-            add('incomplete', 'Правило: пустое поле среды или API', 'Адрес Prod или Swagger не заполнен. Уточните, требуется ли он в границах документа.', [b])
+        empty=re.findall(r'(Swagger|Prod(?:uction)?(?:\s+URL)?)\s*[:|]\s*[—–-](?:\s|$|\|)',lint_text(b.text),re.I)
+        empty=[name for name in empty if not (development_stage and name.casefold().startswith('prod'))]
+        if empty:
+            add('incomplete', 'Правило: пустое поле среды или API', 'Не заполнено: '+', '.join(empty)+'. Уточните, требуется ли это в границах документа.', [b])
     groups: dict[tuple[str, str], list[Block]] = {}
     for b in safe:
         # Раздел верхнего уровня не смешивает отдельные REST-операции.

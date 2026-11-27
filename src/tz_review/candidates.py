@@ -34,7 +34,12 @@ def requirement_candidates(blocks):
         if metadata: metadata_ids.add(b.id)
         if not metadata and (named or normative or technical): candidates.append(b)
     if not candidates: candidates=[b for b in content if b.id not in metadata_ids]
-    return [Requirement(id=f'R-{i:02d}',summary=b.text[:260],block_ids=[b.id]) for i,b in enumerate(candidates,1)]
+    result=[]
+    for i,b in enumerate(candidates,1):
+        label=re.sub(r'[*`]', '', b.text).lstrip('- ').strip()
+        match=re.match(r'([А-ЯA-Z]{1,6}[-‑]\d+)(?=\W|$)',label)
+        result.append(Requirement(id=f'R-{i:02d}',doc_id=match[1] if match else None,summary=b.text[:260],block_ids=[b.id]))
+    return result
 
 
 def supporting_blocks(blocks,target_ids,limit=10):
@@ -48,7 +53,7 @@ def supporting_blocks(blocks,target_ids,limit=10):
         glossary=any(t in (b.section+' '+b.source).casefold() for t in ('глоссар','glossary','термин','словар'))
         neighbor=any(b.source==origin.source and abs(positions[b.id]-positions[origin.id])<=1 for origin in target)
         same_section=any(b.source==origin.source and b.section==origin.section for origin in target)
-        if overlap or glossary or neighbor or same_section: scored.append((len(overlap)+10*glossary+3*neighbor+same_section,b))
+        if overlap or glossary or neighbor or same_section: scored.append((len(overlap)+(10 if overlap else 2)*glossary+3*neighbor+same_section,b))
     return [b for _,b in sorted(scored,key=lambda x:(-x[0],x[1].id))[:limit]]
 
 

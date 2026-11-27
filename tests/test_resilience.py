@@ -77,3 +77,34 @@ def test_all_omitted_audit_items_are_not_a_successful_analysis():
     _,available=focused_analysis(provider,DocumentStore([block]),[],p)
     assert not available
     assert any(n.startswith('Невыполнены проходы:') for n in p.notes)
+
+
+def test_document_requirement_ids_are_copied_only_from_the_actual_prefix():
+    blocks=[Block(id='B001',section='Правила',kind='paragraph',text='- **REQ-12.** Система должна сохранить запись.'),
+        Block(id='B002',section='Правила',kind='paragraph',text='Система должна журналировать ссылку на REQ-12.')]
+    reqs=requirement_candidates(blocks)
+    assert reqs[0].doc_id=='REQ-12'
+    assert reqs[1].doc_id is None
+
+
+def test_each_requirement_receives_its_own_relevant_definition_without_duplicate_summary():
+    from tz_review.auditing import audit_payload
+    blocks=[Block(id='B001',section='Правила',kind='paragraph',text='REQ-1. Для Сапфира проверить порог.'),
+        Block(id='B002',section='Правила',kind='paragraph',text='REQ-2. Для Янтаря проверить порог.'),
+        Block(id='C001',section='Глоссарий',kind='paragraph',source='glossary.yaml',text='Сапфир — уровень с порогом 10.'),
+        Block(id='C002',section='Глоссарий',kind='paragraph',source='glossary.yaml',text='Янтарь — уровень с порогом 20.')]
+    store=DocumentStore(blocks); reqs=requirement_candidates(blocks)
+    data,size=audit_payload(store,reqs,'bounds_units')
+    assert {b['id'] for b in data['supporting_blocks']}=={'C001','C002'}
+    assert all('summary' not in r for r in data['requirements'])
+    assert size<16000
+
+
+def test_production_placeholder_is_not_required_at_explicit_development_stage():
+    from tz_review.linting import lint
+    stage=Block(id='B001',section='Стадия документа',kind='paragraph',text='Черновик для разработки')
+    placeholders=[Block(id='B002',section='API',kind='table_row',text='Prod URL: —'),
+        Block(id='B003',section='API',kind='table_row',text='Swagger: —')]
+    assert len(lint(placeholders))==2
+    findings=lint([stage,*placeholders])
+    assert len(findings)==1 and findings[0].evidence[0].block_id=='B003'

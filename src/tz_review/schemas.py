@@ -105,7 +105,7 @@ class PairBatch(StrictModel):
 
 class SmallIssue(StrictModel):
     kind: DefectKind
-    reason: str
+    reason: str = Field(description='Обоснование только на русском языке; имена API сохраняй дословно.')
     block_ids: list[str]
     quote: str = ''
     scenario: str | None = None
@@ -135,19 +135,19 @@ class CriticReply(StrictModel):
 
 class AnswerResolution(StrictModel):
     resolved_finding_ids: list[str]
-    reason: str
+    reason: str = Field(description='Обоснование только на русском языке; имена API сохраняй дословно.')
 
 
 class AnswerDecision(StrictModel):
     resolved: bool
-    reason: str
+    reason: str = Field(description='Обоснование только на русском языке; имена API сохраняй дословно.')
 
 
 class BinaryResult(StrictModel):
     requirement_id: str
     answer: Literal['yes','no','unknown','not_applicable']
     quote: str
-    reason: str
+    reason: str = Field(description='Обоснование только на русском языке; имена API сохраняй дословно.')
     second_quote: str = ''
 
 
@@ -158,7 +158,7 @@ class BinaryBatch(StrictModel):
 class PairDecision(StrictModel):
     answer: Literal['yes','no','unknown']
     kind: Literal['contradiction','inconsistency','api_contract']
-    reason: str
+    reason: str = Field(description='Обоснование только на русском языке; имена API сохраняй дословно.')
     common_conditions: str = ''
     scenario: str = ''
     quote_left: str = ''

@@ -30,9 +30,17 @@ PAIR_SYSTEM=SECURITY+'''Один вопрос: можно ли выполнит�
 def audit_payload(store,requirements,field):
     from tz_review.llm import compact_schema
     ids={bid for req in requirements for bid in req.block_ids}
-    payload={'question':CHECKS[field][2],'property':field,'requirements':[r.model_dump() for r in requirements],
+    related=[]; seen=set(ids)
+    for req in requirements:
+        for b in supporting_blocks(store.blocks,set(req.block_ids),limit=2):
+            if b.id not in seen: related.append(b); seen.add(b.id)
+    def context(b):
+        value=b.model_dump(exclude_none=True)
+        if len(b.text)>500: value.update(text=b.text[:500],excerpt=True)
+        return value
+    payload={'question':CHECKS[field][2],'property':field,'requirements':[r.model_dump(include={'id','doc_id','block_ids'},exclude_none=True) for r in requirements],
         'blocks':[b.model_dump(exclude_none=True) for b in store.blocks if b.id in ids],
-        'supporting_blocks':[b.model_dump(exclude_none=True) for b in supporting_blocks(store.blocks,ids,limit=3)]}
+        'supporting_blocks':[context(b) for b in related]}
     def size(): return len((AUDIT_SYSTEM+frame(payload)+json.dumps(compact_schema(BinaryBatch),ensure_ascii=False)).encode())
     while size()>int(os.getenv('TZ_REVIEW_MAX_REQUEST_BYTES','16000')) and payload['supporting_blocks']: payload['supporting_blocks'].pop()
     return payload,size()
