@@ -116,3 +116,17 @@ def test_critic_never_executes_more_than_15_tools(monkeypatch):
     executed=[]
     p.critic('sys','data',Criticism,lambda n,a:executed.append(n) or {})
     assert len(executed)==15
+
+
+def test_fallback_is_retained_for_later_turns(monkeypatch):
+    p=GeminiProvider.__new__(GeminiProvider); p.passport=passport()
+    monkeypatch.setattr('tz_review.llm.time.sleep',lambda seconds:None)
+    calls=[]
+    def call(model):
+        calls.append(model)
+        if model=='primary': raise APIError(503)
+        return response()
+    p._request(['primary','working'],call)
+    p._request(['primary','working'],call)
+    assert calls==['primary']*4+['working','working']
+    assert p.passport.fallbacks_used==['working']

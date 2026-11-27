@@ -83,8 +83,15 @@ def review(path: str, *, context_dir: str | None = None, answers: dict[str,str] 
     from tz_review.validation import make_verdict
     verdict = make_verdict(passport.status, findings, questions)
     passport.finished_at, passport.duration_s = _now(), round(time.monotonic()-clock,3)
-    return ReviewResult(review_id='rev-'+uuid4().hex[:12], passport=passport, blocks=blocks, requirements=requirements,
+    result = ReviewResult(review_id='rev-'+uuid4().hex[:12], passport=passport, blocks=blocks, requirements=requirements,
         findings=findings, questions=questions, checklist=checklist, verdict=verdict)
+    from tz_review.state import remember
+    try:
+        remember(result)
+    except OSError:
+        passport.notes.append('Не удалось сохранить локальную связку ID вопросов; для --answers используйте текст вопроса.')
+    return result
+
 
 
 def save(result: ReviewResult, out_md: str) -> None:

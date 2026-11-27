@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import time
@@ -14,6 +15,7 @@ from tz_review.models import Passport
 from tz_review.prompts import frame
 
 T = TypeVar('T', bound=BaseModel)
+log = logging.getLogger('tz_review.llm')
 TOOL_LIMIT = 15
 TOOLS = [
     {'name':'get_block','description':'Прочитать блок ТЗ или контекста по ID.', 'parameters':{'type':'object','properties':{'id':{'type':'string'}},'required':['id']}},
@@ -50,14 +52,22 @@ class Provider:
         self.passport = passport
 
     def _request(self, models: list[str], call: Callable):
-        for index, model in enumerate(dict.fromkeys(models)):
-            if index and model not in self.passport.fallbacks_used:
+        models = list(dict.fromkeys(models))
+        requested = models[0]
+        self._selected_models = getattr(self,'_selected_models',{})
+        selected = self._selected_models.get(requested)
+        if selected in models:
+            models = models[models.index(selected):]
+        for index, model in enumerate(models):
+            if model != requested and model not in self.passport.fallbacks_used:
                 self.passport.fallbacks_used.append(model)
             for retry in range(4):
                 self.passport.llm_calls += 1
+                log.info('Модель %s: попытка %s',model,retry+1)
                 try:
                     response = call(model)
                     self._usage(response,model)
+                    self._selected_models[requested] = model
                     return response
                 except Exception as exc:
                     code = getattr(exc,'code',None) or getattr(exc,'status_code',None)
@@ -208,8 +218,11 @@ class OpenAICompatProvider(Provider):
 
 def get_provider(passport: Passport) -> Provider:
     name = os.getenv('LLM_PROVIDER','gemini')
-    if name == 'gemini':
-        return GeminiProvider(passport)
-    if name == 'openai_compat':
-        return OpenAICompatProvider(passport)
-    raise ProviderError('Неизвестный LLM_PROVIDER. Допустимы gemini и openai_compat.')
+    try:
+        if name == 'gemini':
+            return GeminiProvider(passport)
+        if name == 'openai_compat':
+            return OpenAICompatProvider(passport)
+        raise ProviderError('Неизвестный LLM_PROVIDER. Допустимы gemini и openai_compat.')
+    except ValueError:
+        raise ProviderError('Неверные настройки клиента модели или LLM_TIMEOUT.') from None

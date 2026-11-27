@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import tempfile
 from pathlib import Path
 from tz_review.models import ReviewResult
 
@@ -28,4 +29,12 @@ def remember(result: ReviewResult) -> None:
         return
     path = state_path(result.passport.sha256,result.blocks)
     path.parent.mkdir(parents=True,exist_ok=True)
-    path.write_text(result.model_dump_json(),encoding='utf-8')
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=path.parent,prefix='.write-',delete=False) as handle:
+            temporary = Path(handle.name)
+            handle.write(result.model_dump_json())
+        temporary.replace(path)
+    finally:
+        if temporary and temporary.exists():
+            temporary.unlink()

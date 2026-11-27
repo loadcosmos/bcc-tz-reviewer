@@ -9,7 +9,7 @@ from tz_review.models import ReviewResult
 
 
 def safe(text: object, *, table: bool = False) -> str:
-    value = html.escape(str(text), quote=True).replace('\\', '\\\\')
+    value = html.escape(str(text), quote=False).replace('\\', '\\\\')
     value = value.replace('`', '\\`')
     # Нейтрализуем Markdown-ссылки, картинки и GFM-автоссылки. Обычная пунктуация читаема.
     value = re.sub(r'!?(?=\[[^\]]*\](?:\(|\[))', lambda m: '\\!' if m.group() else '\\', value)

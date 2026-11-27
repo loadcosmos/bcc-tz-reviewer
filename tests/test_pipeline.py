@@ -86,7 +86,7 @@ def test_answers_reuses_saved_question_ids(tmp_path,monkeypatch):
     monkeypatch.setattr('tz_review.pipeline.get_provider',lambda p:FakeProvider(p))
     path=make_input(tmp_path)
     original=api.review(str(path))
-    api.save(original,str(tmp_path/'report.md'))
+    # API сам сохраняет соответствие Q-ID для MCP, который не вызывает api.save.
     updated=api.review(str(path),answers={'Q-01':'Принимать за 1 секунду'})
     assert updated.passport.status=='complete'
     assert updated.findings[0].status=='answered'

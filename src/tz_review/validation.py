@@ -24,6 +24,7 @@ class ReviewValidationError(ValueError):
 
 def validate_analysis(analysis, blocks, lint_findings):
     """Ссылочная целостность и цитаты определяются кодом, не доверием к LLM."""
+    import re
     from tz_review.linting import is_injection
     from tz_review.models import ChecklistRow, Evidence, Question
     from tz_review.parsing import checklist_items
@@ -38,6 +39,11 @@ def validate_analysis(analysis, blocks, lint_findings):
         references(r.block_ids,by_id,'требование')
         if not r.id.strip() or not r.summary.strip() or any(by_id[x].source != 'document' for x in r.block_ids):
             raise ReviewValidationError('Неверная нарезка требований.')
+        if not r.doc_id:
+            # Идентификатор документа извлекается из исходного блока, не выдумывается.
+            matches = {m.group(1) for bid in r.block_ids for m in re.finditer(r'(?<!\w)([А-ЯA-Z]{1,6}[-‑]\d+)\b',by_id[bid].text)}
+            if len(matches) == 1:
+                r.doc_id = matches.pop()
         if r.doc_id and not any(r.doc_id in by_id[x].text for x in r.block_ids):
             raise ReviewValidationError('ID документа не найден в тексте.')
     reqids = {r.id for r in reqs}
@@ -46,10 +52,10 @@ def validate_analysis(analysis, blocks, lint_findings):
     keys = {}
     for f in drafts:
         references(f.block_ids,by_id,'замечание')
-        references(f.requirement_ids,reqids,'требования замечания',required=False)
-        if f.kind == 'injection' or not f.id.strip() or not f.title.strip() or not f.rationale.strip():
+        references(f.requirement_ids,reqids,'требования замечания',required=f.scope == 'requirement')
+        if f.kind == 'injection' or not f.id.strip() or not f.title.strip() or not f.rationale.strip() or not f.property.strip():
             raise ReviewValidationError('Замечание не имеет обоснования либо содержит служебный вид.')
-        key = (f.kind,tuple(sorted(f.block_ids)),f.title.strip().casefold())
+        key = (f.kind,f.category,f.scope,tuple(sorted(f.block_ids)),f.title.strip().casefold())
         if key in keys:
             aliases[f.id] = keys[key].id
             target = keys[key]
@@ -78,7 +84,7 @@ def validate_analysis(analysis, blocks, lint_findings):
         references(q.block_ids,by_id,'вопрос')
         ids = list(dict.fromkeys(aliases.get(fid,fid) for fid in q.finding_ids))
         references(ids,findingids,'замечания вопроса',required=False)
-        if not q.id.strip() or not q.text.strip() or not q.impact.strip() or len(set(q.options)) not in {2,3} or not all(x.strip() for x in q.options):
+        if not q.id.strip() or not q.text.strip() or not q.impact.strip() or len(q.options) not in {2,3} or len(set(q.options)) != len(q.options) or not all(x.strip() for x in q.options):
             raise ReviewValidationError('Вопрос должен иметь 2–3 варианта и влияние на реализацию.')
         questions.append(Question(**q.model_dump(exclude={'finding_ids'}),finding_ids=ids))
     if len({q.id for q in questions}) != len(questions):
@@ -142,6 +148,8 @@ def apply_criticism(criticism,findings,questions,store):
             if not target or target.id == fid or decisions[target.id].decision == 'reject':
                 raise ReviewValidationError('Некорректная ссылка на дубликат.')
             target.requirement_ids = sorted(set(target.requirement_ids+f.requirement_ids))
+            if {'low':0,'medium':1,'high':2}[f.severity] > {'low':0,'medium':1,'high':2}[target.severity]:
+                target.severity = f.severity
             target.evidence = list({e.block_id:e for e in target.evidence+f.evidence}.values())
             for q in questions:
                 q.finding_ids = list(dict.fromkeys(target.id if x == fid else x for x in q.finding_ids))
