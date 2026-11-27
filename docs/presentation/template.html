@@ -318,7 +318,7 @@
       Находит противоречия, неясности и пробелы до разработки. Задаёт вопросы автору. Отвечает, можно ли начинать.
     </p>
   </div>
-  <div class="footer-meta">
+  <div class="footer-meta" data-team-signature>
     BCC-HUB × MNU FinTech Hackathon, 2026 · {{team}}
   </div>
   <aside class="notes">
@@ -453,8 +453,10 @@
     </div>
   </div>
 
-  <div class="footer-meta">
-    Модель {{model}}; {{runs}}; сверка вручную; сырые данные — eval/RESULTS.md, eval/holdout/
+  <p style="font-size: 19px; line-height: 1.35; margin: 14px 0;">Сверх находок: 12 вопросов автору против 2; второй взгляд критика. Цена — в 8–9 раз больше вызовов.</p>
+
+  <div class="footer-meta" style="font-size: 16px;">
+    Модель {{model}}; {{runs}}; сверка вручную; обычный промпт работает внутри той же обвязки; критик скрытого ТЗ ограничен ценой; сырые данные — eval/RESULTS.md, eval/holdout/
   </div>
   <aside class="notes">
     Отложенное ТЗ составлено отдельно, и до финального замера его не видел никто из тех, кто настраивал агента. Это защита от подгонки под пример.
@@ -494,6 +496,8 @@
       <strong>Модели:</strong> любой OpenAI-совместимый адрес — например, внутренняя AI Studio банка
     </li>
   </ul>
+
+  <p style="font-size: 18px; line-height: 1.35; margin: 8px 0;">BCC-HUB в июне 2026 запустил пилот ИИ-ревью технических требований в четырёх командах; цель — находить пробелы, неточности и противоречия до разработки (<a href="https://bcchub.kz/ru/blog/news/bcc-hub-june-digest">дайджест BCC HUB, 26.06.2026</a>).</p>
 
   <aside class="notes">
     По открытым источникам у банка своя AI Studio в защищённом контуре (CDO, Kapitalist, 19.07.2026), а в вакансии AI Infrastructure — доменные API как MCP-инструменты, OAuth 2.1 и Keycloak. Агент ложится в эту схему.

@@ -188,7 +188,7 @@ def manual_results():
       '| --- | --- | --- | --- | --- | --- |',
       '| card-freeze, агент | 10/17 (+2 частично) | 2/5 | 1 | 290,501 | 0,688412 |',
       '| card-freeze, обычный промпт | 6/17 в обоих | 1/5 в обоих | 2 | 49,016; 52,642 | 0,083718; 0,088400 |',
-      '| autopay, агент | 11/16 в обоих | 1/5 в обоих | 2 | 283,292; 280,249 | 0,646478; 0,598118 |',
+      '| autopay, агент | 11/16 в обоих | 1/5 в обоих | 2, критик ограничен ценой | 283,292; 280,249 | 0,646478; 0,598118 |',
       '| autopay, обычный промпт | 10/16 | 0/5 | 1 | 38,745 | 0,067000 |', '',
       'Исключения: card-freeze agent-1 ограничен лимитом цены — критик не завершён; первые три baseline autopay обрезаны лимитом $0,15 и не входят в итог. Аудит также нашёл ограничение card-freeze baseline-3: 4 вызова из 10, S5–S10 не выполнены; его ручной результат 6/17 сохранён, но это не полный прогон и в автоматические средние он не включён.', '',
       'Сильные стороны разные: агент лучше находит расплывчатые формулировки и непроверяемые требования; обычный промпт — противоречия между далёкими частями. Вместе они дают **14 из 16** на отложенном ТЗ. Следующий шаг — проход **«раздел целиком»** для сильных моделей.', '',
@@ -237,7 +237,8 @@ def write_report(summary):
       '## Воспроизведение','', '```sh','uv run pytest -q','uv run python eval/strict_score.py --all','uv run tz-review --replay eval/lite-high/agent-1.json -o eval/replay/lite-high-agent-1.md','uv run tz-review --replay eval/matrix-r2-medium/agent-1.json -o eval/replay/matrix-r2-medium-agent-1.md','```','',
       'Эталон читается только кодом метрик после review. Общие правила фильтрации находятся в precision.py, аудите и валидации; фразы конкретного card-freeze в инструкции не добавлялись. Исходные отчёты и мягкий scorer сохранены; строгий scorer — eval/strict_score.py.','']
     lines += openai_section(summary)
-    lines=lines[:4]+manual_results()+lines[4:]
+    from value_report import value_section,why_section
+    lines=lines[:4]+value_section()+why_section()+manual_results()+lines[4:]
     Path('eval/RESULTS.md').write_text('\n'.join(lines))
 
 def main():

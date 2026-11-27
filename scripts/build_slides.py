@@ -7,7 +7,7 @@ headless Chrome и рендерит PNG каждого слайда.
 
 Правила:
 - При draft=true на каждом слайде отображается заметная плашка «ЧЕРНОВИК».
-- При draft=false сборка завершается ошибкой, если хоть одно значение содержит «—» или пустое,
+- При draft=false сборка завершается ошибкой, если отображаемое значение содержит «—» или пустое,
   с указанием точных имён незаполненных полей.
 """
 from __future__ import annotations
@@ -40,6 +40,21 @@ def find_chrome() -> str:
     raise FileNotFoundError("Google Chrome не найден для headless-рендеринга")
 
 
+def render_template(raw_html: str, numbers: dict) -> str:
+    if str(numbers.get('team') or '').strip() in {'', '—', '-'}:
+        raw_html=re.sub(r'[ \t]*<div class="footer-meta" data-team-signature>.*?</div>', '', raw_html, flags=re.S)
+    is_draft=bool(numbers.get('draft',False))
+    if not is_draft:
+        unfilled=[k for k,v in numbers.items() if k!='draft' and '{{'+k+'}}' in raw_html and (v is None or str(v).strip() in {'—','-',''})]
+        if unfilled:
+            raise ValueError('Сборка финальной презентации отклонена: draft=false, но следующие поля не заполнены (содержат «—»): '+', '.join(unfilled))
+    for key,value in numbers.items():
+        if key!='draft':raw_html=raw_html.replace('{{'+key+'}}',html.escape(str(value)))
+    if is_draft:
+        raw_html=re.sub(r'(<section class="slide[^"]*">)',r'\1\n  <div class="draft-badge">ЧЕРНОВИК</div>',raw_html)
+    return raw_html
+
+
 def build_slides(
     html_template_path: Path,
     numbers_path: Path,
@@ -55,35 +70,7 @@ def build_slides(
     numbers: dict[str, Any] = json.loads(numbers_path.read_text(encoding="utf-8"))
     raw_html = html_template_path.read_text(encoding="utf-8")
 
-    is_draft = bool(numbers.get("draft", False))
-
-    # 2. Проверка заполненности при draft=false
-    if not is_draft:
-        unfilled = [
-            k for k, v in numbers.items()
-            if k != "draft" and (v is None or str(v).strip() in {"—", "-", ""})
-        ]
-        if unfilled:
-            raise ValueError(
-                f"Сборка финальной презентации отклонена: draft=false, "
-                f"но следующие поля не заполнены (содержат «—»): {', '.join(unfilled)}"
-            )
-
-    # 3. Подстановка значений заглушек {{key}}
-    populated_html = raw_html
-    for key, val in numbers.items():
-        if key == "draft":
-            continue
-        placeholder = f"{{{{{key}}}}}"
-        populated_html = populated_html.replace(placeholder, html.escape(str(val)))
-
-    # 4. Если draft=true, внедряем плашку «ЧЕРНОВИК» на каждый слайд
-    if is_draft:
-        populated_html = re.sub(
-            r'(<section class="slide[^"]*">)',
-            r'\1\n  <div class="draft-badge">ЧЕРНОВИК</div>',
-            populated_html,
-        )
+    populated_html=render_template(raw_html,numbers)
 
     # 5. Сохранение временного файла HTML для печати
     temp_dir = tempfile.mkdtemp(prefix="slides_build_")

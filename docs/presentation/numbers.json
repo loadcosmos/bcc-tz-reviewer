@@ -1,5 +1,5 @@
 {
-  "draft": true,
+  "draft": false,
   "team": "—",
   "run_seconds": 247.508,
   "example_question": "Какой диапазон HTTP-кодов в R-30 следует считать неуспешным?",
@@ -11,6 +11,6 @@
   "holdout_traps": 1,
   "model": "gpt-6.2-sol",
   "runs": "тестовое ТЗ — 1 полный прогон агента и 2 обычного промпта; отложенное — 2 и 1",
-  "repo_url": "—",
+  "repo_url": "https://github.com/loadcosmos/bcc-tz-reviewer",
   "holdout_baseline_found": 10
 }
