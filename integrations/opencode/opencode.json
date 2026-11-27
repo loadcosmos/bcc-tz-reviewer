@@ -1,0 +1,32 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "tz-review": {
+        "command": "uv",
+        "args": [
+          "--directory",
+          "<REPO>",
+          "run",
+          "tz-review-mcp"
+        ],
+        "timeout": 600000
+      }
+    }
+  },
+  "subagents": {
+    "tz-reviewer": {
+      "description": "Специализированный субагент проверки ТЗ по стандарту ISO/IEC/IEEE 29148",
+      "mode": "subagent",
+      "tools": [
+        "review_tz",
+        "get_findings",
+        "get_questions",
+        "answer_questions",
+        "get_report",
+        "get_block"
+      ],
+      "prompt": "Проводи статическое ревью требований ТЗ (.md, .pdf, .docx) через инструменты tz-review. Цитаты бери только из get_block."
+    }
+  }
+}

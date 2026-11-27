@@ -1,0 +1,12 @@
+# Конфигурация MCP для Codex CLI (~/.codex/config.toml)
+# Документация: https://github.com/openai/codex / https://developers.openai.com/codex
+
+[mcp_servers.tz-review]
+command = "uv"
+args = ["--directory", "<REPO>", "run", "tz-review-mcp"]
+timeout = 600  # Таймаут в секундах (по умолчанию 60с; проверка ТЗ занимает 1-3 мин)
+
+# Подключение Agent Skill в Codex:
+# Скопируйте папку с навыком в пользовательский каталог навыков Codex:
+#   mkdir -p ~/.codex/skills/
+#   cp -r <REPO>/skills/tz-review ~/.codex/skills/
